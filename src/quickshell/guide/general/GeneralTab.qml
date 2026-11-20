@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import "../"
 import "../../"
 import "../../reusables"
@@ -8,13 +7,13 @@ import "../../reusables/guide"
 
 GuideTab {
     id: generalTabRoot
+    subTabIndex: 0
 
     onVisibleChanged: {
         if (!visible) {
             if (langDropdown.isOpen) langDropdown.closePopup();
             if (avatarDropdown.isOpen) avatarDropdown.closePopup();
-            if (weatherUnitDropdown.isOpen) weatherUnitDropdown.closePopup();
-            locationPopup.close();
+            if (locationPopupLoader.item) locationPopupLoader.item.close();
             isLocEditOpen = false;
         }
     }
@@ -27,8 +26,6 @@ GuideTab {
         "avatarPath": "",
         "muteSfx": false,
         "sfxVolume": 100,
-        "weatherInterval": 15,
-        "weatherUnit": "metric",
         "quickactions": true
     }
 
@@ -37,18 +34,12 @@ GuideTab {
     property bool muteSfx: generalSettings.muteSfx !== undefined ? generalSettings.muteSfx : false
     property real sfxVolume: generalSettings.sfxVolume !== undefined ? generalSettings.sfxVolume : 100
     property bool quickactions: generalSettings.quickactions !== undefined ? generalSettings.quickactions : true
-    property int weatherInterval: generalSettings.weatherInterval !== undefined ? generalSettings.weatherInterval : 15
-    property string weatherUnit: generalSettings.weatherUnit !== undefined ? generalSettings.weatherUnit : "metric"
     property bool isLocEditOpen: false
 
     property alias langDropdown: profileSection.langDropdown
     property alias avatarDropdown: profileSection.avatarDropdown
-    property alias weatherUnitDropdown: locationSection.weatherUnitDropdown
-    property alias weatherIntervalSelector: locationSection.weatherIntervalSelector
     property alias latInput: locationSection.latInput
     property alias lonInput: locationSection.lonInput
-    property alias imagePicker: imagePicker
-    property alias locationPopup: locationPopup
     property alias sfxVolumeDebounceTimer: sfxVolumeDebounceTimer
 
     Timer {
@@ -69,11 +60,8 @@ GuideTab {
         return path;
     }
 
-    property var languageCodes: ["en", "fr", "ua", "ru", "de", "es", "it", "hy", "vi", "ko", "pt", "az", "ar", "ja", "zh", "zh_tw", "pl", "tr", "id", "nl", "fa", "hi", "bg"]
-    property var languageNames: ["English", "Français", "Українська", "Русский", "Deutsch", "Español", "Italiano", "Հայերեն", "Tiếng Việt", "한국어", "Português", "Azərbaycanca", "العربية", "日本語", "简体中文", "繁體中文", "Polski", "Türkçe", "Bahasa Indonesia", "Nederlands", "فارسی", "हिन्दी", "Български"]
-
-    property var weatherUnitCodes: ["metric", "imperial", "standard"]
-    property var weatherUnitNames: ["Celsius", "Fahrenheit", "Kelvin"]
+    property var languageCodes: ["en", "fr", "ua", "ru", "de", "es", "it", "hy", "vi", "ko", "pt", "az", "ar", "ja", "zh", "zh_tw", "pl", "tr", "id", "nl", "fa", "hi", "bg", "hr", "sr"]
+    property var languageNames: ["English", "Français", "Українська", "Русский", "Deutsch", "Español", "Italiano", "Հայերեն", "Tiếng Việt", "한국어", "Português", "Azərbaycanca", "العربية", "日本語", "简体中文", "繁體中文", "Polski", "Türkçe", "Bahasa Indonesia", "Nederlands", "فارسی", "हिन्दी", "Български", "Hrvatski", "Српски (ћирилица)"]
 
     Connections {
         target: Config
@@ -83,12 +71,7 @@ GuideTab {
             generalTabRoot.muteSfx = gs.muteSfx !== undefined ? gs.muteSfx : false;
             generalTabRoot.sfxVolume = gs.sfxVolume !== undefined ? gs.sfxVolume : 100;
             generalTabRoot.quickactions = gs.quickactions !== undefined ? gs.quickactions : true;
-            generalTabRoot.weatherInterval = gs.weatherInterval !== undefined ? gs.weatherInterval : 15;
-            generalTabRoot.weatherUnit = gs.weatherUnit !== undefined ? gs.weatherUnit : "metric";
             generalTabRoot.generalSettings = gs;
-            if (weatherIntervalSelector.value !== generalTabRoot.weatherInterval) {
-                weatherIntervalSelector.value = generalTabRoot.weatherInterval;
-            }
         }
     }
 
@@ -112,25 +95,39 @@ GuideTab {
         current.muteSfx = generalTabRoot.muteSfx;
         current.sfxVolume = generalTabRoot.sfxVolume;
         current.quickactions = generalTabRoot.quickactions;
-        current.weatherInterval = generalTabRoot.weatherInterval;
-        current.weatherUnit = generalTabRoot.weatherUnit;
         Config.setSetting("general", current);
     }
 
-    ImagePicker {
-        id: imagePicker
-        rootObj: generalTabRoot.rootObj
-        onImageSelected: function(filePath, fileName) {
-            let gs = Object.assign({}, generalTabRoot.generalSettings);
-            gs.avatarPath = filePath;
-            generalTabRoot.generalSettings = gs;
-            generalTabRoot.updateGeneralSettings();
+    function openImagePicker(initialPath) {
+        imagePickerLoader.active = true;
+        imagePickerLoader.item.openPicker(initialPath);
+    }
+
+    function openLocationPopup() {
+        locationPopupLoader.active = true;
+        locationPopupLoader.item.open();
+    }
+
+    Loader {
+        id: imagePickerLoader
+        active: false
+        sourceComponent: ImagePicker {
+            rootObj: generalTabRoot.rootObj
+            onImageSelected: function(filePath, fileName) {
+                let gs = Object.assign({}, generalTabRoot.generalSettings);
+                gs.avatarPath = filePath;
+                generalTabRoot.generalSettings = gs;
+                generalTabRoot.updateGeneralSettings();
+            }
         }
     }
 
-    LocationInfo {
-        id: locationPopup
-        rootObj: generalTabRoot.rootObj
+    Loader {
+        id: locationPopupLoader
+        active: false
+        sourceComponent: LocationInfo {
+            rootObj: generalTabRoot.rootObj
+        }
     }
 
     Flickable {
@@ -154,29 +151,9 @@ GuideTab {
 
             GeneralBehaviorSection { tab: generalTabRoot }
 
+            GeneralTimeSection { tab: generalTabRoot }
+
             GeneralLocationSection { id: locationSection; tab: generalTabRoot }
-
-            SettingsRow {
-                rootObj: generalTabRoot.rootObj
-                icon: "󰆏"
-                title: I18n.t("guide.general.copysettings.title") || "Copy settings"
-                description: I18n.t("guide.general.copysettings.desc") || "Copy configuration JSON to clipboard"
-
-                ClickButton {
-                    implicitHeight: rootObj.s(32)
-                    buttonText: I18n.t("guide.general.copysettings.title") || "Copy settings"
-                    buttonIcon: "󰆏"
-                    accentColor: ThemeBackend.surface0
-                    textColor: ThemeBackend.text
-                    cornerRadius: ThemeBackend.borderRadius
-                    horizontalPadding: rootObj.s(14)
-                    iconFontSize: rootObj.s(15)
-                    textFontSize: rootObj.s(12)
-                    onTriggered: {
-                        Quickshell.execDetached(["bash", "-c", "cat \"" + Config.settingsJsonPath + "\" | wl-copy"]);
-                    }
-                }
-            }
         }
     }
 }

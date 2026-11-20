@@ -13,10 +13,6 @@ Singleton {
     property int subscribers: 0
     readonly property bool active: subscribers > 0
 
-    readonly property bool isNiri: NiriState.isNiri
-    readonly property bool isMango: MangoState.isMango
-    readonly property bool isSway: !isNiri && SwayState.isSway
-    readonly property bool isHyprland: !isNiri && !isMango && !isSway
     property string mainKeyboard: ""
 
     function subscribe() {
@@ -31,59 +27,54 @@ Singleton {
     }
 
     function start() {
-        if (isNiri) {
+        if (Compositor.name === "niri") {
             NiriState.subscribe();
             applyNiriLayout();
             return;
         }
-        if (isSway) {
+        if (Compositor.name === "sway") {
             SwayState.subscribeKeyboard();
             applySwayLayout();
             return;
         }
-        if (isMango) {
-            mangoLayoutStream.running = true;
+        if (Compositor.name === "mango") {
+            MangoState.subscribeKeyboard();
+            applyMangoLayout();
             return;
         }
+        if (Compositor.name !== "hyprland") return;
         devicesPoller.running = false;
         devicesPoller.running = true;
     }
 
     function stop() {
-        if (isNiri) {
+        if (Compositor.name === "niri") {
             NiriState.unsubscribe();
             return;
         }
-        if (isSway) {
+        if (Compositor.name === "sway") {
             SwayState.unsubscribeKeyboard();
             return;
         }
-        mangoRestartTimer.stop();
-        mangoLayoutStream.running = false;
+        if (Compositor.name === "mango") {
+            MangoState.unsubscribeKeyboard();
+            return;
+        }
         devicesPoller.running = false;
     }
 
     function refresh() {
-        if (!active || isNiri) return;
-        if (isSway) {
-            SwayState.refreshKeyboard();
-            return;
-        }
-        if (isMango) {
-            mangoLayoutStream.running = false;
-            mangoLayoutStream.running = true;
-            return;
-        }
+        if (!active || Compositor.name !== "hyprland") return;
         devicesPoller.running = false;
         devicesPoller.running = true;
     }
 
     function switchNext() {
-        if (isNiri) {
+        if (Compositor.name === "niri") {
             Quickshell.execDetached(["niri", "msg", "action", "switch-layout", "next"]);
-        } else if (isSway) {
+        } else if (Compositor.name === "sway") {
             Quickshell.execDetached(["swaymsg", "input", "type:keyboard", "xkb_switch_layout", "next"]);
-        } else if (isMango) {
+        } else if (Compositor.name === "mango") {
             Quickshell.execDetached(["mmsg", "dispatch", "switch_keyboard_layout"]);
         } else {
             Quickshell.execDetached(["hyprctl", "switchxkblayout", "main", "next"]);
@@ -99,7 +90,7 @@ Singleton {
 
     Connections {
         target: NiriState
-        enabled: root.isNiri && root.active
+        enabled: Compositor.name === "niri" && root.active
         function onShortKeyboardLayoutChanged() { root.applyNiriLayout(); }
         function onKeyboardReadyChanged() { root.applyNiriLayout(); }
     }
@@ -112,9 +103,21 @@ Singleton {
 
     Connections {
         target: SwayState
-        enabled: root.isSway && root.active
+        enabled: Compositor.name === "sway" && root.active
         function onShortKeyboardLayoutChanged() { root.applySwayLayout(); }
         function onKeyboardReadyChanged() { root.applySwayLayout(); }
+    }
+
+    function applyMangoLayout() {
+        if (!MangoState.keyboardReady) return;
+        root.applyLayoutName(MangoState.keyboardLayout);
+    }
+
+    Connections {
+        target: MangoState
+        enabled: Compositor.name === "mango" && root.active
+        function onKeyboardLayoutChanged() { root.applyMangoLayout(); }
+        function onKeyboardReadyChanged() { root.applyMangoLayout(); }
     }
 
     function applyLayoutName(name) {
@@ -124,8 +127,8 @@ Singleton {
     }
 
     Connections {
-        target: root.isHyprland ? Hyprland : null
-        enabled: root.isHyprland && root.active
+        target: Compositor.name === "hyprland" ? Hyprland : null
+        enabled: Compositor.name === "hyprland" && root.active
         function onRawEvent(event) {
             if (!event || event.name !== "activelayout") return;
             let args = event.parse(2);
@@ -151,35 +154,6 @@ Singleton {
                 root.mainKeyboard = kb ? String(kb.name || "") : "";
                 root.applyLayoutName(kb ? kb.active_keymap : "");
             }
-        }
-    }
-
-    Process {
-        id: mangoLayoutStream
-        command: ["mmsg", "watch", "keyboardlayout"]
-        stdout: SplitParser {
-            splitMarker: "\n"
-            onRead: data => {
-                let payload = null;
-                try {
-                    payload = JSON.parse(data);
-                } catch (e) {
-                    return;
-                }
-                root.applyLayoutName(payload ? payload.layout : "");
-            }
-        }
-        onExited: {
-            if (root.active && root.isMango) mangoRestartTimer.restart();
-        }
-    }
-
-    Timer {
-        id: mangoRestartTimer
-        interval: 1000
-        repeat: false
-        onTriggered: {
-            if (root.active && root.isMango && !mangoLayoutStream.running) mangoLayoutStream.running = true;
         }
     }
 }

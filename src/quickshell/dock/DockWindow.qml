@@ -241,17 +241,14 @@ DockWindowApps {
     }
 
     Component.onCompleted: {
-        let de = (typeof SystemInfo !== "undefined" && SystemInfo.desktopEnv) ? SystemInfo.desktopEnv.toLowerCase() : "";
-        dockWindowRoot.isNiri = Boolean(Quickshell.env("NIRI_SOCKET")) || de.indexOf("niri") !== -1;
-        dockWindowRoot.isHyprland = Boolean(Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) || de.indexOf("hyprland") !== -1;
-        if (dockWindowRoot.isNiri) {
+        if (Compositor.name === "niri") {
             NiriState.subscribe();
         }
-        if (dockWindowRoot.isSway && !dockWindowRoot.isNiri) {
+        if (Compositor.name === "sway") {
             dockWindowRoot.swaySubscribed = true;
             SwayState.subscribe();
         }
-        if (dockWindowRoot.isMango) {
+        if (Compositor.name === "mango") {
             MangoState.subscribe();
         }
         if (typeof WindowTracker !== "undefined") {
@@ -260,13 +257,15 @@ DockWindowApps {
         loadApps();
         loadAllDesktopApps();
         initTimer.start();
+        ShellSurfaces.register("docks", modelData.name, dockWindowRoot);
     }
 
     Component.onDestruction: {
-        if (dockWindowRoot.isNiri) {
+        ShellSurfaces.unregister("docks", modelData.name, dockWindowRoot);
+        if (Compositor.name === "niri") {
             NiriState.unsubscribe();
         }
-        if (dockWindowRoot.isMango) {
+        if (Compositor.name === "mango") {
             MangoState.unsubscribe();
         }
         if (dockWindowRoot.swaySubscribed) {
@@ -376,9 +375,16 @@ DockWindowApps {
         z: 999999
     }
 
-    DockContainer {
-        id: dockContainerItem
-        dockWindow: dockWindowRoot
+    property alias snapshotItem: dockSnapshotRoot
+
+    Item {
+        id: dockSnapshotRoot
+        anchors.fill: parent
+
+        DockContainer {
+            id: dockContainerItem
+            dockWindow: dockWindowRoot
+        }
     }
 
     DockAppPicker {

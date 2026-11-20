@@ -38,9 +38,6 @@
   },
   "calendar": {
     "loading": "読み込み中...",
-    "loading_schedule": "予定を読み込み中...",
-    "no_events": "予定はありません。",
-    "open_web": "ウェブで開く",
     "weather": {
       "wind": "風速",
       "humid": "湿度",
@@ -70,12 +67,14 @@
       "locked": "ロック中",
       "access_denied": "アクセスが拒否されました",
       "authenticating": "認証中...",
-      "enter_pin": "PINを入力"
+      "enter_pin": "PINを入力",
+      "too_many_attempts": "試行回数が多すぎます"
     },
     "fingerprint": {
       "ready": "センサーに触れてください",
       "not_recognized": "指紋を認識できませんでした",
-      "recognized": "指紋を認識しました"
+      "recognized": "指紋を認識しました",
+      "blocked": "指紋認証は無効です"
     },
     "power": {
       "suspend": "サスペンド",
@@ -223,12 +222,16 @@
       },
       "weather": {
         "fallback_summary": "天気予報",
-        "fallback_body": "詳細データがありません。"
+        "fallback_body": "詳細データがありません。",
+        "title": "天気"
       },
       "screenshot": {
         "badge": "スクリーンショット",
         "fallback_summary": "画面キャプチャ",
         "click_to_open": "クリックしてスクリーンショットフォルダを開く"
+      },
+      "battery": {
+        "title": "バッテリー"
       }
     }
   },
@@ -294,17 +297,13 @@
       "new_note_title": "新しいメモ",
       "edit_note": "メモを編集",
       "preview_note": "Markdownプレビュー",
-      "delete_selected": "選択項目を削除 ({count})",
       "no_notes": "メモがありません。「メモを追加」をクリックして作成してください。",
-      "search_placeholder": "メモを検索...",
       "title_placeholder": "メモのタイトル...",
       "content_placeholder": "Markdownでメモを入力...",
       "back": "戻る",
       "save": "完了",
       "cancel": "キャンセル",
       "delete": "削除",
-      "select_all": "すべて選択",
-      "deselect_all": "選択解除",
       "selected_count": "{count}件選択中",
       "pinned": "固定済み",
       "recent": "履歴",
@@ -314,7 +313,6 @@
     "calculator": {
       "history": "履歴",
       "no_history": "まだ計算がありません",
-      "clear_history": "履歴を消去",
       "copied": "コピーしました",
       "deg": "度",
       "rad": "Rad",
@@ -449,7 +447,9 @@
       "generating_thumbnails": "サムネイルを生成中...",
       "no_wallpapers_found": "壁紙が見つかりませんでした",
       "videos": "動画",
-      "history": "最近適用した壁紙"
+      "history": "最近適用した壁紙",
+      "favorites": "お気に入り",
+      "recently_added": "最近追加した壁紙"
     },
     "filters": {
       "all": "すべて",
@@ -461,8 +461,7 @@
       "green": "緑",
       "blue": "青",
       "purple": "紫",
-      "pink": "ピンク",
-      "monochrome": "モノクロ"
+      "pink": "ピンク"
     }
   },
   "weather": {
@@ -547,7 +546,6 @@
       "done": "完了",
       "widget_singular": "ウィジェット",
       "widgets_plural": "ウィジェット",
-      "widgets_short": "個",
       "category": {
         "time": "時刻とテキスト",
         "media": "メディア",
@@ -591,7 +589,8 @@
       "stretched": "Stretched",
       "lumen": "ルーメン",
       "lyrics": "歌詞",
-      "simpleLyrics": "シンプル歌詞"
+      "simpleLyrics": "シンプル歌詞",
+      "circle": "円"
     },
     "presets": {
       "minimal": {
@@ -602,6 +601,12 @@
       },
       "dashboard": {
         "name": "ダッシュボード"
+      },
+      "desk_clock": {
+        "name": "デスククロック"
+      },
+      "system_monitor": {
+        "name": "システムモニター"
       }
     },
     "github": {
@@ -618,7 +623,11 @@
     "settings": {
       "lyricsLines": "行数",
       "lyricsAlignment": "配置",
-      "textContent": "テキスト"
+      "textContent": "テキスト",
+      "hideText": "テキストを非表示",
+      "lineThickness": "太さ",
+      "usageStyle": "スタイル",
+      "visualizerStyle": "ビジュアライザーのスタイル"
     },
     "align": {
       "left": "左揃え",
@@ -630,6 +639,10 @@
     },
     "text": {
       "placeholder": "テキストを入力"
+    },
+    "style": {
+      "circle": "円",
+      "wave": "波"
     }
   },
   "cli": {
@@ -684,10 +697,8 @@
       "location": "地理座標の取得と更新",
       "screenshot": "画面キャプチャ、動画録画、またはQRコード読み取り",
       "brightness": "ディスプレイバックライトの輝度調整",
-      "current_focus": "アクティブウィンドウのフォーカス変化を監視・記録",
-      "monitors_detect": "アクティブなディスプレイ出力とリフレッシュレートを照会",
       "location_manual": "地理座標とタイムゾーンを手動で設定",
-      "blue_light_filter": "色温度と昼夜の自動スケジュールを調整",
+      "gamma": "色温度と昼夜の自動スケジュールを調整",
       "translate": "テキストおよび選択範囲の即時翻訳",
       "suspend": "画面をロックしてシステムをサスペンドする",
       "hibernate": "システムをハイバネートする",
@@ -709,7 +720,8 @@
     "info_desc": "設定の現在の状態を表示 (notifications, idle, dock, sfx, theme, lang, wallpaper, monitors, updates)",
     "set_desc": "設定を変更 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "単発のアクションを実行 (idle, notifications, theme, firstlaunch)",
-    "settings_desc": "設定ウィンドウを開く（タブの指定も可能）"
+    "settings_desc": "設定ウィンドウを開く（タブの指定も可能）",
+    "error_unknown_app": "エラー: 不明なアプリ '{ID}'。"
   },
   "daemon": {
     "already_running": "デーモンは既に実行中です。終了します...",
@@ -739,12 +751,7 @@
   },
   "installer": {
     "auth": {
-      "enter_code": "インストールアクセスコードを入力してください: ",
-      "error_interactive": "エラー: 認証には対話型ターミナルが必要です。",
-      "error_empty": "認証失敗: アクセスコードを空にすることはできません。",
-      "error_default": "認証失敗: 無効または上限に達したアクセスコードです。",
-      "error_failed": "認証に失敗しました。",
-      "access_granted": "アクセスが承認されました。({active}/{max} 人のユーザーがこのコードを有効化しました)"
+      "error_failed": "認証に失敗しました。"
     },
     "os": {
       "error_root": "エラー: このスクリプトを root/sudo で直接実行しないでください。一般ユーザーとして実行してください。",
@@ -775,16 +782,12 @@
       "installed": " (インストール済み)",
       "not_installed": " (未インストール)",
       "done": "完了",
-      "compositors_prompt": " コンポジター設定 > ",
-      "compositors_header": " サポートされているコンポジターを切り替え、「完了」を選択 ",
       "sddm_title": "=== ディスプレイマネージャー (SDDM) 設定 ===",
       "sddm_detected_active": "検出されたアクティブ/有効なディスプレイマネージャー: {dm}",
       "sddm_detected_none": "検出されたアクティブ/有効なディスプレイマネージャー: なし",
       "sddm_opt_install": "SDDM をインストールして設定 (Material You テーマ)",
       "sddm_opt_disable": "'{dm}' を無効化して削除",
       "sddm_opt_wayland": "Wayland バックエンドを強制",
-      "sddm_prompt": " SDDM 設定 > ",
-      "sddm_header": " オプションを切り替え、「完了」を選択 ",
       "target_compositor_none": "対象コンポジター [必須 - 未選択]",
       "target_compositor_selected": "対象コンポジター [{comps}]",
       "target_compositor_req": "対象コンポジター ({label}) [必須]",
@@ -798,8 +801,6 @@
       "menu_reinstall": "再インストール",
       "menu_install": "インストール",
       "menu_exit": "終了",
-      "main_menu_prompt": " メインメニュー > ",
-      "main_menu_header": " 矢印キーで移動、Enter で選択 ",
       "error_no_compositor": "続行する前に、少なくとも1つのサポートされているコンポジターを選択する必要があります。",
       "tagline": "あなたのために作られたデスクトップシェル",
       "support_creator": "開発者を支援:",
@@ -816,7 +817,12 @@
       "installing_title": "システムパッケージと依存関係をインストール中...",
       "installing_pkg": "{pkg} をインストール中...",
       "install_ok": "{pkg} のインストールに成功しました",
-      "install_failed": "{pkg} のインストールに失敗しました"
+      "install_failed": "{pkg} のインストールに失敗しました",
+      "enabling_copr": "COPR リポジトリ {repo} を有効にしています...",
+      "enabling_repo": "リポジトリ {repo} を有効にしています...",
+      "enabling_terra": "Terra リポジトリを有効にしています...",
+      "quickshell_outdated": "Quickshell {version} は古すぎます。{minimum} 以降が必要です。アップグレードしています...",
+      "quickshell_still_old": "Quickshell は依然として {minimum} より古いままです。手動で更新しないと、設定が開きません。"
     },
     "deploy": {
       "configuring_sddm": "SDDM ディスプレイマネージャーを設定中...",
@@ -826,30 +832,49 @@
       "sddm_no_xorg": "Xorg が見つからないため、SDDM には {compositor} を使用します。",
       "sddm_no_backend": "/usr/local/bin、/usr/bin、/bin のいずれにも Xorg と、ログイン画面用に対応する Wayland コンポジター（kwin_wayland/weston）が見つかりませんでした。",
       "sddm_skipped": "SDDM のセットアップをスキップしました。使用可能なディスプレイサーバーまたはログイン用コンポジターが見つかりません。現在のディスプレイマネージャーは変更されません。"
+    },
+    "audio": {
+      "building": "このシステム用のビルド済みオーディオエンジンがないため、ソースからビルドしています...",
+      "checksum_failed": "オーディオエンジンのダウンロードがチェックサム検証に失敗したため、スキップします。",
+      "download_failed": "Serpantinum オーディオエンジンをダウンロードできなかったため、スキップします。後で github.com/ilyamiro/serpantinum-audio からインストールできます。",
+      "installed": "Serpantinum オーディオエンジン {version} をインストールしました",
+      "install_failed": "Serpantinum オーディオエンジンのインストールに失敗しました。github.com/ilyamiro/serpantinum-audio からインストールするまでイコライザーは動作しません。",
+      "installing": "Serpantinum オーディオエンジンをインストールしています...",
+      "up_to_date": "-> Serpantinum オーディオエンジン {version} は既にインストールされています。"
+    },
+    "core": {
+      "checksum_failed": "コアサービスのダウンロードがチェックサム検証に失敗したため、スキップします。",
+      "download_failed": "Serpantinum コアサービスをダウンロードできなかったため、スキップします。後で github.com/ilyamiro/serpantinum-core からインストールできます。",
+      "installed": "Serpantinum コアサービス {version} をインストールしました",
+      "install_failed": "Serpantinum コアサービスのインストールに失敗しました。github.com/ilyamiro/serpantinum-core からインストールするまで、システム使用状況、キーボードロック表示、クリップボードは動作しません。",
+      "installing": "Serpantinum コアサービスをインストールしています...",
+      "unsupported_arch": "ビルド済みのコアサービスパッケージは x86_64 のみ提供されているため、スキップします。",
+      "up_to_date": "-> Serpantinum コアサービス {version} は既にインストールされています。"
+    },
+    "gamma": {
+      "checksum_failed": "ブルーライトフィルターのダウンロードがチェックサム検証に失敗したため、スキップします。",
+      "download_failed": "Serpantinum ブルーライトフィルターをダウンロードできなかったため、スキップします。後で github.com/ilyamiro/serpantinum-gamma からインストールできます。",
+      "installed": "Serpantinum ブルーライトフィルター {version} をインストールしました",
+      "install_failed": "Serpantinum ブルーライトフィルターのインストールに失敗しました。github.com/ilyamiro/serpantinum-gamma からインストールするまで動作しません。",
+      "installing": "Serpantinum ブルーライトフィルターをインストールしています...",
+      "unsupported_arch": "ビルド済みのブルーライトフィルターパッケージは x86_64 のみ提供されているため、スキップします。",
+      "up_to_date": "-> Serpantinum ブルーライトフィルター {version} は既にインストールされています。"
+    },
+    "ski": {
+      "checksum_failed": "Ski のダウンロードがチェックサム検証に失敗したため、スキップします。",
+      "download_failed": "Ski をダウンロードできなかったため、スキップします。後で github.com/ilyamiro/Ski からインストールできます。",
+      "installed": "Ski {version} をインストールしました",
+      "install_failed": "Ski のインストールに失敗しました",
+      "installing": "ファイルマネージャー Ski をインストールしています...",
+      "unsupported_arch": "ビルド済みの Ski パッケージは x86_64 のみ提供されているため、スキップします。",
+      "up_to_date": "-> Ski {version} は既にインストールされています。"
     }
   },
-  "translator": {
-    "title": "翻訳",
-    "status_translating": "翻訳中...",
-    "speed": "速度: ",
-    "detected": "検出言語: ",
-    "input_label": "原文",
-    "placeholder": "ここにテキストを入力、貼り付け、または音声入力...",
-    "chars": "文字",
-    "translation_label": "訳文",
-    "empty_prompt": "ここに翻訳結果がすぐに表示されます...",
-    "recent": "履歴:",
-    "failed": "翻訳できませんでした",
-    "quick_settings": "クイック置換設定",
-    "replace_settings_title": "選択テキストのクイック置換",
-    "replace_settings_desc": "選択したテキストをその場で翻訳して置き換えます",
-    "auto_paste": "翻訳テキストを自動貼り付け",
-    "auto_paste_sub": "無効にすると、翻訳はクリップボードにコピーされるだけになります",
-    "keep_clipboard": "クリップボードに翻訳を保持",
-    "keep_clipboard_sub": "無効にすると、貼り付け後に元のクリップボードの内容が復元されます"
-  },
   "datetime": {
-    "full_date": "MMMM d日 dddd"
+    "full_date": "MMMM d日 dddd",
+    "just_now": "たった今",
+    "minutes_ago": "{mins}分前",
+    "yesterday": "昨日 {time}"
   },
   "guide": {
     "about": {
@@ -862,8 +887,7 @@
         "processor": "プロセッサ",
         "graphics": "グラフィックス",
         "memory": "メモリ",
-        "disk_capacity": "ディスク容量",
-        "integrated_graphics": "内蔵グラフィックス"
+        "disk_capacity": "ディスク容量"
       },
       "system": {
         "os_name": "OS名",
@@ -894,9 +918,14 @@
       "dock": "ドック",
       "bar_general": "一般",
       "bar_modules": "モジュール",
-      "bar_side_modules": "サイドモジュール",
       "display_lockscreen": "ロック画面",
-      "screenshot": "スクリーンショット"
+      "screenshot": "スクリーンショット",
+      "theme_appearance": "外観",
+      "theme_apps": "アプリのテーマ",
+      "theme_wallpapers": "壁紙",
+      "general_main": "一般",
+      "general_presets": "プリセット",
+      "general_weather": "天気"
     },
     "launcher": {
       "position": {
@@ -996,7 +1025,7 @@
       "warning_command": {
         "title": "警告コマンド",
         "desc": "アクションの前に実行するオフセットとコマンド",
-        "placeholder": "例: notify-send 'warning'"
+        "placeholder": "例: serpantinum-core notify 'warning'"
       },
       "before_command": {
         "title": "直前コマンド",
@@ -1006,7 +1035,7 @@
       "resume_command": {
         "title": "復帰時コマンド",
         "desc": "ユーザーのアクティビティが再開されたときに実行されます",
-        "placeholder": "例: notify-send 'resumed'"
+        "placeholder": "例: serpantinum-core notify 'resumed'"
       },
       "dim": {
         "title": "画面の減光",
@@ -1036,12 +1065,9 @@
     "welcome": {
       "by_author": "by @{author}",
       "about": "概要",
-      "hold_for_tutorial": "長押しでチュートリアル開始",
       "start_tutorial": "チュートリアルを開始"
     },
     "tutorial": {
-      "section_title": "{section} チュートリアル",
-      "default_desc": "クリックしてチュートリアルを開始",
       "start": "開始"
     },
     "general": {
@@ -1056,8 +1082,7 @@
       "avatar": {
         "title": "プロフィール画像",
         "desc": "プロフィール画像を選択します",
-        "select": "選択",
-        "select_image_path": "画像のパスを選択..."
+        "select": "選択"
       },
       "mutesfx": {
         "title": "効果音をミュート",
@@ -1075,7 +1100,6 @@
         "title": "位置情報",
         "desc": "日の出・日の入りの自動スケジュールと天気のための位置情報を設定します",
         "popup_title": "位置情報の詳細",
-        "autodetect": "自動検出",
         "latitude": "緯度",
         "longitude": "経度",
         "apply": "適用"
@@ -1099,10 +1123,36 @@
       "screenshot_on_release": {
         "title": "マウスを離したときに領域をキャプチャ",
         "desc": "シャッターをクリックせず、ドラッグ終了時に即座にスクリーンショットを撮影します"
+      },
+      "presets": {
+        "save": {
+          "title": "現在の設定を保存",
+          "desc": "すべての設定、ウィジェット、壁紙をプリセットとして保存",
+          "button": "プリセットを保存"
+        },
+        "empty": "プリセットはまだありません。現在の設定を保存して作成しましょう",
+        "confirm": {
+          "title": "プリセットを適用しますか？",
+          "desc": "現在の設定を保存せずにこのプリセットを適用してもよろしいですか？既存の設定は上書きされ、復元できなくなります。",
+          "dont_show": "今後表示しない",
+          "apply": "適用",
+          "cancel": "キャンセル"
+        },
+        "export": {
+          "button": "エクスポート",
+          "dialog": "プリセットをエクスポート",
+          "title": "プリセットをエクスポート"
+        },
+        "import": {
+          "button": "インポート",
+          "desc": "JSON ファイルからプリセットを追加します。プリセットのエクスポートボタンで共有用のコピーを保存できます",
+          "picker": "プリセットファイルを選択",
+          "title": "プリセットのインポートとエクスポート"
+        }
       }
     },
     "display": {
-      "bluelight": {
+      "gamma": {
         "title": "ブルーライトフィルター",
         "desc": "画面の暖色照明を切り替えます"
       },
@@ -1129,6 +1179,10 @@
         "hide_bar": {
           "title": "エディター内でバーを非表示",
           "desc": "エディターモードでウィジェット編集中にバーを自動的に非表示にします"
+        },
+        "show_distances": {
+          "title": "距離を表示",
+          "desc": "エディターでウィジェットを移動またはサイズ変更する際に、ウィジェット間の距離を表示します"
         },
         "hide_presets": "プリセットを非表示",
         "choose_preset": "プリセットを選択",
@@ -1163,6 +1217,12 @@
           "title": "指紋ログインを有効にする",
           "desc": "指紋でロック画面を解除できるようにします"
         },
+        "prompt_backdrop": {
+          "title": "パスワード入力の背景",
+          "desc": "パスワード入力の背景にデスクトップまたは壁紙を表示します",
+          "desktop": "デスクトップ",
+          "wallpaper": "壁紙"
+        },
         "background": {
           "select": "背景を選択",
           "follow": "壁紙に従う",
@@ -1174,7 +1234,7 @@
     },
     "bar": {
       "modules": {
-        "vis": "ビジュアライザー (cava)",
+        "vis": "ビジュアライザー",
         "actions": "アクション",
         "workspaces": {
           "style": {
@@ -1206,7 +1266,10 @@
           }
         },
         "info": "録画/タイマー",
-        "weather": "天気"
+        "weather": "天気",
+        "clock": "時計",
+        "notifications": "通知",
+        "usage": "システム使用状況"
       },
       "position": {
         "title": "バーの位置",
@@ -1236,6 +1299,14 @@
         "style": {
           "title": "スタイル",
           "desc": "ワークスペースインジケーターの視覚スタイルを選択します"
+        },
+        "monitor_count": {
+          "desc": "このモニターが持つワークスペース"
+        },
+        "per_monitor": {
+          "desc": "Hyprland のみ。各モニターでワークスペースを 1 から番号付けし、モニターごとのワークスペース数を設定します",
+          "title": "モニターごとの番号付け",
+          "unavailable": "Hyprland でのみ利用できます"
         }
       },
       "style": {
@@ -1266,6 +1337,7 @@
         "desc": "右クリックでグループ化を開始し、別の項目を右クリックして追加します。グループ化された項目を右クリックすると削除されます。",
         "reset": "リセット",
         "available": "利用可能",
+        "shown": "表示中",
         "left": "左",
         "center": "中央",
         "right": "右"
@@ -1312,21 +1384,13 @@
           "wave": "ウェーブ",
           "circle": "サークル"
         },
-        "cpu": {
-          "title": "CPU使用率",
-          "desc": "プロセッサ使用率リングを表示します"
-        },
-        "ram": {
-          "title": "メモリ使用率",
-          "desc": "メモリ (RAM) 使用率リングを表示します"
-        },
-        "temp": {
-          "title": "温度",
-          "desc": "システムの温度リングを表示します"
-        },
-        "disk": {
-          "title": "ディスク使用率",
-          "desc": "ストレージディスク使用率リングを表示します"
+        "items": {
+          "title": "統計",
+          "desc": "統計をドラッグして並べ替えるか、利用可能に移動して非表示にします",
+          "cpu": "CPU",
+          "ram": "メモリ",
+          "temp": "温度",
+          "disk": "ディスク"
         }
       },
       "bat": {
@@ -1344,11 +1408,13 @@
           "name": {
             "classic": "クラシック",
             "minimal": "ミニマル",
-            "text": "テキスト"
+            "text": "テキスト",
+            "button": "ボタン"
           },
           "classic": "グラデーション波形塗りのピル型",
           "minimal": "iOS/Android風カプセル型",
-          "text": "背景なしのシンプルなテキストとアイコン"
+          "text": "背景なしのシンプルなテキストとアイコン",
+          "button": "背景付きのインタラクティブなピル型ボタン"
         }
       },
       "wifi": {
@@ -1460,13 +1526,14 @@
         "desc": "バーの太さを変更します。モジュールも合わせて調整されます"
       },
       "menu": {
-        "show_settings": {
-          "title": "設定アイコンを表示",
-          "desc": "設定を開くボタンを表示します"
-        },
-        "show_launcher": {
-          "title": "ランチャーアイコンを表示",
-          "desc": "ランチャーを開く検索ボタンを表示します"
+        "items": {
+          "title": "ボタン",
+          "desc": "ボタンをドラッグして並べ替えるか、利用可能に移動して非表示にします",
+          "settings": "設定",
+          "launcher": "ランチャー",
+          "night_light": "夜間モード",
+          "caffeine": "カフェイン",
+          "shuffle": "壁紙をシャッフル"
         },
         "style": {
           "title": "スタイル",
@@ -1495,14 +1562,67 @@
         "desc": "事前定義されたカラーパレットプリセットを選択するか、独自のカスタムテーマを作成します。",
         "search": "テーマを検索..."
       },
-      "delete_theme": "削除",
       "wallpaper": {
         "title": "壁紙ディレクトリ",
         "desc": "壁紙を検索するディレクトリ",
         "select_dir": "ディレクトリを選択...",
         "select_wallpaper": "壁紙を選択",
-        "no_wallpaper_selected": "壁紙が選択されていません",
-        "select": "壁紙"
+        "select": "壁紙",
+        "transition": {
+          "mode": {
+            "title": "トランジション",
+            "random": "ランダム",
+            "custom": "カスタム",
+            "desc_random": "壁紙が変わるたびにランダムなトランジションを使用します",
+            "desc_custom": "選択したトランジションからランダムに選びます。プレビューをクリックして追加・削除します"
+          },
+          "fade": {
+            "name": "フェード",
+            "desc": "新しい壁紙へなめらかにクロスフェードします"
+          },
+          "wipe": {
+            "name": "ワイプ",
+            "desc": "画面の中央から開きます"
+          },
+          "circle": {
+            "name": "円",
+            "desc": "画面を覆うまで円を広げます"
+          },
+          "swipe": {
+            "name": "スワイプ",
+            "desc": "端または角から画面を横切ります"
+          },
+          "paint": {
+            "name": "ペイント",
+            "desc": "画面に広がるコロニーから新しい壁紙をセルごとに描き込みます"
+          },
+          "orientation": {
+            "title": "向き",
+            "desc": "ワイプが開く軸",
+            "random": "ランダム",
+            "horizontal": "水平",
+            "vertical": "垂直"
+          },
+          "origin": {
+            "title": "起点",
+            "desc": "円の開始位置。デスクトップメニューでは常にクリックした位置から始まります",
+            "random": "ランダム",
+            "center": "中央"
+          },
+          "direction": {
+            "title": "方向",
+            "desc": "スワイプが始まる端または角",
+            "random": "ランダム",
+            "left": "左から",
+            "right": "右から",
+            "top": "上から",
+            "bottom": "下から",
+            "top_left": "左上から",
+            "top_right": "右上から",
+            "bottom_left": "左下から",
+            "bottom_right": "右下から"
+          }
+        }
       },
       "element_opacity": {
         "title": "要素の不透明度",
@@ -1515,6 +1635,50 @@
           "blur": "ぼかし",
           "liquid": "リキッドグラス"
         }
+      },
+      "apps": {
+        "loading": "インストール済みのアプリを検索中...",
+        "status": {
+          "error": "適用できませんでした: {detail}"
+        },
+        "issue": {
+          "missing_config": "設定が見つかりません。{file} にこれを追加してください: {line}",
+          "system_config": "設定ファイルは {file} です。これを追加してください: {line}",
+          "read_only": "{file} は読み取り専用です。これを追加してください: {line}",
+          "manual": "設定を安全に編集できませんでした。{file} にこれを追加してください: {line}",
+          "no_theme": "GTK 3 アプリもパレットに従うように {line} テーマをインストールしてください",
+          "env": "セッション環境で {line} を設定してください",
+          "requires": "Qt アプリにテーマを適用するには {line} をインストールしてください",
+          "failed": "設定を更新できませんでした: {line}"
+        },
+        "hint": {
+          "select_in_app": "アプリの設定で Serpantinum テーマを選択してください",
+          "restart": "新しい色を反映するには開いているウィンドウを再起動してください",
+          "neovim": ":colorscheme serpantinum を実行すると使えます",
+          "helix": "新しい色を反映するには開いているエディターで :config-reload を実行してください",
+          "fastfetch": "fastfetch -c serpantinum を実行すると使えます",
+          "spicetify": "spicetify config current_theme Serpantinum を実行してから spicetify apply を実行してください",
+          "discord": "クライアントのテーマ設定で Serpantinum を有効にしてください",
+          "emacs": "M-x load-theme serpantinum を実行すると使えます",
+          "steam": "Millennium で Material-Theme をインストールし、その色設定で Matugen を選択してください",
+          "heroic": "Heroic のカスタムテーマのパスをテーマフォルダーに設定し、serpantinum を選択してください",
+          "telegram": "Telegram のチャット設定からテーマファイルを読み込んでください"
+        },
+        "list": {
+          "title": "テーマ適用中のアプリ",
+          "desc": "シェルの色に従うアプリです。リストから追加できます"
+        },
+        "add": {
+          "title": "アプリを追加"
+        },
+        "empty": "テーマ適用中のアプリはまだありません。リストから追加してください"
+      },
+      "mode": {
+        "title": "カラーモード",
+        "desc": "シェル、GTK、Qt、その他のテーマ対応アプリをライトとダークで切り替えます",
+        "light": "ライト",
+        "dark": "ダーク",
+        "fixed": "選択中のカラーテーマで固定されています。モードを切り替えるには Matugen を選択してください"
       }
     },
     "file_picker": {
@@ -1537,8 +1701,7 @@
       "input_placeholder": "検索...",
       "not_found": "項目が見つかりません",
       "places": {
-        "user_fonts": "ユーザーフォント",
-        "system_fonts": "システムフォント"
+        "user_fonts": "ユーザーフォント"
       }
     },
     "sound_picker": {
@@ -1594,7 +1757,6 @@
       "week_overview": "週の概要",
       "daily_average": "1日の平均",
       "no_data": "データなし",
-      "same_time": "同時期",
       "daily_usage": "1日の使用時間",
       "peak_hours": "ピーク時間帯",
       "time_hm": "{h}時間{m}分",
@@ -1639,14 +1801,23 @@
         "picker_cancel": "キャンセル"
       },
       "notify": {
-        "title": "デジタルウェルビーイング",
-        "overall_reached": "1日の合計使用制限に達しました",
-        "app_reached": "{app} の1日の使用制限に達しました"
+        "title": "デジタルウェルビーイング"
       },
       "limit_overlay": {
         "title": "1日の制限に達しました",
         "hold": "長押しして続ける"
-      }
+      },
+      "day": "日",
+      "less": "少ない",
+      "less_than_prev": "前日より{time}少ない",
+      "limit_progress": "1日の上限 {limit} のうち {used}",
+      "limit_reached": "1日の上限 {limit} に達しました",
+      "more": "多い",
+      "more_than_prev": "前日より{time}多い",
+      "peak_hour": "ピーク時間",
+      "same_as_prev": "前日と同じ",
+      "week": "週",
+      "week_total": "週の合計"
     },
     "update_available": "アップデートが利用可能です",
     "osd": {
@@ -1792,7 +1963,10 @@
         "workspace": "アクティブなワークスペースのみ"
       },
       "window_menu": {
-        "untitled": "Untitled"
+        "untitled": "Untitled",
+        "new_window": "新しいウィンドウ",
+        "pin": "ドックにピン留め",
+        "unpin": "ドックのピン留めを解除"
       },
       "background": {
         "title": "アプリの背面に背景を描画",
@@ -1807,7 +1981,8 @@
     "search": {
       "placeholder": "設定を検索...",
       "prompt": "入力して設定を検索...",
-      "no_results": "設定が見つかりませんでした"
+      "no_results": "設定が見つかりませんでした",
+      "results": "検索結果"
     },
     "screenshot": {
       "ocr": {
@@ -1828,6 +2003,235 @@
         "desc": "スクリーンショットを保存するフォルダー",
         "select_dir": "ディレクトリを選択..."
       }
+    },
+    "weather": {
+      "enabled": {
+        "title": "天気アラート",
+        "desc": "天気が変わったとき、または警報が発表されたときに通知を送信します"
+      },
+      "daily": {
+        "title": "1日2回の予報",
+        "desc": "その日の天候の朝と夕方の概要を送信します"
+      },
+      "government": {
+        "title": "政府の気象警報",
+        "desc": "お住まいの地域の公式な気象警報を送信します",
+        "never": "なし",
+        "last_success": "最終成功",
+        "sources": "接続可能なソース",
+        "status": {
+          "title": "警報ソースの状態",
+          "ok": "接続済み",
+          "partial": "一部接続済み",
+          "unavailable": "利用不可",
+          "disabled": "無効",
+          "unknown": "不明"
+        }
+      },
+      "quiet": {
+        "title": "おやすみ時間",
+        "desc": "この時間帯は緊急性の低いアラートを保留します。重大な政府の警報、雷雨、凍結は引き続き届きます",
+        "range": {
+          "desc": "ハンドルをドラッグして、アラートを保留する時間帯を選択します",
+          "title": "静音時間帯"
+        }
+      },
+      "kinds": {
+        "rain_soon": {
+          "title": "まもなく雨",
+          "desc": "今後数時間以内に雨が予想されます"
+        },
+        "snow_soon": {
+          "title": "まもなく雪",
+          "desc": "今後数時間以内に雪が予想されます"
+        },
+        "heavy_rain": {
+          "title": "大雨",
+          "desc": "大雨が予想されます"
+        },
+        "heavy_snow": {
+          "title": "大雪",
+          "desc": "大雪が予想されます"
+        },
+        "thunderstorm": {
+          "title": "雷雨",
+          "desc": "雷雨が予想されます"
+        },
+        "ice": {
+          "title": "凍結",
+          "desc": "路面が凍結する状況が予想されます"
+        },
+        "fog": {
+          "title": "霧",
+          "desc": "霧が予想されます"
+        },
+        "temp_rise": {
+          "title": "気温の上昇",
+          "desc": "気温が急上昇すると予想されます"
+        },
+        "temp_drop": {
+          "title": "気温の低下",
+          "desc": "気温が急低下すると予想されます"
+        },
+        "hot": {
+          "title": "猛暑",
+          "desc": "非常に高い気温が予想されます"
+        },
+        "cold": {
+          "title": "厳寒",
+          "desc": "非常に低い気温が予想されます"
+        },
+        "wind": {
+          "title": "強風",
+          "desc": "強風が予想されます"
+        },
+        "uv": {
+          "title": "UV指数",
+          "desc": "UV指数が高くなると予想されます"
+        },
+        "air_quality": {
+          "title": "空気質",
+          "desc": "空気質の悪化が予想されます"
+        }
+      }
     }
+  },
+  "gov_alerts": {
+    "status": {
+      "ok": "すべてのソースに接続できます",
+      "partial": "一部のソースに接続できません",
+      "unavailable": "警報ソースに接続できません",
+      "disabled": "無効",
+      "unknown": "未確認"
+    },
+    "coverage": {
+      "official": "公式の国内ソース",
+      "worldwide": "世界共通の警報サーバーのみ",
+      "none": "対応なし"
+    },
+    "sources": {
+      "nws": "米国国立気象局",
+      "eccc": "カナダ環境省",
+      "dwd": "ドイツ気象局",
+      "metno": "MET Norway",
+      "kde": "KDE警報サーバー",
+      "meteoalarm": "MeteoAlarm",
+      "feeds": "公式の警報フィード"
+    },
+    "severity": {
+      "moderate": "中程度",
+      "severe": "重大",
+      "extreme": "極めて重大"
+    },
+    "hazard": {
+      "generic": "気象警報",
+      "rain": "大雨",
+      "flood": "洪水",
+      "snow": "雪",
+      "ice": "凍結",
+      "storm": "暴風",
+      "wind": "風",
+      "fog": "霧",
+      "heat": "猛暑",
+      "cold": "厳寒",
+      "fire": "火災",
+      "dust": "砂塵",
+      "marine": "海上"
+    },
+    "last_success": "最終確認成功日時",
+    "sources_ok": "{total}件中{ok}件のソースに接続可能",
+    "refresh": "今すぐ確認",
+    "no_alerts": "有効な警報はありません"
+  },
+  "weather_alerts": {
+    "rain_soon": {
+      "title": "雨が予想されます",
+      "body": "{time}頃に雨が予想されます。"
+    },
+    "snow_soon": {
+      "title": "雪が予想されます",
+      "body": "{time}頃に雪が予想されます。"
+    },
+    "heavy_rain": {
+      "title": "大雨",
+      "body": "{time}頃に大雨が予想されます。"
+    },
+    "heavy_snow": {
+      "title": "大雪",
+      "body": "{time}頃に大雪が予想されます。"
+    },
+    "thunderstorm": {
+      "title": "雷雨",
+      "body": "{time}頃に雷雨が予想されます。"
+    },
+    "ice": {
+      "title": "凍結のおそれ",
+      "body": "{time}頃に着氷性の雨または凍結が予想されます。"
+    },
+    "fog": {
+      "title": "霧",
+      "body": "{time}頃に視界が悪くなることが予想されます。"
+    },
+    "temp_rise": {
+      "title": "今日は暖かい",
+      "body": "今日は昨日より{delta}暖かく、最高気温は{max}の予想です。"
+    },
+    "temp_drop": {
+      "title": "今日は寒い",
+      "body": "今日は昨日より{delta}寒く、最高気温は{max}の予想です。"
+    },
+    "hot": {
+      "title": "猛暑",
+      "body": "今日の体感温度は{temp}になる見込みです。水分をこまめに取ってください。"
+    },
+    "cold": {
+      "title": "厳寒",
+      "body": "今日の体感温度は{temp}になる見込みです。暖かい服装をしてください。"
+    },
+    "wind": {
+      "title": "強風",
+      "body": "{time}頃に最大{speed}の突風が予想されます。"
+    },
+    "uv": {
+      "title": "UV指数が高い",
+      "body": "{time}頃にUV指数が{value}に達する見込みです。日焼け対策をしてください。"
+    },
+    "air_quality": {
+      "title": "空気質が悪い",
+      "body": "大気質指数は{value}です。外出は控えめにしてください。"
+    },
+    "daily_clear": {
+      "title": "快晴",
+      "today": "今日は快晴です。最高{max}、最低{min}。",
+      "tomorrow": "明日は快晴です。最高{max}、最低{min}。"
+    },
+    "daily_cloudy": {
+      "title": "くもり",
+      "today": "今日はくもりです。最高{max}、最低{min}。",
+      "tomorrow": "明日はくもりです。最高{max}、最低{min}。"
+    },
+    "daily_rain": {
+      "title": "雨",
+      "today": "今日は雨です。最高{max}、最低{min}。",
+      "tomorrow": "明日は雨です。最高{max}、最低{min}。"
+    },
+    "daily_snow": {
+      "title": "雪",
+      "today": "今日は雪です。最高{max}、最低{min}。",
+      "tomorrow": "明日は雪です。最高{max}、最低{min}。"
+    },
+    "daily_storm": {
+      "title": "雷雨",
+      "today": "今日は雷雨です。最高{max}、最低{min}。",
+      "tomorrow": "明日は雷雨です。最高{max}、最低{min}。"
+    },
+    "daily_fog": {
+      "title": "霧",
+      "today": "今日は霧です。最高{max}、最低{min}。",
+      "tomorrow": "明日は霧です。最高{max}、最低{min}。"
+    }
+  },
+  "common": {
+    "select": "選択..."
   }
 }

@@ -5,14 +5,6 @@ if [ -z "$SERPANTINUM_DIR" ]; then
     export SERPANTINUM_DIR="$(dirname "$BIN_DIR")/src"
 fi
 
-source "$SERPANTINUM_DIR/scripts/caching.sh"
-source "$SERPANTINUM_DIR/scripts/config.sh"
-source "$SERPANTINUM_DIR/scripts/i18n.sh"
-
-if [ -z "$MAIN_QML" ]; then
-    export MAIN_QML="$(find "$SERPANTINUM_DIR/quickshell" -type f \( -name "Shell.qml" -o -name "Bar.qml" \) 2>/dev/null | head -n 1)"
-fi
-
 is_alive() {
     local pid="$1"
     [ -n "$pid" ] || return 1
@@ -22,6 +14,43 @@ is_alive() {
     [[ "$stat" =~ \)\ Z ]] && return 1
     return 0
 }
+
+ensure_daemon() {
+    local pid=""
+    [ -f "/tmp/serpantinumd.pid" ] && read -r pid < "/tmp/serpantinumd.pid" 2>/dev/null
+
+    if [ -z "$pid" ] || ! is_alive "$pid"; then
+        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
+        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
+
+        [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
+        "$BIN_DIR/serpantinumd" start > /dev/null 2>&1 &
+
+        local count=0
+        while [ "$count" -lt 15 ]; do
+            if [ -f "/tmp/serpantinumd.pid" ] && is_alive "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"; then
+                break
+            fi
+            sleep 0.1
+            ((count++))
+        done
+    fi
+}
+
+if [[ "$1" == "msg" && -n "$2" && "$2" != "-h" && "$2" != "--help" ]]; then
+    ensure_daemon
+    shift
+    [[ "$1" == "workspace" ]] && shift
+    exec "$SERPANTINUM_DIR/scripts/qs_manager.sh" "$@"
+fi
+
+source "$SERPANTINUM_DIR/scripts/caching.sh"
+source "$SERPANTINUM_DIR/scripts/config.sh"
+source "$SERPANTINUM_DIR/scripts/i18n.sh"
+
+if [ -z "$MAIN_QML" ]; then
+    export MAIN_QML="$(find "$SERPANTINUM_DIR/quickshell" -type f \( -name "Shell.qml" -o -name "Bar.qml" \) 2>/dev/null | head -n 1)"
+fi
 
 terminate_and_wait() {
     local pid="$1"
@@ -110,10 +139,8 @@ show_help() {
     echo "  location                     $(t "cli.scripts.location")"
     echo "  screenshot                   $(t "cli.scripts.screenshot")"
     echo "  brightness                   $(t "cli.scripts.brightness")"
-    echo "  current_focus                $(t "cli.scripts.current_focus")"
-    echo "  monitors_detect              $(t "cli.scripts.monitors_detect")"
     echo "  location_manual              $(t "cli.scripts.location_manual")"
-    echo "  blue_light_filter            $(t "cli.scripts.blue_light_filter")"
+    echo "  gamma                        $(t "cli.scripts.gamma")"
     echo ""
     echo "$(t "cli.options")"
     echo "  -v, --verbose                $(t "cli.verbose_desc")"
@@ -173,30 +200,6 @@ show_ipc_help() {
     echo ""
 }
 
-ensure_daemon() {
-    local pid=""
-    if [ -f "/tmp/serpantinumd.pid" ]; then
-        pid="$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"
-    fi
-
-    if [ -z "$pid" ] || ! is_alive "$pid"; then
-        rm -f "/tmp/serpantinumd.pid" 2>/dev/null
-        rm -f "/tmp/serpantinumd.lock" 2>/dev/null
-
-        [ "$VERBOSE" = true ] && echo "$(t "cli.starting_daemon")"
-        "$BIN_DIR/serpantinumd" start > /dev/null 2>&1 &
-
-        local count=0
-        while [ "$count" -lt 15 ]; do
-            if [ -f "/tmp/serpantinumd.pid" ] && is_alive "$(cat "/tmp/serpantinumd.pid" 2>/dev/null)"; then
-                break
-            fi
-            sleep 0.1
-            ((count++))
-        done
-    fi
-}
-
 VERBOSE=false
 
 while [[ "$1" == -* ]]; do
@@ -234,17 +237,20 @@ stop_daemon() {
     if [ -n "$pid" ] && is_alive "$pid"; then
         terminate_and_wait "$pid" 3
     else
-        pkill -TERM -f "focus_daemon.py" 2>/dev/null
+        pkill -TERM -f "serpantinum-core screentime track" 2>/dev/null
         if [ -n "$MAIN_QML" ]; then
             pkill -TERM -f "quickshell.*$MAIN_QML" 2>/dev/null
         fi
         sleep 0.2
     fi
 
-    pkill -KILL -f "focus_daemon.py" 2>/dev/null
+    pkill -KILL -f "serpantinum-core screentime track" 2>/dev/null
     if [ -n "$MAIN_QML" ]; then
         pkill -KILL -f "quickshell.*$MAIN_QML" 2>/dev/null
     fi
+    bash "$SERPANTINUM_DIR/scripts/gamma.sh" stop >/dev/null 2>&1
+    command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core quit >/dev/null 2>&1
+    command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio ctl quit >/dev/null 2>&1
 
     rm -f "/tmp/serpantinumd.pid" 2>/dev/null
     rm -f "/tmp/serpantinumd.lock" 2>/dev/null
@@ -375,11 +381,10 @@ cli_theme_find() {
 }
 
 cli_monitors() {
-    local script="$SERPANTINUM_DIR/scripts/monitors_detect.sh"
     if [[ "$1" == "--json" ]]; then
-        "$script" --verbose | jq -Rn '[inputs | split("|") | (.[1] | split("x")) as $res | {name: .[0], width: ($res[0] | tonumber? // null), height: ($res[1] | tonumber? // null), refreshRate: (.[2] | tonumber? // null)}]'
+        serpantinum-core monitors | jq '[.[] | {name, width, height, refreshRate}]'
     else
-        "$script"
+        serpantinum-core monitors | jq -r '.[].name'
     fi
 }
 
@@ -440,6 +445,28 @@ cli_set_theme() {
     cli_cfg_apply '.theme = ((.theme // {}) + {activePreset: $n, matugen: false, colors: $c})' --arg n "$name" --argjson c "$colors"
     cli_ipc matugen generateFromStatic "$colors" "$mode"
     cli_ipc theme reloadColors
+}
+
+cli_app_theme() {
+    local id="$1" listing current next enabled
+    local engine="$SERPANTINUM_DIR/scripts/theming/apptheme.py"
+    [ -n "$id" ] || cli_usage "set theme app <id> [on|off|toggle]"
+    export QS_STATE_DIR="${QS_STATE_DIR:-$HOME/.local/state/serpantinum}" QS_SETTINGS="$CONFIG_SETTINGS_JSON"
+    listing="$(python3 "$engine" list)" || exit 1
+    if ! jq -e --arg i "$id" '.apps | any(.id == $i)' <<< "$listing" >/dev/null; then
+        echo "$(t "cli.error_unknown_app" ID="$id")" >&2
+        exit 1
+    fi
+    current="$(jq -r --arg i "$id" '.apps[] | select(.id == $i) | .enabled' <<< "$listing")"
+    case "${2:-toggle}" in
+        on) next=true ;;
+        off) next=false ;;
+        toggle) [ "$current" = "true" ] && next=false || next=true ;;
+        *) cli_usage "set theme app <id> [on|off|toggle]" ;;
+    esac
+    enabled="$(jq -c --arg i "$id" --argjson on "$next" '[.apps[] | select(.enabled and .id != $i) | .id] + (if $on then [$i] else [] end) | sort' <<< "$listing")"
+    cli_cfg_apply '.theme = ((.theme // {}) + {apps: $a})' --argjson a "$enabled"
+    python3 "$engine" apply --enabled="$(jq -r 'join(",")' <<< "$enabled")" >/dev/null || true
 }
 
 cli_set_lang() {
@@ -516,7 +543,7 @@ cli_info_group() {
         sfx) json="$(cli_settings_json '{mute: (.general.muteSfx == true)}')" ;;
         theme)
             json="$(cli_settings_json --argjson p "$(cli_list_json "$SERPANTINUM_DIR"/assets/themes/*.json)" \
-                '{preset: (.theme.activePreset // "Matugen"), matugen: (.theme.matugen != false), presets: $p}')"
+                '{preset: (.theme.activePreset // "Matugen"), matugen: (.theme.matugen != false), apps: (.theme.apps // ["cava", "gtk", "kitty", "qt"]), presets: $p}')"
             ;;
         lang)
             json="$(jq -nc --arg c "$(get_current_language)" --argjson a "$(cli_list_json "$I18N_DIR"/*.json)" \
@@ -575,7 +602,8 @@ cli_set() {
             case "$key" in
                 preset) cli_set_theme "$3" ;;
                 matugen) cli_matugen "$3" ;;
-                *) cli_usage "set theme <preset <name>|matugen [on|off|toggle]>" ;;
+                app) cli_app_theme "$3" "$4" ;;
+                *) cli_usage "set theme <preset <name>|matugen [on|off|toggle]|app <id> [on|off|toggle]>" ;;
             esac
             ;;
         lang) cli_set_lang "$2" ;;
@@ -583,7 +611,7 @@ cli_set() {
             shift
             cli_set_wallpaper "$@"
             ;;
-        *) cli_usage "set <notifications dnd|idle caffeine|dock <enabled|autohide>|sfx mute> [on|off|toggle] | set theme <preset <name>|matugen [on|off|toggle]> | set lang <code> | set wallpaper <value> [screen]" ;;
+        *) cli_usage "set <notifications dnd|idle caffeine|dock <enabled|autohide>|sfx mute> [on|off|toggle] | set theme <preset <name>|matugen [on|off|toggle]|app <id> [on|off|toggle]> | set lang <code> | set wallpaper <value> [screen]" ;;
     esac
 }
 
@@ -746,6 +774,10 @@ case "$1" in
         cli_trigger "$@"
         exit $?
         ;;
+    brightness)
+        shift
+        exec serpantinum-core brightness "$@"
+        ;;
 esac
 
 ALLOWED_SCRIPTS=(
@@ -761,12 +793,9 @@ ALLOWED_SCRIPTS=(
     "weather"
     "location"
     "screenshot"
-    "brightness"
-    "current_focus"
-    "monitors_detect"
     "location_manual"
-    "blue_light_filter"
     "vibrance"
+    "gamma"
 )
 
 COMMAND="$1"

@@ -10,8 +10,7 @@
         "processor": "Processor",
         "graphics": "Graphics",
         "memory": "Memory",
-        "disk_capacity": "Disk capacity",
-        "integrated_graphics": "Integrated graphics"
+        "disk_capacity": "Disk capacity"
       },
       "system": {
         "os_name": "OS name",
@@ -42,9 +41,14 @@
       "dock": "Dock",
       "bar_general": "General",
       "bar_modules": "Modules",
-      "bar_side_modules": "Side modules",
       "display_lockscreen": "Lock screen",
-      "screenshot": "Screenshot"
+      "screenshot": "Screenshot",
+      "theme_appearance": "Appearance",
+      "theme_apps": "App theming",
+      "theme_wallpapers": "Wallpapers",
+      "general_main": "General",
+      "general_presets": "Presets",
+      "general_weather": "Weather"
     },
     "launcher": {
       "position": {
@@ -144,7 +148,7 @@
       "warning_command": {
         "title": "Warning command",
         "desc": "Offset and command to execute before action",
-        "placeholder": "e.g. notify-send 'warning'"
+        "placeholder": "e.g. serpantinum-core notify 'warning'"
       },
       "before_command": {
         "title": "Before command",
@@ -154,7 +158,7 @@
       "resume_command": {
         "title": "Resume command",
         "desc": "Executed when user activity resumes",
-        "placeholder": "e.g. notify-send 'resumed'"
+        "placeholder": "e.g. serpantinum-core notify 'resumed'"
       },
       "dim": {
         "title": "Dim screen",
@@ -184,12 +188,9 @@
     "welcome": {
       "by_author": "by @{author}",
       "about": "About",
-      "hold_for_tutorial": "Hold for tutorial",
       "start_tutorial": "Start tutorial"
     },
     "tutorial": {
-      "section_title": "{section} tutorial",
-      "default_desc": "Click to launch tutorial",
       "start": "Start"
     },
     "general": {
@@ -204,8 +205,7 @@
       "avatar": {
         "title": "Profile picture",
         "desc": "Choose profile picture",
-        "select": "Select",
-        "select_image_path": "Select image path..."
+        "select": "Select"
       },
       "mutesfx": {
         "title": "Mute SFX",
@@ -223,7 +223,6 @@
         "title": "Location",
         "desc": "Configure location for automatic sun schedule and weather",
         "popup_title": "Location details",
-        "autodetect": "Auto-detect",
         "latitude": "Latitude",
         "longitude": "Longitude",
         "apply": "Apply"
@@ -241,16 +240,42 @@
       },
       "copysettings": {
         "title": "Copy settings",
-        "desc": "Copy configuration JSON to clipboard",
+        "desc": "Copy configuration JSON to clipboard. This includes sensitive data such as your location and custom paths",
         "button": "Copy settings"
       },
       "screenshot_on_release": {
         "title": "Capture region on mouse release",
         "desc": "Take the screenshot as soon as you finish dragging, without clicking the shutter"
+      },
+      "presets": {
+        "save": {
+          "title": "Save current setup",
+          "desc": "Save all settings, widgets and wallpapers as a preset",
+          "button": "Save preset"
+        },
+        "empty": "No presets yet. Save your current setup to create one",
+        "confirm": {
+          "title": "Apply preset?",
+          "desc": "Are you sure you want to apply this preset without saving your own settings first? It will override your existing settings, and you won't be able to recover them.",
+          "dont_show": "Do not show me this again",
+          "apply": "Apply",
+          "cancel": "Cancel"
+        },
+        "import": {
+          "title": "Import and export presets",
+          "desc": "Add a preset from a JSON file. Use the export button on a preset to save a shareable copy",
+          "button": "Import",
+          "picker": "Select preset file"
+        },
+        "export": {
+          "title": "Export preset",
+          "button": "Export",
+          "dialog": "Export preset"
+        }
       }
     },
     "display": {
-      "bluelight": {
+      "gamma": {
         "title": "Blue light filter",
         "desc": "Toggle warm screen lighting"
       },
@@ -278,7 +303,11 @@
           "title": "Hide the bar in the redactor",
           "desc": "Automatically hide the bar when editing widgets in redactor mode"
         },
-        "hide_presets": "Hide Presets",
+        "show_distances": {
+          "title": "Show distances",
+          "desc": "Show the distances between widgets while moving or resizing them in the redactor"
+        },
+        "hide_presets": "Hide presets",
         "choose_preset": "Choose a preset",
         "presets": {
           "title": "Widget Presets"
@@ -311,6 +340,12 @@
           "title": "Enable fingerprint login",
           "desc": "Allow unlocking the lock screen with a fingerprint"
         },
+        "prompt_backdrop": {
+          "title": "Prompt background",
+          "desc": "Show the desktop or wallpaper behind the password prompt",
+          "desktop": "Desktop",
+          "wallpaper": "Wallpaper"
+        },
         "background": {
           "select": "Select background",
           "follow": "Follow wallpaper",
@@ -322,7 +357,7 @@
     },
     "bar": {
       "modules": {
-        "vis": "Visualizer (cava)",
+        "vis": "Visualizer",
         "actions": "Actions",
         "workspaces": {
           "style": {
@@ -384,6 +419,14 @@
           "title": "Hide empty workspaces",
           "desc": "Show only occupied workspaces and the active one"
         },
+        "per_monitor": {
+          "title": "Per-monitor numbering",
+          "desc": "Hyprland only. Number workspaces from 1 on each monitor and set how many workspaces each monitor owns",
+          "unavailable": "Available only on Hyprland"
+        },
+        "monitor_count": {
+          "desc": "Workspaces this monitor owns"
+        },
         "style": {
           "title": "Style",
           "desc": "Choose the visual style for workspace indicators"
@@ -417,6 +460,7 @@
         "desc": "Right-click an item to start grouping, right-click another to add it. Right-click a grouped item to remove it.",
         "reset": "Reset",
         "available": "Available",
+        "shown": "Shown",
         "left": "Left",
         "center": "Center",
         "right": "Right"
@@ -463,21 +507,13 @@
           "wave": "Wave",
           "circle": "Circle"
         },
-        "cpu": {
-          "title": "CPU usage",
-          "desc": "Display processor utilization ring"
-        },
-        "ram": {
-          "title": "Memory usage",
-          "desc": "Display memory (RAM) utilization ring"
-        },
-        "temp": {
-          "title": "Temperature",
-          "desc": "Display system temperature ring"
-        },
-        "disk": {
-          "title": "Disk usage",
-          "desc": "Display storage disk utilization ring"
+        "items": {
+          "title": "Stats",
+          "desc": "Drag stats to reorder them, or move them to available to hide them",
+          "cpu": "CPU",
+          "ram": "Memory",
+          "temp": "Temperature",
+          "disk": "Disk"
         }
       },
       "bat": {
@@ -613,13 +649,14 @@
         "desc": "Change how thick the bar is, modules scale to fit"
       },
       "menu": {
-        "show_settings": {
-          "title": "Show settings icon",
-          "desc": "Display the button that opens settings"
-        },
-        "show_launcher": {
-          "title": "Show launcher icon",
-          "desc": "Display the search button that opens the launcher"
+        "items": {
+          "title": "Buttons",
+          "desc": "Drag buttons to reorder them, or move them to available to hide them",
+          "settings": "Settings",
+          "launcher": "Launcher",
+          "night_light": "Night light",
+          "caffeine": "Caffeine",
+          "shuffle": "Shuffle wallpaper"
         },
         "style": {
           "title": "Style",
@@ -666,14 +703,111 @@
         "desc": "Select a predefined color palette preset or create your own custom theme.",
         "search": "Search themes..."
       },
-      "delete_theme": "Delete",
       "wallpaper": {
         "title": "Wallpaper directory",
         "desc": "Directory to search for wallpapers",
         "select_dir": "Select directory...",
         "select_wallpaper": "Select wallpaper",
-        "no_wallpaper_selected": "No wallpaper selected",
-        "select": "Wallpaper"
+        "select": "Wallpaper",
+        "transition": {
+          "mode": {
+            "title": "Transition",
+            "random": "Random",
+            "custom": "Custom set",
+            "desc_random": "Use a random transition every time the wallpaper changes",
+            "desc_custom": "Pick randomly from the selected transitions. Click previews to add or remove them"
+          },
+          "fade": {
+            "name": "Fade",
+            "desc": "Cross-fade smoothly into the new wallpaper"
+          },
+          "wipe": {
+            "name": "Wipe",
+            "desc": "Split open from the middle of the screen"
+          },
+          "circle": {
+            "name": "Circle",
+            "desc": "Grow a circle outward until it covers the screen"
+          },
+          "swipe": {
+            "name": "Swipe",
+            "desc": "Sweep across the screen from an edge or a corner"
+          },
+          "paint": {
+            "name": "Paint",
+            "desc": "Paint the new wallpaper in, cell by cell, from colonies that grow across the screen"
+          },
+          "orientation": {
+            "title": "Orientation",
+            "desc": "Axis the wipe opens along",
+            "random": "Random",
+            "horizontal": "Horizontal",
+            "vertical": "Vertical"
+          },
+          "origin": {
+            "title": "Origin",
+            "desc": "Where the circle starts. The desktop menu always starts it where you clicked",
+            "random": "Random",
+            "center": "Center"
+          },
+          "direction": {
+            "title": "Direction",
+            "desc": "Edge or corner the swipe starts from",
+            "random": "Random",
+            "left": "From left",
+            "right": "From right",
+            "top": "From top",
+            "bottom": "From bottom",
+            "top_left": "From top left",
+            "top_right": "From top right",
+            "bottom_left": "From bottom left",
+            "bottom_right": "From bottom right"
+          }
+        }
+      },
+      "apps": {
+        "loading": "Looking for installed apps...",
+        "status": {
+          "error": "Couldn't apply: {detail}"
+        },
+        "issue": {
+          "missing_config": "Config not found. Add this to {file}: {line}",
+          "system_config": "Your config is {file}. Add this to it: {line}",
+          "read_only": "{file} is read-only. Add this to it: {line}",
+          "manual": "Couldn't edit the config safely. Add this to {file}: {line}",
+          "no_theme": "Install the {line} theme so GTK 3 apps follow the palette too",
+          "env": "Set {line} in your session environment",
+          "requires": "Install {line} to theme Qt apps",
+          "failed": "Couldn't update the config: {line}"
+        },
+        "hint": {
+          "select_in_app": "Pick the Serpantinum theme in the app's settings",
+          "restart": "Restart open windows to see new colors",
+          "neovim": "Run :colorscheme serpantinum to use it",
+          "helix": "Run :config-reload in open editors to see new colors",
+          "fastfetch": "Run fastfetch -c serpantinum to use it",
+          "spicetify": "Run spicetify config current_theme Serpantinum, then spicetify apply",
+          "discord": "Enable Serpantinum in the client's theme settings",
+          "emacs": "Run M-x load-theme serpantinum to use it",
+          "steam": "Install Material-Theme with Millennium, then pick Matugen in its color settings",
+          "heroic": "Set Heroic's custom themes path to its themes folder, then pick serpantinum",
+          "telegram": "Load the theme file from Telegram's chat settings"
+        },
+        "list": {
+          "title": "Themed apps",
+          "desc": "Apps that follow the shell colors. Add more from the list"
+        },
+        "add": {
+          "title": "Add app"
+        },
+        "empty": "No apps are themed yet. Add one from the list"
+      },
+      "mode": {
+        "title": "Color mode",
+        "desc": "Switch the shell, GTK, Qt and other themed apps between light and dark",
+        "light": "Light",
+        "dark": "Dark",
+        "fixed": "Fixed by the selected color theme. Choose Matugen to switch modes"
       }
     },
     "file_picker": {
@@ -696,8 +830,7 @@
       "input_placeholder": "Search...",
       "not_found": "No items found",
       "places": {
-        "user_fonts": "User fonts",
-        "system_fonts": "System fonts"
+        "user_fonts": "User fonts"
       }
     },
     "sound_picker": {
@@ -753,7 +886,6 @@
       "week_overview": "Week overview",
       "daily_average": "Daily average",
       "no_data": "No data",
-      "same_time": "Same time",
       "daily_usage": "Daily usage",
       "peak_hours": "Peak hours",
       "time_hm": "{h}h {m}m",
@@ -790,7 +922,6 @@
         "excluded_apps": "Excluded apps",
         "excluded_apps_desc": "Exclude apps from overall tracking going forward",
         "overall_limit_desc": "Notify me when total screen time reaches this amount",
-        "add_app": "Add app",
         "no_limits": "No app limits set",
         "no_excluded": "No excluded apps",
         "picker_search": "Search apps...",
@@ -800,7 +931,6 @@
       },
       "day": "Day",
       "week": "Week",
-      "screen_time": "Screen time",
       "less_than_prev": "{time} less than the day before",
       "more_than_prev": "{time} more than the day before",
       "same_as_prev": "Same as the day before",
@@ -811,9 +941,7 @@
       "less": "Less",
       "more": "More",
       "notify": {
-        "title": "Digital wellbeing",
-        "overall_reached": "Your overall daily limit is reached",
-        "app_reached": "Your daily limit for {app} is reached"
+        "title": "Digital wellbeing"
       },
       "limit_overlay": {
         "title": "Daily limit reached",
@@ -1004,6 +1132,97 @@
         "desc": "Folder where screenshots are saved",
         "select_dir": "Select directory..."
       }
+    },
+    "weather": {
+      "enabled": {
+        "title": "Weather alerts",
+        "desc": "Send notifications when the weather changes or warnings are issued"
+      },
+      "daily": {
+        "title": "Twice-daily forecast",
+        "desc": "Send a morning and evening summary of the day's conditions"
+      },
+      "government": {
+        "title": "Government warnings",
+        "desc": "Send official severe weather warnings for your location",
+        "never": "Never",
+        "last_success": "Last success",
+        "sources": "Sources reachable",
+        "status": {
+          "title": "Warning source status",
+          "ok": "Connected",
+          "partial": "Partially connected",
+          "unavailable": "Unavailable",
+          "disabled": "Disabled",
+          "unknown": "Unknown"
+        }
+      },
+      "quiet": {
+        "title": "Quiet hours",
+        "desc": "Hold back non-urgent alerts during these hours. Severe government warnings, thunderstorms and ice still arrive",
+        "range": {
+          "title": "Quiet period",
+          "desc": "Drag the handles to choose when alerts are held back"
+        }
+      },
+      "kinds": {
+        "rain_soon": {
+          "title": "Rain soon",
+          "desc": "Rain is expected within the next few hours"
+        },
+        "snow_soon": {
+          "title": "Snow soon",
+          "desc": "Snow is expected within the next few hours"
+        },
+        "heavy_rain": {
+          "title": "Heavy rain",
+          "desc": "Heavy rainfall is forecast"
+        },
+        "heavy_snow": {
+          "title": "Heavy snow",
+          "desc": "Heavy snowfall is forecast"
+        },
+        "thunderstorm": {
+          "title": "Thunderstorms",
+          "desc": "Thunderstorms are forecast"
+        },
+        "ice": {
+          "title": "Ice",
+          "desc": "Icy conditions are forecast"
+        },
+        "fog": {
+          "title": "Fog",
+          "desc": "Fog is forecast"
+        },
+        "temp_rise": {
+          "title": "Temperature rise",
+          "desc": "The temperature is expected to rise sharply"
+        },
+        "temp_drop": {
+          "title": "Temperature drop",
+          "desc": "The temperature is expected to fall sharply"
+        },
+        "hot": {
+          "title": "Heat",
+          "desc": "Very high temperatures are forecast"
+        },
+        "cold": {
+          "title": "Cold",
+          "desc": "Very low temperatures are forecast"
+        },
+        "wind": {
+          "title": "Strong wind",
+          "desc": "Strong winds are forecast"
+        },
+        "uv": {
+          "title": "UV index",
+          "desc": "The UV index is expected to be high"
+        },
+        "air_quality": {
+          "title": "Air quality",
+          "desc": "Poor air quality is forecast"
+        }
+      }
     }
   },
   "sysnotif": {
@@ -1045,9 +1264,6 @@
   },
   "calendar": {
     "loading": "Loading...",
-    "loading_schedule": "Loading schedule...",
-    "no_events": "No scheduled events.",
-    "open_web": "Open web",
     "weather": {
       "wind": "Wind",
       "humid": "Humid",
@@ -1232,12 +1448,16 @@
       },
       "weather": {
         "fallback_summary": "Weather report",
-        "fallback_body": "No breakdown data provided."
+        "fallback_body": "No breakdown data provided.",
+        "title": "Weather"
       },
       "screenshot": {
         "badge": "Screenshot",
         "fallback_summary": "Captured screen",
         "click_to_open": "Click to open the screenshot folder"
+      },
+      "battery": {
+        "title": "Battery"
       }
     }
   },
@@ -1303,17 +1523,13 @@
       "new_note_title": "New note",
       "edit_note": "Edit note",
       "preview_note": "Preview markdown",
-      "delete_selected": "Delete selected ({count})",
       "no_notes": "No notes yet. Click \"Add note\" to create one.",
-      "search_placeholder": "Search notes...",
       "title_placeholder": "Note title...",
       "content_placeholder": "Write your note here in markdown...",
       "back": "Back",
       "save": "Done",
       "cancel": "Cancel",
       "delete": "Delete",
-      "select_all": "Select all",
-      "deselect_all": "Deselect",
       "selected_count": "{count} selected",
       "pinned": "Pinned",
       "recent": "Recent",
@@ -1323,7 +1539,6 @@
     "calculator": {
       "history": "History",
       "no_history": "No calculations yet",
-      "clear_history": "Clear history",
       "copied": "Copied",
       "deg": "Deg",
       "rad": "Rad",
@@ -1458,7 +1673,9 @@
       "generating_thumbnails": "Generating thumbnails...",
       "no_wallpapers_found": "No wallpapers found",
       "videos": "Videos",
-      "history": "Recently applied"
+      "history": "Recently applied",
+      "favorites": "Favorites",
+      "recently_added": "Recently added"
     },
     "filters": {
       "all": "All",
@@ -1470,8 +1687,7 @@
       "green": "Green",
       "blue": "Blue",
       "purple": "Purple",
-      "pink": "Pink",
-      "monochrome": "Monochrome"
+      "pink": "Pink"
     }
   },
   "weather": {
@@ -1556,7 +1772,6 @@
       "done": "Done",
       "widget_singular": "widget",
       "widgets_plural": "widgets",
-      "widgets_short": "w",
       "category": {
         "time": "Time and text",
         "media": "Media",
@@ -1612,6 +1827,12 @@
       },
       "dashboard": {
         "name": "Dashboard"
+      },
+      "desk_clock": {
+        "name": "Desk clock"
+      },
+      "system_monitor": {
+        "name": "System monitor"
       }
     },
     "github": {
@@ -1631,7 +1852,7 @@
       "usageStyle": "Style",
       "lineThickness": "Thickness",
       "visualizerStyle": "Visualizer style",
-      "showNoLyrics": "Show \"no lyrics\" text",
+      "hideText": "Hide text",
       "textContent": "Text"
     },
     "align": {
@@ -1702,10 +1923,8 @@
       "location": "Retrieve and update geographic coordinates",
       "screenshot": "Capture screen images, record video, or parse QR codes",
       "brightness": "Adjust backlight display brightness",
-      "current_focus": "Monitor and log active window focus changes",
-      "monitors_detect": "Query active display outputs and refresh rates",
       "location_manual": "Set geographic coordinates and timezone manually",
-      "blue_light_filter": "Adjust color temperature and automatic day/night schedule",
+      "gamma": "Adjust color temperature and automatic day/night schedule",
       "translate": "Instant text and selection translator",
       "suspend": "Lock the screen and suspend the system",
       "hibernate": "Hibernate the system",
@@ -1727,7 +1946,8 @@
     "info_desc": "Show the current state of a setting (notifications, idle, dock, sfx, theme, lang, wallpaper, monitors, updates)",
     "set_desc": "Change a setting (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Run a one-off action (idle, notifications, theme, firstlaunch)",
-    "settings_desc": "Open the settings window, optionally on a given tab"
+    "settings_desc": "Open the settings window, optionally on a given tab",
+    "error_unknown_app": "Error: unknown app '{ID}'."
   },
   "daemon": {
     "already_running": "Daemon is already running. Exiting...",
@@ -1757,12 +1977,7 @@
   },
   "installer": {
     "auth": {
-      "enter_code": "Enter installation access code: ",
-      "error_interactive": "Error: Interactive terminal required for authentication.",
-      "error_empty": "Authentication failed: Access code cannot be empty.",
-      "error_default": "Authentication failed: Invalid or exhausted access code.",
-      "error_failed": "Authentication failed.",
-      "access_granted": "Access granted. ({active}/{max} users activated this code)"
+      "error_failed": "Authentication failed."
     },
     "os": {
       "error_root": "Error: Do not run this script directly with root/sudo. Run as normal user.",
@@ -1793,16 +2008,12 @@
       "installed": " (installed)",
       "not_installed": " (not installed)",
       "done": "Done",
-      "compositors_prompt": " Compositor setup > ",
-      "compositors_header": " Toggle supported compositors, then select done ",
       "sddm_title": "=== Display manager (SDDM) setup ===",
       "sddm_detected_active": "Detected active/enabled display manager: {dm}",
       "sddm_detected_none": "Detected active/enabled display manager: None",
       "sddm_opt_install": "Install and configure SDDM (material you theme)",
       "sddm_opt_disable": "Disable and remove '{dm}'",
       "sddm_opt_wayland": "Force wayland backend",
-      "sddm_prompt": " SDDM setup > ",
-      "sddm_header": " Toggle options, then select done ",
       "target_compositor_none": "Target compositor [required - none selected]",
       "target_compositor_selected": "Target compositor [{comps}]",
       "target_compositor_req": "Target compositor ({label}) [required]",
@@ -1816,8 +2027,6 @@
       "menu_reinstall": "Reinstall",
       "menu_install": "Install",
       "menu_exit": "Exit",
-      "main_menu_prompt": " Main menu > ",
-      "main_menu_header": " Use arrow keys to navigate, enter to select ",
       "error_no_compositor": "You must choose at least one supported compositor before proceeding.",
       "tagline": "A desktop shell built for you",
       "support_creator": "Support the creator:",
@@ -1867,27 +2076,25 @@
       "sddm_no_xorg": "Xorg not found, using {compositor} for SDDM.",
       "sddm_no_backend": "Neither Xorg nor a supported Wayland greeter compositor (kwin_wayland/weston) was found in /usr/local/bin, /usr/bin or /bin.",
       "sddm_skipped": "Skipping SDDM setup: no usable display server or greeter compositor found. The current display manager is left unchanged."
+    },
+    "gamma": {
+      "installing": "Installing the Serpantinum blue light filter...",
+      "up_to_date": "-> Serpantinum blue light filter {version} is already installed.",
+      "installed": "Installed the Serpantinum blue light filter {version}",
+      "install_failed": "Failed to install the Serpantinum blue light filter. It will not work until it is installed from github.com/ilyamiro/serpantinum-gamma.",
+      "download_failed": "Could not download the Serpantinum blue light filter, skipping. You can install it later from github.com/ilyamiro/serpantinum-gamma.",
+      "checksum_failed": "The blue light filter download failed its checksum check, skipping.",
+      "unsupported_arch": "Prebuilt blue light filter packages exist only for x86_64, skipping."
+    },
+    "core": {
+      "installing": "Installing the Serpantinum core services...",
+      "up_to_date": "-> Serpantinum core services {version} are already installed.",
+      "installed": "Installed the Serpantinum core services {version}",
+      "install_failed": "Failed to install the Serpantinum core services. System usage, keyboard lock indicators and the clipboard will not work until they are installed from github.com/ilyamiro/serpantinum-core.",
+      "download_failed": "Could not download the Serpantinum core services, skipping. You can install them later from github.com/ilyamiro/serpantinum-core.",
+      "checksum_failed": "The core services download failed its checksum check, skipping.",
+      "unsupported_arch": "Prebuilt core services packages exist only for x86_64, skipping."
     }
-  },
-  "translator": {
-    "title": "Translator",
-    "status_translating": "Translating...",
-    "speed": "Speed: ",
-    "detected": "Detected: ",
-    "input_label": "Source text",
-    "placeholder": "Type, paste, or speak text here...",
-    "chars": "chars",
-    "translation_label": "Translation",
-    "empty_prompt": "Translation will appear here instantly...",
-    "recent": "Recent:",
-    "failed": "No translation available",
-    "quick_settings": "Quick replace settings",
-    "replace_settings_title": "Quick selection replace",
-    "replace_settings_desc": "Translates selected text and replaces in-place",
-    "auto_paste": "Auto-paste translated text",
-    "auto_paste_sub": "If disabled — translation is only copied to clipboard",
-    "keep_clipboard": "Keep translation in clipboard",
-    "keep_clipboard_sub": "If disabled — original clipboard content is restored after paste"
   },
   "datetime": {
     "full_date": "dddd, MMMM dd",
@@ -1897,5 +2104,140 @@
   },
   "common": {
     "select": "Select..."
+  },
+  "gov_alerts": {
+    "status": {
+      "ok": "All sources reachable",
+      "partial": "Some sources unreachable",
+      "unavailable": "Warning sources unreachable",
+      "disabled": "Disabled",
+      "unknown": "Not checked yet"
+    },
+    "coverage": {
+      "official": "Official national sources",
+      "worldwide": "Worldwide alert server only",
+      "none": "No coverage"
+    },
+    "sources": {
+      "nws": "US National Weather Service",
+      "eccc": "Environment Canada",
+      "dwd": "German Weather Service",
+      "metno": "MET Norway",
+      "kde": "KDE alert server",
+      "meteoalarm": "MeteoAlarm",
+      "feeds": "Official alert feeds"
+    },
+    "severity": {
+      "moderate": "Moderate",
+      "severe": "Severe",
+      "extreme": "Extreme"
+    },
+    "hazard": {
+      "generic": "Weather warning",
+      "rain": "Heavy rain",
+      "flood": "Flood",
+      "snow": "Snow",
+      "ice": "Ice",
+      "storm": "Storm",
+      "wind": "Wind",
+      "fog": "Fog",
+      "heat": "Heat",
+      "cold": "Cold",
+      "fire": "Fire",
+      "dust": "Dust",
+      "marine": "Marine"
+    },
+    "last_success": "Last successful check",
+    "sources_ok": "{ok} of {total} sources reachable",
+    "refresh": "Check now",
+    "no_alerts": "No active warnings"
+  },
+  "weather_alerts": {
+    "rain_soon": {
+      "title": "Rain expected",
+      "body": "Rain is expected around {time}."
+    },
+    "snow_soon": {
+      "title": "Snow expected",
+      "body": "Snow is expected around {time}."
+    },
+    "heavy_rain": {
+      "title": "Heavy rain",
+      "body": "Heavy rain is expected around {time}."
+    },
+    "heavy_snow": {
+      "title": "Heavy snow",
+      "body": "Heavy snow is expected around {time}."
+    },
+    "thunderstorm": {
+      "title": "Thunderstorm",
+      "body": "Thunderstorms are expected around {time}."
+    },
+    "ice": {
+      "title": "Icy conditions",
+      "body": "Freezing rain or ice is expected around {time}."
+    },
+    "fog": {
+      "title": "Fog",
+      "body": "Low visibility is expected around {time}."
+    },
+    "temp_rise": {
+      "title": "Warmer today",
+      "body": "Today will be {delta} warmer than yesterday, with a high of {max}."
+    },
+    "temp_drop": {
+      "title": "Colder today",
+      "body": "Today will be {delta} colder than yesterday, with a high of {max}."
+    },
+    "hot": {
+      "title": "Extreme heat",
+      "body": "It will feel like {temp} today. Stay hydrated."
+    },
+    "cold": {
+      "title": "Extreme cold",
+      "body": "It will feel like {temp} today. Dress warmly."
+    },
+    "wind": {
+      "title": "Strong wind",
+      "body": "Gusts up to {speed} are expected around {time}."
+    },
+    "uv": {
+      "title": "High UV index",
+      "body": "The UV index will reach {value} around {time}. Use sun protection."
+    },
+    "air_quality": {
+      "title": "Poor air quality",
+      "body": "The air quality index is {value}. Limit time outdoors."
+    },
+    "daily_clear": {
+      "title": "Clear skies",
+      "today": "Clear skies today. High {max}, low {min}.",
+      "tomorrow": "Clear skies tomorrow. High {max}, low {min}."
+    },
+    "daily_cloudy": {
+      "title": "Cloudy",
+      "today": "Cloudy today. High {max}, low {min}.",
+      "tomorrow": "Cloudy tomorrow. High {max}, low {min}."
+    },
+    "daily_rain": {
+      "title": "Rain",
+      "today": "Rain today. High {max}, low {min}.",
+      "tomorrow": "Rain tomorrow. High {max}, low {min}."
+    },
+    "daily_snow": {
+      "title": "Snow",
+      "today": "Snow today. High {max}, low {min}.",
+      "tomorrow": "Snow tomorrow. High {max}, low {min}."
+    },
+    "daily_storm": {
+      "title": "Thunderstorms",
+      "today": "Thunderstorms today. High {max}, low {min}.",
+      "tomorrow": "Thunderstorms tomorrow. High {max}, low {min}."
+    },
+    "daily_fog": {
+      "title": "Fog",
+      "today": "Fog today. High {max}, low {min}.",
+      "tomorrow": "Fog tomorrow. High {max}, low {min}."
+    }
   }
 }
