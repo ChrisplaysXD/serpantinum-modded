@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+export PATH="$HOME/.local/bin:$PATH"
+
 VERBOSE=false
 
 BIN_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
