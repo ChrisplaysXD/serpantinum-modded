@@ -48,7 +48,11 @@
       "theme_wallpapers": "Pozadine",
       "general_main": "Općenito",
       "general_presets": "Predlošci",
-      "general_weather": "Vrijeme"
+      "general_presets_personal": "Osobno",
+      "general_presets_community": "Zajednica",
+      "general_weather": "Vrijeme",
+      "notifications_main": "Obavijesti",
+      "notifications_styles": "Stilovi"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "Odaberite zvuk koji će se reproducirati za dolazna upozorenja"
       },
       "empty_graphic": {
-        "title": "Animacija praznog centra",
-        "desc": "Prikaži grafiku mačke koja spava u centru obavijesti kada je prazan"
+        "title": "Prikaži sliku",
+        "desc": "Prikaži sliku u centru obavijesti kada je prazan",
+        "custom": {
+          "title": "Prilagođena slika",
+          "desc": "Odaberi sliku za prazan centar obavijesti",
+          "reset": "Koristi zadano"
+        }
       },
       "right_click_close": {
         "title": "Zatvaranje desnim klikom",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "Nikad",
       "test": "Probna obavijest",
-      "test_desc": "Ovo je probna obavijest"
+      "test_desc": "Ovo je probna obavijest",
+      "style": {
+        "classic": "Klasičan",
+        "material": "Material",
+        "christmas": "Božić",
+        "preview_summary": "Nova poruka",
+        "preview_body": "Idemo na kavu kasnije danas",
+        "default": {
+          "title": "Obične obavijesti",
+          "desc": "Odaberite izgled običnih obavijesti aplikacija"
+        },
+        "screenshot": {
+          "title": "Obavijesti o snimkama zaslona",
+          "desc": "Odaberite izgled obavijesti o spremljenim snimkama"
+        },
+        "weather": {
+          "title": "Vremenske obavijesti",
+          "desc": "Odaberite izgled vremenskih upozorenja i prognoza"
+        },
+        "battery": {
+          "title": "Obavijesti o bateriji",
+          "desc": "Odaberite izgled upozorenja o bateriji"
+        },
+        "update": {
+          "title": "Obavijesti o ažuriranjima",
+          "desc": "Odaberite izgled obavijesti o ažuriranjima Serpantinuma"
+        },
+        "preview_weather_summary": "Uskoro jaka kiša",
+        "preview_weather_body": "Kiša počinje za oko 20 minuta",
+        "preview_battery_summary": "Baterija pri kraju",
+        "preview_battery_body": "Preostalo 15%",
+        "preview_update_summary": "Dostupno ažuriranje",
+        "preview_update_body": "Nova verzija Serpantinuma je spremna",
+        "tab": {
+          "default": "Obične",
+          "screenshot": "Snimka zaslona",
+          "weather": "Vrijeme",
+          "battery": "Baterija",
+          "update": "Ažuriranje"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "Brze radnje",
         "desc": "Omogući plutajući sloj brzih radnji"
       },
+      "daily_ping": {
+        "title": "Dnevni ping",
+        "desc": "Šalje jedan prazan zahtjev dnevno radi brojanja aktivnih korisnika. Ne prilažu se nikakvi podaci"
+      },
       "location": {
         "title": "Lokacija",
         "desc": "Konfigurirajte lokaciju za automatski raspored sunca i vremensku prognozu",
@@ -288,6 +341,38 @@
           "title": "Izvezi predložak",
           "button": "Izvezi",
           "dialog": "Izvezi predložak"
+        },
+        "system": {
+          "christmas": "Božić"
+        },
+        "share": {
+          "done": "Predložak izvezen",
+          "saved": "Spremljeno u {path}",
+          "failed": "Izvoz predloška nije uspio",
+          "button": "Podijeli"
+        },
+        "community": {
+          "installed": "Instalirano",
+          "installed_empty": "Još nema instaliranih predložaka zajednice",
+          "browse_button": "Pregledaj predloške",
+          "by": "autor: {author}",
+          "downloads": "Preuzimanja: {count}",
+          "installing": "Instaliranje",
+          "loading": "Učitavanje",
+          "offline": "Nije moguće doći do trgovine predložaka. Provjerite vezu",
+          "notfound": "Ovaj predložak više ne postoji",
+          "error": "Trgovina predložaka vratila je pogrešku",
+          "verify_failed": "Preuzete datoteke nisu prošle provjeru",
+          "install_failed": "Instalacija predloška nije uspjela",
+          "install": {
+            "title": "Instalirati ovaj predložak?",
+            "button": "Instaliraj",
+            "apply": "Instaliraj i primijeni",
+            "applying": "Primjena predloška"
+          },
+          "from_file": "Iz datoteke",
+          "file_invalid": "Ova datoteka nije valjana unaprijed postavka",
+          "file_toolarge": "Ova datoteka unaprijed postavke je prevelika"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "Prilagođeno",
           "follows_hint": "Prati pozadinu",
           "none": "Nije odabrana pozadina"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacija zaključavanja",
+            "random": "Nasumično",
+            "custom": "Prilagođeni skup",
+            "desc_random": "Koristi nasumičnu animaciju pri svakom zaključavanju zaslona",
+            "desc_custom": "Biraj nasumično između odabranih animacija. Klikni na preglede da ih dodaš ili ukloniš"
+          },
+          "wave": {
+            "name": "Val"
+          },
+          "christmas": {
+            "name": "Božićna mećava"
+          },
+          "shatter": {
+            "name": "Razbijanje"
+          },
+          "curl": {
+            "name": "Savijanje stranice"
+          },
+          "burn": {
+            "name": "Izgaranje žara"
+          },
+          "drop": {
+            "name": "Tekuća kap"
+          },
+          "flip": {
+            "name": "Okretanje pločica"
+          },
+          "glitch": {
+            "name": "Glitch topljenje"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Zamućenje pozadine",
+          "desc": "Koliko je jako zamućena pozadina zaključanog zaslona"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Boja naglaska",
+        "desc": "Odaberite koju boju teme koristi ovaj modul"
+      },
       "modules": {
         "vis": "Vizualizator",
         "actions": "Radnje",
@@ -383,10 +509,14 @@
               "numbers": "Brojevi",
               "pacman": "Pac-Man",
               "morph": "Morf",
-              "trace": "Trag"
+              "trace": "Trag",
+              "christmas": "Božić",
+              "christmas_2": "Božićni pokloni"
             },
             "morph": "Izražajni oblici koji se mijenjaju",
-            "trace": "Povezani čvorovi s putujućim impulsom"
+            "trace": "Povezani čvorovi s putujućim impulsom",
+            "christmas": "Girlanda svjetlećih božićnih žaruljica",
+            "christmas_2": "Zamotani pokloni koji se otvaraju na aktivnom radnom prostoru"
           },
           "name": "Radni prostori"
         },
@@ -406,8 +536,10 @@
               "classic": "Klasično",
               "material": "Material",
               "badge": "Točkasta matrica",
-              "pill": "Kapsula"
-            }
+              "pill": "Kapsula",
+              "christmas": "Božić"
+            },
+            "christmas": "Blagdanski sat s božikovinom i snijegom"
           }
         },
         "info": "Snimanje/mjerač vremena",
@@ -534,8 +666,10 @@
           "circle": "Čisti prstenovi napretka",
           "name": {
             "wave": "Val",
-            "circle": "Krug"
-          }
+            "circle": "Krug",
+            "christmas": "Božić"
+          },
+          "christmas": "Prstenovi kuglice s napretkom poput slatkog štapića"
         },
         "items": {
           "title": "Statistika",
@@ -562,12 +696,14 @@
             "classic": "Klasično",
             "minimal": "Minimalno",
             "text": "Tekst",
-            "button": "Gumb"
+            "button": "Gumb",
+            "christmas": "Božić"
           },
           "classic": "Oblačić s valnim gradijentnim ispunom",
           "minimal": "Kapsula u stilu iOS-a/Androida s rubom",
           "text": "Jednostavan tekst i ikona bez pozadine",
-          "button": "Interaktivni gumb u obliku oblačića s pozadinom"
+          "button": "Interaktivni gumb u obliku oblačića s pozadinom",
+          "christmas": "Baterija poput slatkog štapića sa snježnom kapom"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "Odaberite vizualni izgled modula mreže",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "Odaberite vizualni izgled Bluetooth modula",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "Odaberite vizualni izgled modula glasnoće",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "Odaberite vizualni izgled modula tipkovnice",
           "name": {
             "button": "Gumb",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumb u obliku oblačića s pozadinom",
-          "text": "Jednostavan tekst i ikona bez pozadine"
+          "text": "Jednostavan tekst i ikona bez pozadine",
+          "christmas": "Blagdanska kapsula sa snježnom kapom i božikovinom"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "Odaberite vizualni izgled medijskog modula",
           "name": {
             "classic": "Klasično",
-            "ambient": "Ambijentalno"
+            "ambient": "Ambijentalno",
+            "christmas": "Božić"
           },
           "classic": "Minijatura albuma na običnoj pozadini",
-          "ambient": "Zamućeni omot albuma iza kontrola"
+          "ambient": "Zamućeni omot albuma iza kontrola",
+          "christmas": "Snježni player s girlandom i padajućim snijegom"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "Odaberite vizualni izgled modula izbornika",
           "name": {
             "button": "Gumb",
-            "icon": "Ikona"
+            "icon": "Ikona",
+            "christmas": "Božić"
           },
           "button": "Interaktivni gumbi s ikonama i pozadinom",
-          "icon": "Jednostavne ikone bez pozadine"
+          "icon": "Jednostavne ikone bez pozadine",
+          "christmas": "Gumbi kuglice s kapom Djeda Božićnjaka"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Stil vremena",
+          "desc": "Odaberite izgled modula vremenske prognoze",
+          "name": {
+            "default": "Zadano",
+            "christmas": "Božić"
+          },
+          "default": "Ikona vremena s trenutnom temperaturom",
+          "christmas": "Ledena temperatura sa snijegom i kapom Djeda Božićnjaka"
+        },
+        "show_icon": {
+          "title": "Prikaži ikonu",
+          "desc": "Prikaži ikonu vremena pokraj temperature"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Stil programske trake",
+          "desc": "Odaberite izgled sistemske trake",
+          "name": {
+            "default": "Zadano",
+            "christmas": "Božić",
+            "halloween": "Noć vještica"
+          },
+          "default": "Obične ikone trake",
+          "christmas": "Svaka aplikacija dobiva vlastiti blagdanski ukras",
+          "halloween": "Bundeve, šišmiši, pauci i duhovi opsjedaju tvoje aplikacije"
         }
       }
     },
@@ -734,10 +912,15 @@
           "liquid": "Tekuće staklo"
         }
       },
+      "christmas_decorations": {
+        "title": "Uključi božićne ukrase",
+        "desc": "Ukrašava skočni prozor mreže, nadzornu ploču, sustavnu ploču i ostale prozore ljuske za blagdane"
+      },
       "colors": {
         "title": "Teme boja",
         "desc": "Odaberite unaprijed definiranu paletu boja ili izradite vlastitu temu.",
-        "search": "Pretraži teme..."
+        "search": "Pretraži teme...",
+        "create": "Stvori"
       },
       "wallpaper": {
         "title": "Direktorij pozadina",
@@ -745,6 +928,14 @@
         "select_dir": "Odaberi direktorij...",
         "select_wallpaper": "Odaberi pozadinu",
         "select": "Pozadina",
+        "carousel": {
+          "title": "Vrtuljak pozadina",
+          "desc": "Prikazuj nasumičnu pozadinu iz mape prema rasporedu, prolazeći kroz sve prije ponavljanja",
+          "interval": {
+            "title": "Interval promjene",
+            "desc": "Sekunde između promjena pozadine, od 10 sekundi do tjedan dana"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Prijelaz",
@@ -824,6 +1015,12 @@
             "bottom_left": "Iz donjeg lijevog kuta",
             "bottom_right": "Iz donjeg desnog kuta"
           }
+        },
+        "search_provider": {
+          "title": "Izvor pretraživanja pozadina",
+          "desc": "Gdje birač pozadina traži pozadine na internetu",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "apps": {
@@ -869,6 +1066,13 @@
         "light": "Svijetlo",
         "dark": "Tamno",
         "fixed": "Određeno odabranom temom boja. Odaberite Matugen za promjenu načina rada."
+      },
+      "community_banner": {
+        "title": "Isprobajte predloške zajednice",
+        "desc": "Pronađite teme koje su izradili drugi i instalirajte ih jednim klikom",
+        "open": "Otvori u postavkama",
+        "website": "Posjetite web-stranicu",
+        "new": "Novo"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "Glazba",
         "documents": "Dokumenti"
       },
-      "done": "Gotovo"
+      "done": "Gotovo",
+      "default": "Zadano"
     },
     "font_picker": {
       "title": "Odaberi font",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Preuzimanje pozadine...",
+      "download_failed": "Preuzimanje nije uspjelo",
       "type_to_search": "Upišite nešto za pretraživanje...",
       "search_paused": "Pretraživanje je pauzirano",
       "searching_ddg": "Traženje pozadina...",
+      "search_rate_limited": "Ograničenje pretraživanja, pokušajte uskoro ponovno",
+      "search_failed": "Pretraživanje nije uspjelo",
       "generating_thumbnails": "Izrada minijatura...",
       "no_wallpapers_found": "Nisu pronađene pozadine",
       "videos": "Videozapisi",
@@ -2044,6 +2252,7 @@
       "cmd_status": "Provjeri stanje pokrenutog servisa",
       "options": "Opcije:",
       "opt_verbose": "Omogući detaljno zapisivanje",
+      "opt_vulkan": "Iscrtavaj ljusku pomoću Vulkana umjesto OpenGL-a",
       "opt_version": "Prikaži informacije o verziji i izađi",
       "opt_help": "Prikaži ovu poruku pomoći i izađi",
       "stopped": "Serpantinum servis je zaustavljen.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "Raspored tipkovnice"
+  },
+  "whatsnew": {
+    "title": "Što je novo",
+    "exit": "Izlaz",
+    "notes": {
+      "preset_sharing": "Ispravci dijeljenja predložaka: dijeljeni predlošci sada zadržavaju sve postavke, stilove trake i widgete",
+      "preset_scaling": "Widgeti predložaka prilagođavaju se veličini i omjeru vašeg zaslona",
+      "preset_images": "Widgeti slika u predlošcima sada dolaze sa svojim slikama",
+      "preset_widgets": "Widgeti bilješki, korisnika i GitHuba sada se mogu dijeliti u predlošcima"
+    }
   }
 }

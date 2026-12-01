@@ -9,12 +9,13 @@ QtObject {
     function normalizeId(id) {
         if (!id) return "";
         let s = String(id).toLowerCase().trim();
-        if (s === "timedate" || s === "time" || s === "clock") return "timedate";
-        if (s === "info" || s === "indicator" || s === "indicators" || s === "record") return "info";
-        if (s === "volume" || s === "vol") return "vol";
-        if (s === "battery" || s === "bat") return "bat";
-        if (s === "visualizer" || s === "viswidget" || s === "vis") return "vis";
-        if (s === "top" || s === "left") return "left";
+        if (types[s]) return s;
+        let keys = Object.keys(types);
+        for (let i = 0; i < keys.length; i++) {
+            let k = keys[i];
+            let aliases = types[k] && types[k].aliases;
+            if (Array.isArray(aliases) && aliases.indexOf(s) !== -1) return k;
+        }
         return s;
     }
 
@@ -23,6 +24,12 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.actions", "Menu") : "Menu",
             icon: "󰍜",
             defaultVariant: "button",
+            styleKey: "menuStyle",
+            z: 1,
+            aliases: ["top"],
+            groupable: true,
+            defaultZone: "left",
+            expandGroupCross: true,
             face: "faces/left/ActionsFace.qml",
             variants: {
                 "button": {
@@ -38,6 +45,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.menu.style.icon", "Clean icons without background") : "Clean icons without background",
                     icon: "󰍜",
                     face: "faces/left/ActionsFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.menu.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.menu.style.christmas", "Hanging ornament buttons with a Santa hat") : "Hanging ornament buttons with a Santa hat",
+                    icon: "󰍜",
+                    face: "faces/left/ActionsFace.qml"
                 }
             }
         },
@@ -45,6 +59,13 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.name", "Workspaces") : "Workspaces",
             icon: "󰮯",
             defaultVariant: "pills",
+            styleKey: "workspacesStyle",
+            accent: "mauve",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "left",
+            expandGroupCross: true,
             face: "faces/workspaces/WorkspacesFace.qml",
             variants: {
                 "pills": {
@@ -81,6 +102,20 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.trace", "Connected nodes with traveling pulse") : "Connected nodes with traveling pulse",
                     icon: "󰌗",
                     face: "faces/workspaces/TraceFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.christmas", "Garland of glowing Christmas bulbs") : "Garland of glowing Christmas bulbs",
+                    icon: "󰮯",
+                    face: "faces/workspaces/ChristmasFace.qml"
+                },
+                "christmas-2": {
+                    id: "christmas-2",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.name.christmas_2", "Christmas gifts") : "Christmas gifts",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.workspaces.style.christmas_2", "Wrapped gifts that open on the active workspace") : "Wrapped gifts that open on the active workspace",
+                    icon: "󰜝",
+                    face: "faces/workspaces/ChristmasGiftsFace.qml"
                 }
             }
         },
@@ -88,12 +123,24 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.focus", "Focus") : "Focus",
             icon: "󰈈",
             defaultVariant: "default",
+            styleKey: "",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "left",
+            expandGroupCross: true,
             face: "faces/focus/FocusFace.qml"
         },
         "media": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.media", "Media") : "Media",
             icon: "󰎈",
             defaultVariant: "classic",
+            styleKey: "mediaStyle",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: false,
             face: "faces/media/MediaFace.qml",
             variants: {
                 "classic": {
@@ -109,6 +156,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.ambient", "Blurred album art behind the controls") : "Blurred album art behind the controls",
                     icon: "󰝚",
                     face: "faces/media/MediaFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.christmas", "Snowy player with a garland and falling snow") : "Snowy player with a garland and falling snow",
+                    icon: "󰎈",
+                    face: "faces/media/MediaFace.qml"
                 }
             }
         },
@@ -116,18 +170,61 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.vis", "Visualizer") : "Visualizer",
             icon: "󰝚",
             defaultVariant: "default",
+            styleKey: "",
+            accent: "mauve",
+            z: 1,
+            aliases: ["visualizer", "viswidget"],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: true,
             face: "faces/vis/VisFace.qml"
         },
         "tray": {
-            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.tray", "System Tray") : "System Tray",
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.tray", "System tray") : "System tray",
             icon: "󱊞",
             defaultVariant: "default",
-            face: "faces/tray/TrayFace.qml"
+            styleKey: "trayStyle",
+            accent: "mauve",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
+            face: "faces/tray/TrayFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.default", "Default") : "Default",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.default", "Plain tray icons") : "Plain tray icons",
+                    icon: "󱊞",
+                    face: "faces/tray/TrayFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.christmas", "Each app gets its own festive decoration") : "Each app gets its own festive decoration",
+                    icon: "󰜝",
+                    face: "faces/tray/TrayFace.qml"
+                },
+                "halloween": {
+                    id: "halloween",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.name.halloween", "Halloween") : "Halloween",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.tray.style.halloween", "Pumpkins, bats, spiders and ghosts haunt your apps") : "Pumpkins, bats, spiders and ghosts haunt your apps",
+                    icon: "󰮿",
+                    face: "faces/tray/TrayFace.qml"
+                }
+            }
         },
         "timedate": {
-            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.name", "Time & Date") : "Time & Date",
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.name", "Time & date") : "Time & date",
             icon: "󰃰",
             defaultVariant: "classic",
+            styleKey: "timeStyle",
+            z: 10,
+            aliases: ["time", "clock"],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: false,
             face: "faces/timedate/TimeDateFace.qml",
             variants: {
                 "classic": {
@@ -157,6 +254,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.style.pill", "Compact colored time pill") : "Compact colored time pill",
                     icon: "󰔟",
                     face: "faces/timedate/PillFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.timedate.style.christmas", "Festive clock with holly and snowfall") : "Festive clock with holly and snowfall",
+                    icon: "󰥔",
+                    face: "faces/timedate/ChristmasFace.qml"
                 }
             }
         },
@@ -164,18 +268,53 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.info", "Info") : "Info",
             icon: "󰋼",
             defaultVariant: "default",
+            styleKey: "",
+            z: 10,
+            aliases: ["indicator", "indicators", "record"],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: false,
             face: "faces/info/InfoFace.qml"
         },
         "weather": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.weather", "Weather") : "Weather",
             icon: "󰖐",
             defaultVariant: "default",
-            face: "faces/weather/WeatherFace.qml"
+            styleKey: "weatherStyle",
+            z: 10,
+            aliases: [],
+            groupable: true,
+            defaultZone: "center",
+            expandGroupCross: false,
+            face: "faces/weather/WeatherFace.qml",
+            variants: {
+                "default": {
+                    id: "default",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.name.default", "Default") : "Default",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.default", "Weather icon with the current temperature") : "Weather icon with the current temperature",
+                    icon: "󰖐",
+                    face: "faces/weather/WeatherFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.weather.style.christmas", "Frosted temperature with snowfall and a Santa hat") : "Frosted temperature with snowfall and a Santa hat",
+                    icon: "󰼶",
+                    face: "faces/weather/WeatherFace.qml"
+                }
+            }
         },
         "sysmon": {
-            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.sysmon", "System Monitor") : "System Monitor",
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.sysmon", "System monitor") : "System monitor",
             icon: "󰍛",
             defaultVariant: "wave",
+            styleKey: "sysmonStyle",
+            accent: "blue",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/sysmon/SysMonFace.qml",
             variants: {
                 "wave": {
@@ -191,6 +330,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.sysmon.style.circle", "Clean progress rings") : "Clean progress rings",
                     icon: "󰍛",
                     face: "faces/sysmon/SysMonFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.sysmon.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.sysmon.style.christmas", "Ornament rings with candy-cane progress") : "Ornament rings with candy-cane progress",
+                    icon: "󰍛",
+                    face: "faces/sysmon/SysMonFace.qml"
                 }
             }
         },
@@ -198,6 +344,12 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.keyboard", "Keyboard") : "Keyboard",
             icon: "󰌌",
             defaultVariant: "button",
+            styleKey: "kbStyle",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/kb/KbFace.qml",
             variants: {
                 "button": {
@@ -213,6 +365,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.kb.style.text", "Clean text and icon without background") : "Clean text and icon without background",
                     icon: "󰌌",
                     face: "faces/kb/KbFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.kb.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.kb.style.christmas", "Festive pill with a snow cap and holly") : "Festive pill with a snow cap and holly",
+                    icon: "󰌌",
+                    face: "faces/kb/KbFace.qml"
                 }
             }
         },
@@ -220,6 +379,13 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.network", "Network") : "Network",
             icon: "󰤨",
             defaultVariant: "button",
+            styleKey: "wifiStyle",
+            accent: "blue",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/wifi/WifiFace.qml",
             variants: {
                 "button": {
@@ -235,6 +401,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wifi.style.text", "Clean text and icon without background") : "Clean text and icon without background",
                     icon: "󰤨",
                     face: "faces/wifi/WifiFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.wifi.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wifi.style.christmas", "Festive pill with a snow cap and holly") : "Festive pill with a snow cap and holly",
+                    icon: "󰤨",
+                    face: "faces/wifi/WifiFace.qml"
                 }
             }
         },
@@ -242,6 +415,13 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.bluetooth", "Bluetooth") : "Bluetooth",
             icon: "󰂲",
             defaultVariant: "button",
+            styleKey: "btStyle",
+            accent: "mauve",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/bt/BtFace.qml",
             variants: {
                 "button": {
@@ -257,6 +437,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.bt.style.text", "Clean text and icon without background") : "Clean text and icon without background",
                     icon: "󰂲",
                     face: "faces/bt/BtFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.bt.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.bt.style.christmas", "Festive pill with a snow cap and holly") : "Festive pill with a snow cap and holly",
+                    icon: "󰂲",
+                    face: "faces/bt/BtFace.qml"
                 }
             }
         },
@@ -264,6 +451,13 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.volume", "Volume") : "Volume",
             icon: "󰕾",
             defaultVariant: "button",
+            styleKey: "volStyle",
+            accent: "mauve",
+            z: 1,
+            aliases: ["volume"],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/vol/VolFace.qml",
             variants: {
                 "button": {
@@ -279,6 +473,13 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.text", "Clean text and icon without background") : "Clean text and icon without background",
                     icon: "󰕾",
                     face: "faces/vol/VolFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.vol.style.christmas", "Festive pill with a snow cap and holly") : "Festive pill with a snow cap and holly",
+                    icon: "󰕾",
+                    face: "faces/vol/VolFace.qml"
                 }
             }
         },
@@ -286,6 +487,13 @@ QtObject {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.battery", "Battery") : "Battery",
             icon: "󰁹",
             defaultVariant: "classic",
+            styleKey: "batStyle",
+            accent: "teal",
+            z: 1,
+            aliases: ["battery"],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
             face: "faces/bat/BatFace.qml",
             variants: {
                 "classic": {
@@ -315,57 +523,35 @@ QtObject {
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.bat.style.button", "Interactive button pill with background") : "Interactive button pill with background",
                     icon: "󰂄",
                     face: "faces/bat/BatFace.qml"
+                },
+                "christmas": {
+                    id: "christmas",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.bat.style.name.christmas", "Christmas") : "Christmas",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.bat.style.christmas", "Candy-cane battery with a snow cap") : "Candy-cane battery with a snow cap",
+                    icon: "󰁹",
+                    face: "faces/bat/BatFace.qml"
                 }
             }
         }
     })
 
+    function styleKeyFor(moduleId) {
+        let norm = normalizeId(moduleId);
+        let t = types[norm];
+        return (t && t.styleKey) ? t.styleKey : "";
+    }
+
+    function defaultAccent(moduleId) {
+        let t = types[normalizeId(moduleId)];
+        return (t && t.accent) ? t.accent : "";
+    }
+
     function getModuleVariant(moduleId) {
         let norm = normalizeId(moduleId);
-        let bs = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : {};
-
-        if (norm === "workspaces") {
-            if (bs.workspacesStyle) return bs.workspacesStyle;
-            return "pills";
-        }
-        if (norm === "timedate") {
-            if (bs.timeStyle) return bs.timeStyle;
-            return "classic";
-        }
-        if (norm === "left") {
-            if (bs.menuStyle) return bs.menuStyle;
-            return "button";
-        }
-        if (norm === "wifi") {
-            if (bs.wifiStyle) return bs.wifiStyle;
-            return "button";
-        }
-        if (norm === "bt") {
-            if (bs.btStyle) return bs.btStyle;
-            return "button";
-        }
-        if (norm === "vol") {
-            if (bs.volStyle) return bs.volStyle;
-            return "button";
-        }
-        if (norm === "kb") {
-            if (bs.kbStyle) return bs.kbStyle;
-            return "button";
-        }
-        if (norm === "bat") {
-            if (bs.batStyle) return bs.batStyle;
-            return "classic";
-        }
-        if (norm === "sysmon") {
-            if (bs.sysmonStyle) return bs.sysmonStyle;
-            return "wave";
-        }
-        if (norm === "media") {
-            if (bs.mediaStyle) return bs.mediaStyle;
-            return "classic";
-        }
-
         let t = types[norm];
+        let sk = styleKeyFor(norm);
+        let bs = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) ? Config.rawSettings.bar : {};
+        if (sk && bs[sk]) return bs[sk];
         return t ? (t.defaultVariant || "default") : "default";
     }
 
@@ -414,8 +600,8 @@ QtObject {
 
     function moduleZ(moduleId) {
         let norm = normalizeId(moduleId);
-        if (norm === "timedate" || norm === "info" || norm === "weather") return 10;
-        return 1;
+        let t = types[norm];
+        return (t && t.z !== undefined) ? t.z : 1;
     }
 
     function registerModule(moduleId, def) {

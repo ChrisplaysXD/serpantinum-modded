@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
 import "../../../reusables"
 import "../../../"
+import "."
 
 Item {
     id: traceFaceRoot
     property var widget: null
+    readonly property color accent: widget && widget.moduleAccent !== undefined ? widget.moduleAccent : ThemeBackend.mauve
 
     readonly property bool isVertical: widget ? widget.orientation === "vertical" : false
     readonly property int activeIdx: widget ? Number(widget.activeIndex) : -1
@@ -19,30 +20,8 @@ Item {
 
     signal wavePulse(int fromSlot, int toSlot)
 
-    function isShown(index) {
-        if (!widget) return false;
-        if (typeof widget.isShown === "function") return widget.isShown(index);
-        return true;
-    }
-
-    readonly property var shownIndices: {
-        if (!widget) return [];
-        widget.activeIndex;
-        widget.workspaceCount;
-        if (typeof widget.hideEmptyWorkspaces !== "undefined") widget.hideEmptyWorkspaces;
-        if (typeof widget.niriOccupiedMap !== "undefined") widget.niriOccupiedMap;
-        if (typeof widget.swayOccupiedMap !== "undefined") widget.swayOccupiedMap;
-        if (typeof widget.mangoOccupiedMap !== "undefined") widget.mangoOccupiedMap;
-        if (typeof widget.umbrielOccupiedMap !== "undefined") widget.umbrielOccupiedMap;
-        if (Compositor.name === "hyprland") Hyprland.workspaces.values;
-        let ids = [];
-        for (let i = 0; i < widget.workspaceCount; i++) {
-            if (isShown(i)) ids.push(i);
-        }
-        return ids;
-    }
-
-    readonly property int shownCount: shownIndices.length
+    readonly property var shownIndices: widget ? widget.shownIndices : []
+    readonly property int shownCount: widget ? widget.shownCount : 0
     readonly property int activeShownSlot: shownIndices.indexOf(activeIdx)
     readonly property real settledLength: shownCount > 0 ? shownCount * slotSize + (shownCount - 1) * slotSpacing : 0
 
@@ -115,7 +94,7 @@ Item {
         width: traceFaceRoot.isVertical ? beamThick : span
         height: traceFaceRoot.isVertical ? span : beamThick
         radius: beamThick / 2
-        color: ThemeBackend.mauve
+        color: traceFaceRoot.accent
         opacity: span > 1.0 ? Math.min(1.0, span / Math.max(1.0, traceFaceRoot.slotSize * 0.5)) : 0.0
     }
 
@@ -141,7 +120,7 @@ Item {
         radius: width * 0.34
         color: "transparent"
         border.width: Math.max(1.5, widget ? widget.s(1.8) : 1.8)
-        border.color: ThemeBackend.mauve
+        border.color: traceFaceRoot.accent
         scale: rippleScale
         opacity: rippleOpacity
 
@@ -186,19 +165,15 @@ Item {
         spacing: traceFaceRoot.slotSpacing
 
         Repeater {
-            model: widget ? widget.workspaceCount : 0
+            model: widget ? (widget.slotModel || widget.workspaceCount) : 0
 
-            delegate: Item {
+            delegate: WorkspaceSlot {
                 id: wsSlot
-                required property int index
+                widget: traceFaceRoot.widget
+                isVertical: traceFaceRoot.isVertical
 
-                readonly property bool isOccupied: widget ? widget.isOccupied(index) : false
-                readonly property bool isActive: traceFaceRoot ? index === traceFaceRoot.activeIdx : false
-                readonly property bool isHovered: wsMouse.containsMouse
-                readonly property bool shown: traceFaceRoot.isShown(index)
                 readonly property int shownPos: traceFaceRoot.shownIndices.indexOf(index)
 
-                property bool initAnimTrigger: false
                 property bool ready: false
                 property real dominoBoost: 0.0
                 property real landingScale: 1.0
@@ -272,7 +247,6 @@ Item {
                     }
                 }
 
-                visible: shown
                 width: traceFaceRoot.isVertical ? traceFaceRoot.slotSize : (shown ? traceFaceRoot.slotSize : 0)
                 height: traceFaceRoot.isVertical ? (shown ? traceFaceRoot.slotSize : 0) : traceFaceRoot.slotSize
 
@@ -286,7 +260,7 @@ Item {
                         ? (isHovered ? targetSize * 0.48 : targetSize * 0.32)
                         : targetSize * 0.5)
 
-                property real hoverScale: wsMouse.pressed ? 0.86 : (isHovered && !isActive ? 1.16 : 1.0)
+                property real hoverScale: pressed ? 0.86 : (isHovered && !isActive ? 1.16 : 1.0)
                 Behavior on hoverScale {
                     enabled: wsSlot.ready
                     NumberAnimation { duration: 180; easing.type: Easing.OutQuint }
@@ -320,7 +294,7 @@ Item {
                     color: nodeGlass.active
                         ? "transparent"
                         : (wsSlot.isActive
-                            ? ((widget && widget.isCompact) ? Qt.lighter(ThemeBackend.mauve, 1.05) : ThemeBackend.mauve)
+                            ? ((widget && widget.isCompact) ? Qt.lighter(traceFaceRoot.accent, 1.05) : traceFaceRoot.accent)
                             : (wsSlot.isOccupied
                                 ? Qt.alpha(ThemeBackend.surface2, ThemeBackend.elementOpacity)
                                 : Qt.alpha((widget && widget.isCompact) ? ThemeBackend.surface1 : ThemeBackend.surface0, ThemeBackend.elementOpacity)))
@@ -335,54 +309,21 @@ Item {
                         anchors.fill: parent
                         radius: parent.radius
                         allowed: wsSlot.isActive || wsSlot.isOccupied
-                        tintColor: wsSlot.isActive ? ThemeBackend.mauve : ThemeBackend.surface2
+                        tintColor: wsSlot.isActive ? traceFaceRoot.accent : ThemeBackend.surface2
                         tintAmount: wsSlot.isActive ? 0.5 : 0.32
-                        press: wsMouse.pressed ? 0.8 : (wsSlot.isHovered ? 0.3 : (wsSlot.isActive ? 0.3 : 0.0))
+                        press: wsSlot.pressed ? 0.8 : (wsSlot.isHovered ? 0.3 : (wsSlot.isActive ? 0.3 : 0.0))
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.radius
-                        color: ThemeBackend.mauve
+                        color: traceFaceRoot.accent
                         opacity: wsSlot.isActive ? 0.0 : wsSlot.dominoBoost * 0.65
                     }
                 }
 
-                opacity: initAnimTrigger ? 1.0 : 0.0
-                transform: Translate {
-                    x: (!traceFaceRoot.isVertical || wsSlot.initAnimTrigger) ? 0 : (widget ? widget.s(15) : 15)
-                    y: (traceFaceRoot.isVertical || wsSlot.initAnimTrigger) ? 0 : (widget ? widget.s(15) : 15)
-                    Behavior on x { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
-                    Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.OutQuint } }
-                }
-
                 Component.onCompleted: {
                     ready = true;
-                    if (widget && widget.barWindow && !widget.barWindow.startupCascadeFinished) {
-                        animTimer.interval = index * 50 + 100;
-                        if (widget.moduleActive) animTimer.start();
-                    } else {
-                        initAnimTrigger = true;
-                    }
-                }
-
-                Timer {
-                    id: animTimer
-                    running: false
-                    repeat: false
-                    onTriggered: wsSlot.initAnimTrigger = true
-                }
-
-                Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-
-                MouseArea {
-                    id: wsMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (widget) widget.focusWorkspace(wsSlot.index);
-                    }
                 }
             }
         }

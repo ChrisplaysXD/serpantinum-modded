@@ -987,7 +987,7 @@ class PreviewSimulator:
         dep_events.append((0.20, "[ OK ] Font cache and Qt icon theme configured.", 1.0, ""))
 
         wp_total = 24 if self.state.install_full_wallpapers else 3
-        wp_events = [(0.24, "[ INFO ] Syncing shell-wallpapers repository...", 0.05, "syncing repo")]
+        wp_events = [(0.24, "[ INFO ] Downloading wallpaper pack...", 0.05, "downloading")]
         step_inc = max(1, wp_total // 6)
         for cur in range(step_inc, wp_total + 1, step_inc):
             c = min(cur, wp_total)
@@ -2512,6 +2512,8 @@ class InstallerTUI:
                 self.input_buffer = ""
                 self.input_masked = False
                 self.waiting_input = False
+            elif key == "SPACE":
+                self.input_buffer += " "
             elif len(key) == 1 and ord(key) >= 32:
                 self.input_buffer += key
             return
@@ -3014,6 +3016,9 @@ class InstallerTUI:
                 return False
         elif key == "BACKSPACE":
             self.auth_password = self.auth_password[:-1]
+            self.auth_error = ""
+        elif key == "SPACE":
+            self.auth_password += " "
             self.auth_error = ""
         elif len(key) == 1 and ord(key) >= 32:
             self.auth_password += key

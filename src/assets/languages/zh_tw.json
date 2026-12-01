@@ -48,7 +48,11 @@
       "theme_wallpapers": "桌布",
       "general_main": "一般",
       "general_presets": "預設集",
-      "general_weather": "天氣"
+      "general_presets_personal": "個人",
+      "general_presets_community": "社群",
+      "general_weather": "天氣",
+      "notifications_main": "通知",
+      "notifications_styles": "樣式"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "選取收到警示時播放的音效"
       },
       "empty_graphic": {
-        "title": "空白中心動畫",
-        "desc": "當通知中心為空時顯示沉睡貓咪圖案"
+        "title": "顯示圖片",
+        "desc": "通知中心為空時顯示圖片",
+        "custom": {
+          "title": "自訂圖片",
+          "desc": "選擇通知中心為空時顯示的圖片",
+          "reset": "使用預設"
+        }
       },
       "right_click_close": {
         "title": "按右鍵關閉",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "永不",
       "test": "測試通知",
-      "test_desc": "這是一則測試通知"
+      "test_desc": "這是一則測試通知",
+      "style": {
+        "classic": "經典",
+        "material": "Material",
+        "christmas": "聖誕",
+        "preview_summary": "新訊息",
+        "preview_body": "今天晚點一起喝杯咖啡吧",
+        "default": {
+          "title": "一般通知",
+          "desc": "選擇一般應用程式通知的外觀"
+        },
+        "screenshot": {
+          "title": "截圖通知",
+          "desc": "選擇已儲存截圖通知的外觀"
+        },
+        "weather": {
+          "title": "天氣通知",
+          "desc": "選擇天氣警報與預報的外觀"
+        },
+        "battery": {
+          "title": "電池通知",
+          "desc": "選擇電池警告的外觀"
+        },
+        "update": {
+          "title": "更新通知",
+          "desc": "選擇 Serpantinum 更新通知的外觀"
+        },
+        "preview_weather_summary": "即將有大雨",
+        "preview_weather_body": "大約 20 分鐘後開始下雨",
+        "preview_battery_summary": "電量不足",
+        "preview_battery_body": "剩餘 15%",
+        "preview_update_summary": "有可用更新",
+        "preview_update_body": "Serpantinum 新版本已就緒",
+        "tab": {
+          "default": "一般",
+          "screenshot": "截圖",
+          "weather": "天氣",
+          "battery": "電池",
+          "update": "更新"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "快速控制項目",
         "desc": "啟用浮動快速控制面板"
       },
+      "daily_ping": {
+        "title": "每日 ping",
+        "desc": "每天傳送一次空白請求以統計活躍使用者。不附帶任何資料"
+      },
       "location": {
         "title": "位置",
         "desc": "設定位置以自動排程日照時間與天氣",
@@ -288,6 +341,38 @@
           "desc": "從 JSON 檔案新增預設。使用預設上的匯出按鈕可儲存可分享的副本",
           "picker": "選取預設檔案",
           "title": "匯入與匯出預設"
+        },
+        "system": {
+          "christmas": "聖誕節"
+        },
+        "share": {
+          "done": "預設已匯出",
+          "saved": "已儲存至 {path}",
+          "failed": "無法匯出預設",
+          "button": "分享"
+        },
+        "community": {
+          "installed": "已安裝",
+          "installed_empty": "尚未安裝社群預設",
+          "browse_button": "瀏覽預設",
+          "by": "作者:{author}",
+          "downloads": "{count} 次下載",
+          "installing": "正在安裝",
+          "loading": "正在載入",
+          "offline": "無法連線至預設商店,請檢查網路連線",
+          "notfound": "此預設已不存在",
+          "error": "預設商店回傳了錯誤",
+          "verify_failed": "下載的檔案未通過驗證",
+          "install_failed": "無法安裝預設",
+          "install": {
+            "title": "安裝此預設?",
+            "button": "安裝",
+            "apply": "安裝並套用",
+            "applying": "正在套用預設"
+          },
+          "from_file": "來自檔案",
+          "file_invalid": "此檔案不是有效的預設",
+          "file_toolarge": "此預設檔案過大"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "自訂",
           "follows_hint": "跟隨桌布",
           "none": "未選擇背景"
+        },
+        "intro": {
+          "mode": {
+            "title": "鎖定畫面動畫",
+            "random": "隨機",
+            "custom": "自訂",
+            "desc_random": "每次鎖定螢幕時使用隨機動畫",
+            "desc_custom": "從選取的動畫中隨機挑選。點選預覽以新增或移除"
+          },
+          "wave": {
+            "name": "波浪"
+          },
+          "christmas": {
+            "name": "聖誕暴風雪"
+          },
+          "shatter": {
+            "name": "碎裂"
+          },
+          "curl": {
+            "name": "翻頁捲曲"
+          },
+          "burn": {
+            "name": "餘燼燃燒"
+          },
+          "drop": {
+            "name": "水滴漣漪"
+          },
+          "flip": {
+            "name": "方塊翻轉"
+          },
+          "glitch": {
+            "name": "故障融化"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "背景模糊",
+          "desc": "鎖定畫面背景的模糊程度"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "強調色",
+        "desc": "選擇此模組使用的主題顏色"
+      },
       "modules": {
         "vis": "視覺效果",
         "actions": "控制項目",
@@ -383,10 +509,14 @@
               "numbers": "數字",
               "pacman": "小精靈",
               "morph": "變形",
-              "trace": "軌跡"
+              "trace": "軌跡",
+              "christmas": "聖誕",
+              "christmas_2": "聖誕禮物"
             },
             "morph": "富有表現力的變形圖形",
-            "trace": "帶流動脈衝的連接節點"
+            "trace": "帶流動脈衝的連接節點",
+            "christmas": "閃亮聖誕燈泡花環",
+            "christmas_2": "在目前工作區打開的包裝禮物"
           },
           "name": "工作區"
         },
@@ -406,8 +536,10 @@
               "classic": "傳統",
               "material": "Material",
               "badge": "點陣",
-              "pill": "膠囊"
-            }
+              "pill": "膠囊",
+              "christmas": "聖誕"
+            },
+            "christmas": "帶冬青與飄雪的節慶時鐘"
           }
         },
         "info": "錄影/計時器",
@@ -534,8 +666,10 @@
           "circle": "簡潔的進度圓環",
           "name": {
             "wave": "波形",
-            "circle": "圓環"
-          }
+            "circle": "圓環",
+            "christmas": "聖誕"
+          },
+          "christmas": "拐杖糖進度的吊飾圓環"
         },
         "items": {
           "title": "統計",
@@ -562,12 +696,14 @@
             "classic": "傳統",
             "minimal": "極簡",
             "text": "純文字",
-            "button": "按鈕"
+            "button": "按鈕",
+            "christmas": "聖誕"
           },
           "classic": "具漸層波形填滿的膠囊",
           "minimal": "iOS/Android 附端蓋膠囊",
           "text": "簡潔文字與圖示，無背景",
-          "button": "帶背景的互動式膠囊按鈕"
+          "button": "帶背景的互動式膠囊按鈕",
+          "christmas": "帶雪帽的拐杖糖電池"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "選擇網路模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "選擇藍牙模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "選擇音量模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "選擇鍵盤模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "選擇媒體模組的視覺外觀",
           "name": {
             "classic": "傳統",
-            "ambient": "氛圍"
+            "ambient": "氛圍",
+            "christmas": "聖誕"
           },
           "classic": "純色背景上的專輯縮圖",
-          "ambient": "控制按鈕後方的模糊專輯封面"
+          "ambient": "控制按鈕後方的模糊專輯封面",
+          "christmas": "帶花環與飄雪的雪景播放器"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "選擇選單模組的外觀",
           "name": {
             "button": "按鈕",
-            "icon": "圖示"
+            "icon": "圖示",
+            "christmas": "聖誕"
           },
           "button": "帶背景的互動式圖示按鈕",
-          "icon": "無背景的簡潔圖示"
+          "icon": "無背景的簡潔圖示",
+          "christmas": "戴聖誕帽的懸掛吊飾按鈕"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "天氣樣式",
+          "desc": "選擇天氣模組的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕"
+          },
+          "default": "天氣圖示與目前溫度",
+          "christmas": "帶飄雪與聖誕帽的冰霜溫度"
+        },
+        "show_icon": {
+          "title": "顯示圖示",
+          "desc": "在溫度旁顯示天氣圖示"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "系統匣樣式",
+          "desc": "選擇系統匣的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕",
+            "halloween": "萬聖節"
+          },
+          "default": "一般系統匣圖示",
+          "christmas": "每個應用程式都有專屬的節日裝飾",
+          "halloween": "南瓜、蝙蝠、蜘蛛和幽靈出沒在你的應用程式上"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "色彩主題",
         "desc": "選取預先定義的調色盤預設集，或建立專屬的自訂主題。",
-        "search": "搜尋主題..."
+        "search": "搜尋主題...",
+        "create": "建立"
       },
       "wallpaper": {
         "title": "桌布目錄",
@@ -733,6 +912,14 @@
         "select_dir": "選取目錄...",
         "select_wallpaper": "選取桌布",
         "select": "桌布",
+        "carousel": {
+          "title": "桌布輪播",
+          "desc": "依排程從資料夾中隨機顯示桌布，所有桌布都顯示一遍後才會重複",
+          "interval": {
+            "title": "切換間隔",
+            "desc": "桌布切換之間的秒數，從 10 秒到一週"
+          }
+        },
         "transition": {
           "mode": {
             "title": "轉場效果",
@@ -812,6 +999,12 @@
             "bottom_left": "從左下角",
             "bottom_right": "從右下角"
           }
+        },
+        "search_provider": {
+          "title": "桌布搜尋來源",
+          "desc": "桌布選擇器線上搜尋桌布的來源",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "模糊",
           "liquid": "液態玻璃"
         }
+      },
+      "christmas_decorations": {
+        "title": "啟用聖誕裝飾",
+        "desc": "為網路彈窗、儀表板、系統面板和其他 Shell 視窗加上節日裝飾"
       },
       "apps": {
         "loading": "正在尋找已安裝的應用程式...",
@@ -869,6 +1066,13 @@
         "light": "淺色",
         "dark": "深色",
         "fixed": "由所選配色主題決定。選擇 Matugen 以切換模式"
+      },
+      "community_banner": {
+        "title": "試試社群預設",
+        "desc": "探索他人製作的主題，一鍵安裝",
+        "open": "在設定中開啟",
+        "website": "造訪網站",
+        "new": "新"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "音樂",
         "documents": "文件"
       },
-      "done": "完成"
+      "done": "完成",
+      "default": "預設"
     },
     "font_picker": {
       "title": "選取字型",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下載桌布...",
+      "download_failed": "下載失敗",
       "type_to_search": "輸入關鍵字以搜尋...",
       "search_paused": "搜尋已暫停",
       "searching_ddg": "正在搜尋桌布...",
+      "search_rate_limited": "搜尋請求受限，請稍後再試",
+      "search_failed": "搜尋失敗",
       "generating_thumbnails": "正在產生縮圖...",
       "no_wallpapers_found": "找不到任何桌布",
       "videos": "影片",
@@ -2044,6 +2252,7 @@
       "cmd_status": "檢查常駐服務的執行狀態",
       "options": "選項：",
       "opt_verbose": "啟用詳細記錄輸出",
+      "opt_vulkan": "使用 Vulkan 而非 OpenGL 繪製外殼",
       "opt_version": "顯示版本資訊並結束",
       "opt_help": "顯示此說明訊息並結束",
       "stopped": "Serpantinum 常駐程式已停止。",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "鍵盤配置"
+  },
+  "whatsnew": {
+    "title": "新功能",
+    "exit": "退出",
+    "notes": {
+      "preset_sharing": "修正預設分享問題：分享的預設現在會保留所有設定、列樣式和小工具",
+      "preset_scaling": "預設小工具會依螢幕大小和比例自動調整",
+      "preset_images": "預設中的圖片小工具現在會附帶圖片",
+      "preset_widgets": "現在可以在預設中分享便條、使用者和 GitHub 小工具"
+    }
   }
 }

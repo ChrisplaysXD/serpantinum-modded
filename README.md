@@ -37,7 +37,7 @@ For Arch-based distributions (including systemd, OpenRC, and other init systems)
 Use this installer:
 
 ```bash
-curl -fsSL install.serpantinum.dev | bash
+curl -fsSL https://install.serpantinum.dev | bash
 ```
 
 If this doesn't work, use:
@@ -111,6 +111,35 @@ For configuration, see the [configuration guide](https://serpantinum.dev/configu
 </div>
 
 <br><br>
+
+---
+
+## Local modifications (serpantinum-modded)
+
+This fork ([ChrisplaysXD/serpantinum-modded](https://github.com/ChrisplaysXD/serpantinum-modded)) tracks upstream `master` and adds the following on top:
+
+| Area | Modification |
+|---|---|
+| Theme source | New **Wallpaper / Album** color source switch in *Settings → Theme*. In album mode, matugen regenerates colors from the active MPRIS album art, and falls back to the wallpaper palette when no music is playing. |
+| `AlbumTheme` singleton | All album-art logic lives in `src/quickshell/singletons/theme/AlbumTheme.qml`; `ThemeBackend.qml` only calls a one-line hook, which keeps upstream merges conflict-free. |
+| Screen vibrance | **Screen vibrance** slider (0–100%) in *Settings → Theme*, applied through `src/scripts/vibrance.sh` (Hyprland hyprshade). |
+| Daemon PATH | `bin/serpantinum` and `bin/serpantinumd` prepend `~/.local/bin` to `PATH` so `serpantinum-core` / `serpantinum-audio` are found when started from the compositor at login. |
+| Kitty / wal sync | After each matugen run, kitty terminals and `pywal` are reloaded with the new palette (`Matugen.qml`). |
+| Autostart | `hyprshade auto` is started with the compositor so the vibrance shader is re-applied on login. |
+| Display | Monitor profile `bt2020` with `sdr_eotf = "gamma22"` in the Hyprland `monitors.lua` example template. |
+| Overview templates | Bundled `overview/quickshell-overview.qml` / `overview/shell.qml` matugen templates for the overview widget. |
+| Installer | `install/install.sh` defaults to this fork's repository slug. |
+
+### Syncing with upstream
+
+```bash
+git fetch upstream
+git merge upstream/master
+# resolve conflicts (normally only ThemeBackend.qml's one-line hook)
+git push origin local-master:serpantinum-custom
+```
+
+After a sync, check the versions pinned in `packaging/aur/serpantinum/PKGBUILD` (`_corever`, `_audiover`) and reinstall `serpantinum-core` and `serpantinum-audio` into `~/.local/bin` if they were bumped.
 
 ---
 

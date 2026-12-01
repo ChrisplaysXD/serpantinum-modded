@@ -48,7 +48,11 @@
       "theme_wallpapers": "Achtergronden",
       "general_main": "Algemeen",
       "general_presets": "Voorinstellingen",
-      "general_weather": "Weer"
+      "general_presets_personal": "Persoonlijk",
+      "general_presets_community": "Community",
+      "general_weather": "Weer",
+      "notifications_main": "Meldingen",
+      "notifications_styles": "Stijlen"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "Selecteer het afgespeelde geluid voor binnenkomende meldingen"
       },
       "empty_graphic": {
-        "title": "Animatie bij leeg meldingencentrum",
-        "desc": "Toon de slapende kat-animatie in het meldingencentrum wanneer dit leeg is"
+        "title": "Afbeelding tonen",
+        "desc": "Toon een afbeelding in het meldingencentrum wanneer het leeg is",
+        "custom": {
+          "title": "Eigen afbeelding",
+          "desc": "Kies de afbeelding voor het lege meldingencentrum",
+          "reset": "Standaard gebruiken"
+        }
       },
       "right_click_close": {
         "title": "Sluiten met rechtsklik",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "Nooit",
       "test": "Testmelding",
-      "test_desc": "Dit is een testmelding"
+      "test_desc": "Dit is een testmelding",
+      "style": {
+        "classic": "Klassiek",
+        "material": "Material",
+        "christmas": "Kerst",
+        "preview_summary": "Nieuw bericht",
+        "preview_body": "Zullen we later koffie drinken?",
+        "default": {
+          "title": "Gewone meldingen",
+          "desc": "Kies het uiterlijk van gewone app-meldingen"
+        },
+        "screenshot": {
+          "title": "Schermafbeeldingsmeldingen",
+          "desc": "Kies het uiterlijk van meldingen over opgeslagen schermafbeeldingen"
+        },
+        "weather": {
+          "title": "Weermeldingen",
+          "desc": "Kies het uiterlijk van weerwaarschuwingen en voorspellingen"
+        },
+        "battery": {
+          "title": "Batterijmeldingen",
+          "desc": "Kies het uiterlijk van batterijwaarschuwingen"
+        },
+        "update": {
+          "title": "Updatemeldingen",
+          "desc": "Kies het uiterlijk van Serpantinum-updatemeldingen"
+        },
+        "preview_weather_summary": "Binnenkort zware regen",
+        "preview_weather_body": "Regen begint over ongeveer 20 minuten",
+        "preview_battery_summary": "Batterij bijna leeg",
+        "preview_battery_body": "15% resterend",
+        "preview_update_summary": "Update beschikbaar",
+        "preview_update_body": "Een nieuwe versie van Serpantinum staat klaar",
+        "tab": {
+          "default": "Gewoon",
+          "screenshot": "Schermafbeelding",
+          "weather": "Weer",
+          "battery": "Batterij",
+          "update": "Update"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "Snelle acties",
         "desc": "Zwevend venster voor snelle acties inschakelen"
       },
+      "daily_ping": {
+        "title": "Dagelijkse ping",
+        "desc": "Stuurt één leeg verzoek per dag om actieve gebruikers te tellen. Er worden geen gegevens meegestuurd"
+      },
       "location": {
         "title": "Locatie",
         "desc": "Configureer locatie voor automatisch zonschema en weer",
@@ -288,6 +341,38 @@
           "desc": "Voeg een voorinstelling toe vanuit een JSON-bestand. Gebruik de exportknop van een voorinstelling om een deelbare kopie op te slaan",
           "picker": "Voorinstellingsbestand selecteren",
           "title": "Voorinstellingen importeren en exporteren"
+        },
+        "system": {
+          "christmas": "Kerstmis"
+        },
+        "share": {
+          "done": "Preset geëxporteerd",
+          "saved": "Opgeslagen in {path}",
+          "failed": "Kan preset niet exporteren",
+          "button": "Delen"
+        },
+        "community": {
+          "installed": "Geïnstalleerd",
+          "installed_empty": "Nog geen community-presets geïnstalleerd",
+          "browse_button": "Presets bekijken",
+          "by": "door {author}",
+          "downloads": "{count} downloads",
+          "installing": "Installeren",
+          "loading": "Laden",
+          "offline": "Kan de presetwinkel niet bereiken. Controleer je verbinding",
+          "notfound": "Deze preset bestaat niet meer",
+          "error": "De presetwinkel gaf een fout terug",
+          "verify_failed": "De gedownloade bestanden hebben de controle niet doorstaan",
+          "install_failed": "Kan de preset niet installeren",
+          "install": {
+            "title": "Deze preset installeren?",
+            "button": "Installeren",
+            "apply": "Installeren en toepassen",
+            "applying": "Voorinstelling toepassen"
+          },
+          "from_file": "Uit een bestand",
+          "file_invalid": "Dit bestand is geen geldige preset",
+          "file_toolarge": "Dit presetbestand is te groot"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "Aangepast",
           "follows_hint": "Volgt de achtergrond",
           "none": "Geen achtergrond geselecteerd"
+        },
+        "intro": {
+          "mode": {
+            "title": "Vergrendelanimatie",
+            "random": "Willekeurig",
+            "custom": "Eigen selectie",
+            "desc_random": "Gebruik elke keer dat het scherm vergrendelt een willekeurige animatie",
+            "desc_custom": "Kies willekeurig uit de geselecteerde animaties. Klik op voorbeelden om ze toe te voegen of te verwijderen"
+          },
+          "wave": {
+            "name": "Golf"
+          },
+          "christmas": {
+            "name": "Kerstsneeuwstorm"
+          },
+          "shatter": {
+            "name": "Versplinteren"
+          },
+          "curl": {
+            "name": "Omkrullende pagina"
+          },
+          "burn": {
+            "name": "Gloeibrand"
+          },
+          "drop": {
+            "name": "Vloeistofdruppel"
+          },
+          "flip": {
+            "name": "Tegelomslag"
+          },
+          "glitch": {
+            "name": "Glitchsmelt"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Achtergrondvervaging",
+          "desc": "Hoe sterk de achtergrond van het vergrendelscherm wordt vervaagd"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Accentkleur",
+        "desc": "Kies welke themakleur deze module gebruikt"
+      },
       "modules": {
         "vis": "Visualisator",
         "actions": "Acties",
@@ -383,10 +509,14 @@
               "numbers": "Nummers",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Spoor"
+              "trace": "Spoor",
+              "christmas": "Kerst",
+              "christmas_2": "Kerstcadeaus"
             },
             "morph": "Expressieve veranderende vormen",
-            "trace": "Verbonden knooppunten met lopende puls"
+            "trace": "Verbonden knooppunten met lopende puls",
+            "christmas": "Slinger van gloeiende kerstlampjes",
+            "christmas_2": "Ingepakte cadeaus die opengaan op de actieve werkruimte"
           },
           "name": "Werkbladen"
         },
@@ -406,8 +536,10 @@
               "classic": "Klassiek",
               "material": "Material",
               "badge": "Puntmatrix",
-              "pill": "Pil"
-            }
+              "pill": "Pil",
+              "christmas": "Kerst"
+            },
+            "christmas": "Feestelijke klok met hulst en sneeuwval"
           }
         },
         "info": "Opname/timer",
@@ -534,8 +666,10 @@
           "circle": "Strakke voortgangsringen",
           "name": {
             "wave": "Golf",
-            "circle": "Cirkel"
-          }
+            "circle": "Cirkel",
+            "christmas": "Kerst"
+          },
+          "christmas": "Kerstbalringen met zuurstokvoortgang"
         },
         "items": {
           "title": "Statistieken",
@@ -562,12 +696,14 @@
             "classic": "Klassiek",
             "minimal": "Minimaal",
             "text": "Tekst",
-            "button": "Knop"
+            "button": "Knop",
+            "christmas": "Kerst"
           },
           "classic": "Capsule met verloopgolfvulling",
           "minimal": "iOS/Android-capsule met dopje",
           "text": "Strakke tekst en pictogram zonder achtergrond",
-          "button": "Interactieve knop in pilvorm met achtergrond"
+          "button": "Interactieve knop in pilvorm met achtergrond",
+          "christmas": "Zuurstokbatterij met sneeuwkap"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "Kies de visuele weergave van de netwerkmodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "Kies de visuele weergave van de bluetooth-module",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "Kies de visuele weergave van de volumemodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "Kies de visuele weergave van de toetsenbordmodule",
           "name": {
             "button": "Knop",
-            "text": "Tekst"
+            "text": "Tekst",
+            "christmas": "Kerst"
           },
           "button": "Interactieve capsuleknop met achtergrond",
-          "text": "Strakke tekst en pictogram zonder achtergrond"
+          "text": "Strakke tekst en pictogram zonder achtergrond",
+          "christmas": "Feestelijke pil met sneeuwkap en hulst"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "Kies de visuele weergave van de mediamodule",
           "name": {
             "classic": "Klassiek",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Kerst"
           },
           "classic": "Albumminiatuur op een effen achtergrond",
-          "ambient": "Vervaagde albumhoes achter de knoppen"
+          "ambient": "Vervaagde albumhoes achter de knoppen",
+          "christmas": "Besneeuwde speler met slinger en vallende sneeuw"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "Kies het uiterlijk van de menumodule",
           "name": {
             "button": "Knop",
-            "icon": "Pictogram"
+            "icon": "Pictogram",
+            "christmas": "Kerst"
           },
           "button": "Interactieve pictogramknoppen met achtergrond",
-          "icon": "Strakke pictogrammen zonder achtergrond"
+          "icon": "Strakke pictogrammen zonder achtergrond",
+          "christmas": "Hangende kerstbalknoppen met een kerstmuts"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Weerstijl",
+          "desc": "Kies het uiterlijk van de weermodule",
+          "name": {
+            "default": "Standaard",
+            "christmas": "Kerst"
+          },
+          "default": "Weericoon met de huidige temperatuur",
+          "christmas": "Bevroren temperatuur met sneeuwval en een kerstmuts"
+        },
+        "show_icon": {
+          "title": "Pictogram tonen",
+          "desc": "Toon het weericoon naast de temperatuur"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Systeemvakstijl",
+          "desc": "Kies het uiterlijk van het systeemvak",
+          "name": {
+            "default": "Standaard",
+            "christmas": "Kerst",
+            "halloween": "Halloween"
+          },
+          "default": "Eenvoudige systeemvakpictogrammen",
+          "christmas": "Elke app krijgt een eigen feestelijke versiering",
+          "halloween": "Pompoenen, vleermuizen, spinnen en spoken waren rond in je apps"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "Kleurthema's",
         "desc": "Selecteer een vooraf gedefinieerd kleurenpalet of maak een eigen thema.",
-        "search": "Thema's zoeken..."
+        "search": "Thema's zoeken...",
+        "create": "Maken"
       },
       "wallpaper": {
         "title": "Achtergrondmap",
@@ -733,6 +912,14 @@
         "select_dir": "Map selecteren...",
         "select_wallpaper": "Achtergrond selecteren",
         "select": "Achtergrond",
+        "carousel": {
+          "title": "Achtergrondcarrousel",
+          "desc": "Toon volgens een schema een willekeurige achtergrond uit de map en loop ze allemaal door voordat er een herhaalt",
+          "interval": {
+            "title": "Wisselinterval",
+            "desc": "Seconden tussen achtergrondwisselingen, van 10 seconden tot een week"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Overgang",
@@ -812,6 +999,12 @@
             "bottom_left": "Van linksonder",
             "bottom_right": "Van rechtsonder"
           }
+        },
+        "search_provider": {
+          "title": "Zoekdienst voor achtergronden",
+          "desc": "Waar de achtergrondkiezer online naar achtergronden zoekt",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "Vervagen",
           "liquid": "Liquid glass"
         }
+      },
+      "christmas_decorations": {
+        "title": "Kerstversiering inschakelen",
+        "desc": "Versiert de netwerkpopup, het dashboard, het systeempaneel en andere shellvensters voor de feestdagen"
       },
       "apps": {
         "loading": "Geïnstalleerde apps zoeken...",
@@ -869,6 +1066,13 @@
         "light": "Licht",
         "dark": "Donker",
         "fixed": "Bepaald door het gekozen kleurthema. Kies Matugen om de modus te wisselen"
+      },
+      "community_banner": {
+        "title": "Probeer community-presets",
+        "desc": "Vind thema's van anderen en installeer ze met één klik",
+        "open": "Openen in instellingen",
+        "website": "Website bezoeken",
+        "new": "Nieuw"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "Muziek",
         "documents": "Documenten"
       },
-      "done": "Klaar"
+      "done": "Klaar",
+      "default": "Standaard"
     },
     "font_picker": {
       "title": "Selecteer een lettertype",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Achtergrond downloaden...",
+      "download_failed": "Downloaden mislukt",
       "type_to_search": "Typ iets om te zoeken...",
       "search_paused": "Zoeken gepauzeerd",
       "searching_ddg": "Zoeken naar achtergronden...",
+      "search_rate_limited": "Zoeklimiet bereikt, probeer het straks opnieuw",
+      "search_failed": "Zoeken mislukt",
       "generating_thumbnails": "Miniaturen genereren...",
       "no_wallpapers_found": "Geen achtergronden gevonden",
       "videos": "Video's",
@@ -2044,6 +2252,7 @@
       "cmd_status": "Status van de actieve daemonservice controleren",
       "options": "Opties:",
       "opt_verbose": "Uitgebreide loguitvoer inschakelen",
+      "opt_vulkan": "Shell renderen met Vulkan in plaats van OpenGL",
       "opt_version": "Versie-informatie weergeven en afsluiten",
       "opt_help": "Dit helpbericht weergeven en afsluiten",
       "stopped": "Serpantinum-daemon gestopt.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "Toetsenbordindeling"
+  },
+  "whatsnew": {
+    "title": "Wat is er nieuw",
+    "exit": "Afsluiten",
+    "notes": {
+      "preset_sharing": "Oplossingen voor het delen van presets: gedeelde presets behouden nu al hun instellingen, balkstijlen en widgets",
+      "preset_scaling": "Preset-widgets passen zich aan het formaat en de beeldverhouding van je scherm aan",
+      "preset_images": "Afbeeldingswidgets in presets bevatten nu hun afbeeldingen",
+      "preset_widgets": "Notitie-, gebruikers- en GitHub-widgets kunnen nu in presets worden gedeeld"
+    }
   }
 }

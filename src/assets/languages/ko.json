@@ -48,7 +48,11 @@
       "theme_wallpapers": "배경화면",
       "general_main": "일반",
       "general_presets": "프리셋",
-      "general_weather": "날씨"
+      "general_presets_personal": "개인",
+      "general_presets_community": "커뮤니티",
+      "general_weather": "날씨",
+      "notifications_main": "알림",
+      "notifications_styles": "스타일"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "수신 알림에 재생할 소리를 선택합니다"
       },
       "empty_graphic": {
-        "title": "빈 알림 센터 애니메이션",
-        "desc": "알림 센터가 비어 있을 때 잠자는 고양이 그래픽을 표시합니다"
+        "title": "이미지 표시",
+        "desc": "알림 센터가 비어 있을 때 이미지를 표시합니다",
+        "custom": {
+          "title": "사용자 지정 이미지",
+          "desc": "빈 알림 센터에 표시할 이미지를 선택하세요",
+          "reset": "기본값 사용"
+        }
       },
       "right_click_close": {
         "title": "오른쪽 클릭으로 닫기",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "사용 안 함",
       "test": "알림 테스트",
-      "test_desc": "이것은 테스트 알림입니다"
+      "test_desc": "이것은 테스트 알림입니다",
+      "style": {
+        "classic": "클래식",
+        "material": "머티리얼",
+        "christmas": "크리스마스",
+        "preview_summary": "새 메시지",
+        "preview_body": "오늘 이따가 커피 한잔해요",
+        "default": {
+          "title": "일반 알림",
+          "desc": "일반 앱 알림의 모양을 선택합니다"
+        },
+        "screenshot": {
+          "title": "스크린샷 알림",
+          "desc": "저장된 스크린샷 알림의 모양을 선택합니다"
+        },
+        "weather": {
+          "title": "날씨 알림",
+          "desc": "날씨 경보와 예보의 모양을 선택합니다"
+        },
+        "battery": {
+          "title": "배터리 알림",
+          "desc": "배터리 경고의 모양을 선택합니다"
+        },
+        "update": {
+          "title": "업데이트 알림",
+          "desc": "Serpantinum 업데이트 알림의 모양을 선택합니다"
+        },
+        "preview_weather_summary": "곧 폭우",
+        "preview_weather_body": "약 20분 후 비가 시작됩니다",
+        "preview_battery_summary": "배터리 부족",
+        "preview_battery_body": "15% 남음",
+        "preview_update_summary": "업데이트 가능",
+        "preview_update_body": "Serpantinum 새 버전이 준비되었습니다",
+        "tab": {
+          "default": "일반",
+          "screenshot": "스크린샷",
+          "weather": "날씨",
+          "battery": "배터리",
+          "update": "업데이트"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "퀵액션",
         "desc": "떠 있는 퀵액션 오버레이를 활성화합니다"
       },
+      "daily_ping": {
+        "title": "일일 핑",
+        "desc": "활성 사용자 수를 세기 위해 하루에 한 번 빈 요청을 보냅니다. 어떤 데이터도 포함되지 않습니다"
+      },
       "location": {
         "title": "위치",
         "desc": "자동 일출·일몰 일정과 날씨에 사용할 위치를 설정합니다",
@@ -288,6 +341,38 @@
           "desc": "JSON 파일에서 프리셋을 추가합니다. 프리셋의 내보내기 버튼으로 공유할 수 있는 사본을 저장하세요",
           "picker": "프리셋 파일 선택",
           "title": "프리셋 가져오기 및 내보내기"
+        },
+        "system": {
+          "christmas": "크리스마스"
+        },
+        "share": {
+          "done": "프리셋을 내보냈습니다",
+          "saved": "{path}에 저장했습니다",
+          "failed": "프리셋을 내보내지 못했습니다",
+          "button": "공유"
+        },
+        "community": {
+          "installed": "설치됨",
+          "installed_empty": "설치된 커뮤니티 프리셋이 아직 없습니다",
+          "browse_button": "프리셋 둘러보기",
+          "by": "작성자: {author}",
+          "downloads": "다운로드 {count}회",
+          "installing": "설치 중",
+          "loading": "불러오는 중",
+          "offline": "프리셋 스토어에 연결할 수 없습니다. 연결을 확인하세요",
+          "notfound": "이 프리셋은 더 이상 존재하지 않습니다",
+          "error": "프리셋 스토어에서 오류가 반환되었습니다",
+          "verify_failed": "다운로드한 파일이 검증에 실패했습니다",
+          "install_failed": "프리셋을 설치하지 못했습니다",
+          "install": {
+            "title": "이 프리셋을 설치할까요?",
+            "button": "설치",
+            "apply": "설치 후 적용",
+            "applying": "프리셋 적용 중"
+          },
+          "from_file": "파일에서",
+          "file_invalid": "이 파일은 올바른 프리셋이 아닙니다",
+          "file_toolarge": "이 프리셋 파일이 너무 큽니다"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "사용자 지정",
           "follows_hint": "배경화면을 따라갑니다",
           "none": "선택된 배경 없음"
+        },
+        "intro": {
+          "mode": {
+            "title": "잠금 애니메이션",
+            "random": "무작위",
+            "custom": "사용자 지정",
+            "desc_random": "화면을 잠글 때마다 무작위 애니메이션을 사용합니다",
+            "desc_custom": "선택한 애니메이션 중에서 무작위로 고릅니다. 미리보기를 클릭해 추가하거나 제거하세요"
+          },
+          "wave": {
+            "name": "물결"
+          },
+          "christmas": {
+            "name": "크리스마스 눈보라"
+          },
+          "shatter": {
+            "name": "산산조각"
+          },
+          "curl": {
+            "name": "페이지 넘김"
+          },
+          "burn": {
+            "name": "불씨 타오름"
+          },
+          "drop": {
+            "name": "물방울"
+          },
+          "flip": {
+            "name": "타일 뒤집기"
+          },
+          "glitch": {
+            "name": "글리치 멜트"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "배경 흐림",
+          "desc": "잠금 화면 배경을 흐리게 하는 정도"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "강조 색상",
+        "desc": "이 모듈이 사용할 테마 색상을 선택하세요"
+      },
       "modules": {
         "vis": "비주얼라이저",
         "actions": "동작",
@@ -383,10 +509,14 @@
               "numbers": "숫자",
               "pacman": "팩맨",
               "morph": "모프",
-              "trace": "트레이스"
+              "trace": "트레이스",
+              "christmas": "크리스마스",
+              "christmas_2": "크리스마스 선물"
             },
             "morph": "표현력 있게 변형되는 도형",
-            "trace": "펄스가 흐르는 연결된 노드"
+            "trace": "펄스가 흐르는 연결된 노드",
+            "christmas": "빛나는 크리스마스 전구 가랜드",
+            "christmas_2": "활성 작업 공간에서 열리는 포장된 선물"
           },
           "name": "작업 공간"
         },
@@ -406,8 +536,10 @@
               "classic": "클래식",
               "material": "머티리얼",
               "badge": "도트 매트릭스",
-              "pill": "알약"
-            }
+              "pill": "알약",
+              "christmas": "크리스마스"
+            },
+            "christmas": "호랑가시나무와 눈이 내리는 축제 시계"
           }
         },
         "info": "녹화/타이머",
@@ -534,8 +666,10 @@
           "circle": "깔끔한 진행률 링",
           "name": {
             "wave": "웨이브",
-            "circle": "원형"
-          }
+            "circle": "원형",
+            "christmas": "크리스마스"
+          },
+          "christmas": "캔디케인 진행률의 오너먼트 링"
         },
         "items": {
           "title": "통계",
@@ -562,12 +696,14 @@
             "classic": "클래식",
             "minimal": "미니멀",
             "text": "텍스트",
-            "button": "버튼"
+            "button": "버튼",
+            "christmas": "크리스마스"
           },
           "classic": "그라디언트 웨이브 알약 스타일",
           "minimal": "캡이 있는 iOS/Android 캡슐 스타일",
           "text": "배경 없는 깔끔한 텍스트 및 아이콘",
-          "button": "배경이 있는 대화형 알약형 버튼"
+          "button": "배경이 있는 대화형 알약형 버튼",
+          "christmas": "눈 모자가 있는 캔디케인 배터리"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "네트워크 모듈의 시각적 모양을 선택합니다",
           "name": {
             "button": "버튼",
-            "text": "텍스트"
+            "text": "텍스트",
+            "christmas": "크리스마스"
           },
           "button": "배경이 있는 인터랙티브 버튼 캡슐",
-          "text": "배경 없는 깔끔한 텍스트 및 아이콘"
+          "text": "배경 없는 깔끔한 텍스트 및 아이콘",
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "블루투스 모듈의 시각적 모양을 선택합니다",
           "name": {
             "button": "버튼",
-            "text": "텍스트"
+            "text": "텍스트",
+            "christmas": "크리스마스"
           },
           "button": "배경이 있는 인터랙티브 버튼 캡슐",
-          "text": "배경 없는 깔끔한 텍스트 및 아이콘"
+          "text": "배경 없는 깔끔한 텍스트 및 아이콘",
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "볼륨 모듈의 시각적 모양을 선택합니다",
           "name": {
             "button": "버튼",
-            "text": "텍스트"
+            "text": "텍스트",
+            "christmas": "크리스마스"
           },
           "button": "배경이 있는 인터랙티브 버튼 캡슐",
-          "text": "배경 없는 깔끔한 텍스트 및 아이콘"
+          "text": "배경 없는 깔끔한 텍스트 및 아이콘",
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "키보드 모듈의 시각적 모양을 선택합니다",
           "name": {
             "button": "버튼",
-            "text": "텍스트"
+            "text": "텍스트",
+            "christmas": "크리스마스"
           },
           "button": "배경이 있는 인터랙티브 버튼 캡슐",
-          "text": "배경 없는 깔끔한 텍스트 및 아이콘"
+          "text": "배경 없는 깔끔한 텍스트 및 아이콘",
+          "christmas": "눈 모자와 호랑가시나무가 있는 축제 알약"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "미디어 모듈의 시각적 모양을 선택합니다",
           "name": {
             "classic": "클래식",
-            "ambient": "앰비언트"
+            "ambient": "앰비언트",
+            "christmas": "크리스마스"
           },
           "classic": "단색 배경의 앨범 썸네일",
-          "ambient": "컨트롤 뒤의 흐린 앨범 아트"
+          "ambient": "컨트롤 뒤의 흐린 앨범 아트",
+          "christmas": "가랜드와 내리는 눈이 있는 눈 덮인 플레이어"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "메뉴 모듈의 시각적 모양을 선택하세요",
           "name": {
             "button": "버튼",
-            "icon": "아이콘"
+            "icon": "아이콘",
+            "christmas": "크리스마스"
           },
           "button": "배경이 있는 인터랙티브 아이콘 버튼",
-          "icon": "배경 없는 깔끔한 아이콘"
+          "icon": "배경 없는 깔끔한 아이콘",
+          "christmas": "산타 모자가 달린 오너먼트 버튼"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "날씨 스타일",
+          "desc": "날씨 모듈의 모양을 선택하세요",
+          "name": {
+            "default": "기본",
+            "christmas": "크리스마스"
+          },
+          "default": "현재 기온과 날씨 아이콘",
+          "christmas": "눈이 내리고 산타 모자를 쓴 서리 낀 기온"
+        },
+        "show_icon": {
+          "title": "아이콘 표시",
+          "desc": "기온 옆에 날씨 아이콘 표시"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "트레이 스타일",
+          "desc": "시스템 트레이의 모양을 선택하세요",
+          "name": {
+            "default": "기본",
+            "christmas": "크리스마스",
+            "halloween": "핼러윈"
+          },
+          "default": "기본 트레이 아이콘",
+          "christmas": "앱마다 고유한 축제 장식이 붙습니다",
+          "halloween": "호박, 박쥐, 거미, 유령이 앱에 출몰합니다"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "색상 테마",
         "desc": "미리 정의된 색상 팔레트를 선택하거나 직접 테마를 만들 수 있습니다.",
-        "search": "테마 검색..."
+        "search": "테마 검색...",
+        "create": "만들기"
       },
       "wallpaper": {
         "title": "배경화면 디렉터리",
@@ -733,6 +912,14 @@
         "select_dir": "디렉터리 선택...",
         "select_wallpaper": "배경화면 선택",
         "select": "배경화면",
+        "carousel": {
+          "title": "배경화면 캐러셀",
+          "desc": "폴더에서 무작위 배경화면을 일정에 따라 표시하며, 모두 한 번씩 표시한 후에 반복합니다",
+          "interval": {
+            "title": "변경 간격",
+            "desc": "배경화면 변경 사이의 초, 10초부터 일주일까지"
+          }
+        },
         "transition": {
           "mode": {
             "title": "전환 효과",
@@ -812,6 +999,12 @@
             "bottom_left": "왼쪽 아래에서",
             "bottom_right": "오른쪽 아래에서"
           }
+        },
+        "search_provider": {
+          "title": "배경화면 검색 제공자",
+          "desc": "배경화면 선택기가 온라인에서 배경화면을 검색하는 곳",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "흐림",
           "liquid": "리퀴드 글라스"
         }
+      },
+      "christmas_decorations": {
+        "title": "크리스마스 장식 사용",
+        "desc": "네트워크 팝업, 대시보드, 시스템 패널 및 기타 셸 창을 연휴 분위기로 장식합니다"
       },
       "apps": {
         "loading": "설치된 앱을 찾는 중...",
@@ -869,6 +1066,13 @@
         "light": "라이트",
         "dark": "다크",
         "fixed": "선택한 색상 테마에 의해 고정됩니다. 모드를 전환하려면 Matugen을 선택하세요"
+      },
+      "community_banner": {
+        "title": "커뮤니티 프리셋 사용해 보기",
+        "desc": "다른 사람이 만든 테마를 찾아 클릭 한 번으로 설치하세요",
+        "open": "설정에서 열기",
+        "website": "웹사이트 방문",
+        "new": "신규"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "음악",
         "documents": "문서"
       },
-      "done": "완료"
+      "done": "완료",
+      "default": "기본"
     },
     "font_picker": {
       "title": "글꼴 선택",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "배경화면을 내려받는 중...",
+      "download_failed": "내려받기에 실패했습니다",
       "type_to_search": "검색어를 입력하세요...",
       "search_paused": "검색 일시 중지됨",
       "searching_ddg": "배경화면을 검색하는 중...",
+      "search_rate_limited": "검색 요청 제한에 도달했습니다. 잠시 후 다시 시도하세요",
+      "search_failed": "검색에 실패했습니다",
       "generating_thumbnails": "미리보기를 만드는 중...",
       "no_wallpapers_found": "배경화면을 찾을 수 없습니다",
       "videos": "동영상",
@@ -2044,6 +2252,7 @@
       "cmd_status": "데몬 서비스의 실행 상태를 확인합니다",
       "options": "옵션:",
       "opt_verbose": "상세 로그 출력을 활성화합니다",
+      "opt_vulkan": "OpenGL 대신 Vulkan으로 셸을 렌더링합니다",
       "opt_version": "버전 정보를 표시하고 종료합니다",
       "opt_help": "이 도움말을 표시하고 종료합니다",
       "stopped": "Serpantinum 데몬이 중지되었습니다.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "키보드 레이아웃"
+  },
+  "whatsnew": {
+    "title": "새로운 기능",
+    "exit": "나가기",
+    "notes": {
+      "preset_sharing": "프리셋 공유 수정: 공유한 프리셋이 이제 모든 설정, 바 스타일, 위젯을 유지합니다",
+      "preset_scaling": "프리셋 위젯이 화면 크기와 비율에 맞게 조정됩니다",
+      "preset_images": "프리셋의 이미지 위젯에 이제 이미지가 함께 포함됩니다",
+      "preset_widgets": "이제 메모, 사용자, GitHub 위젯을 프리셋으로 공유할 수 있습니다"
+    }
   }
 }

@@ -48,7 +48,11 @@
       "theme_wallpapers": "Wallpaper",
       "general_main": "Umum",
       "general_presets": "Preset",
-      "general_weather": "Cuaca"
+      "general_presets_personal": "Pribadi",
+      "general_presets_community": "Komunitas",
+      "general_weather": "Cuaca",
+      "notifications_main": "Notifikasi",
+      "notifications_styles": "Gaya"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "Pilih efek suara yang diputar untuk peringatan masuk"
       },
       "empty_graphic": {
-        "title": "Animasi pusat kosong",
-        "desc": "Tampilkan grafik kucing tidur di pusat notifikasi saat kosong"
+        "title": "Tampilkan gambar",
+        "desc": "Tampilkan gambar di pusat notifikasi saat kosong",
+        "custom": {
+          "title": "Gambar kustom",
+          "desc": "Pilih gambar yang ditampilkan di pusat notifikasi kosong",
+          "reset": "Gunakan bawaan"
+        }
       },
       "right_click_close": {
         "title": "Tutup dengan klik kanan",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "Tidak pernah",
       "test": "Uji notifikasi",
-      "test_desc": "Ini adalah notifikasi uji coba"
+      "test_desc": "Ini adalah notifikasi uji coba",
+      "style": {
+        "classic": "Klasik",
+        "material": "Material",
+        "christmas": "Natal",
+        "preview_summary": "Pesan baru",
+        "preview_body": "Ngopi nanti, yuk",
+        "default": {
+          "title": "Notifikasi biasa",
+          "desc": "Pilih tampilan notifikasi aplikasi biasa"
+        },
+        "screenshot": {
+          "title": "Notifikasi tangkapan layar",
+          "desc": "Pilih tampilan notifikasi tangkapan layar yang disimpan"
+        },
+        "weather": {
+          "title": "Notifikasi cuaca",
+          "desc": "Pilih tampilan peringatan dan prakiraan cuaca"
+        },
+        "battery": {
+          "title": "Notifikasi baterai",
+          "desc": "Pilih tampilan peringatan baterai"
+        },
+        "update": {
+          "title": "Notifikasi pembaruan",
+          "desc": "Pilih tampilan pemberitahuan pembaruan Serpantinum"
+        },
+        "preview_weather_summary": "Segera hujan lebat",
+        "preview_weather_body": "Hujan dimulai sekitar 20 menit lagi",
+        "preview_battery_summary": "Baterai lemah",
+        "preview_battery_body": "Tersisa 15%",
+        "preview_update_summary": "Pembaruan tersedia",
+        "preview_update_body": "Versi baru Serpantinum sudah siap",
+        "tab": {
+          "default": "Biasa",
+          "screenshot": "Tangkapan layar",
+          "weather": "Cuaca",
+          "battery": "Baterai",
+          "update": "Pembaruan"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "Tindakan cepat",
         "desc": "Aktifkan hamparan tindakan cepat mengambang"
       },
+      "daily_ping": {
+        "title": "Ping harian",
+        "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
+      },
       "location": {
         "title": "Lokasi",
         "desc": "Konfigurasikan lokasi untuk jadwal matahari otomatis dan cuaca",
@@ -288,6 +341,38 @@
           "desc": "Tambahkan preset dari file JSON. Gunakan tombol ekspor pada preset untuk menyimpan salinan yang bisa dibagikan",
           "picker": "Pilih file preset",
           "title": "Impor dan ekspor preset"
+        },
+        "system": {
+          "christmas": "Natal"
+        },
+        "share": {
+          "done": "Preset diekspor",
+          "saved": "Disimpan di {path}",
+          "failed": "Tidak dapat mengekspor preset",
+          "button": "Bagikan"
+        },
+        "community": {
+          "installed": "Terpasang",
+          "installed_empty": "Belum ada preset komunitas yang dipasang",
+          "browse_button": "Jelajahi preset",
+          "by": "oleh {author}",
+          "downloads": "{count} unduhan",
+          "installing": "Memasang",
+          "loading": "Memuat",
+          "offline": "Tidak dapat terhubung ke toko preset. Periksa koneksi Anda",
+          "notfound": "Preset ini sudah tidak ada",
+          "error": "Toko preset mengembalikan kesalahan",
+          "verify_failed": "File yang diunduh gagal diverifikasi",
+          "install_failed": "Tidak dapat memasang preset",
+          "install": {
+            "title": "Pasang preset ini?",
+            "button": "Pasang",
+            "apply": "Pasang dan terapkan",
+            "applying": "Menerapkan preset"
+          },
+          "from_file": "Dari file",
+          "file_invalid": "File ini bukan preset yang valid",
+          "file_toolarge": "File preset ini terlalu besar"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "Kustom",
           "follows_hint": "Mengikuti wallpaper",
           "none": "Tidak ada latar belakang dipilih"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animasi kunci",
+            "random": "Acak",
+            "custom": "Pilihan sendiri",
+            "desc_random": "Gunakan animasi acak setiap kali layar dikunci",
+            "desc_custom": "Pilih secara acak dari animasi yang dipilih. Klik pratinjau untuk menambah atau menghapusnya"
+          },
+          "wave": {
+            "name": "Gelombang"
+          },
+          "christmas": {
+            "name": "Badai salju Natal"
+          },
+          "shatter": {
+            "name": "Pecah berkeping"
+          },
+          "curl": {
+            "name": "Lipatan halaman"
+          },
+          "burn": {
+            "name": "Terbakar bara"
+          },
+          "drop": {
+            "name": "Tetesan cairan"
+          },
+          "flip": {
+            "name": "Balik ubin"
+          },
+          "glitch": {
+            "name": "Lelehan glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Keburaman latar belakang",
+          "desc": "Seberapa kuat latar belakang layar kunci diburamkan"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Warna aksen",
+        "desc": "Pilih warna tema yang digunakan modul ini"
+      },
       "modules": {
         "vis": "Visualisator",
         "actions": "Tindakan",
@@ -383,10 +509,14 @@
               "numbers": "Angka",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Jejak"
+              "trace": "Jejak",
+              "christmas": "Natal",
+              "christmas_2": "Hadiah Natal"
             },
             "morph": "Bentuk ekspresif yang berubah",
-            "trace": "Simpul terhubung dengan pulsa bergerak"
+            "trace": "Simpul terhubung dengan pulsa bergerak",
+            "christmas": "Untaian lampu Natal yang menyala",
+            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif"
           },
           "name": "Ruang kerja"
         },
@@ -406,8 +536,10 @@
               "classic": "Klasik",
               "material": "Material",
               "badge": "Dot Matrix",
-              "pill": "Pil"
-            }
+              "pill": "Pil",
+              "christmas": "Natal"
+            },
+            "christmas": "Jam meriah dengan holly dan hujan salju"
           }
         },
         "info": "Perekaman/timer",
@@ -534,8 +666,10 @@
           "circle": "Cincin progres sederhana",
           "name": {
             "wave": "Gelombang",
-            "circle": "Lingkaran"
-          }
+            "circle": "Lingkaran",
+            "christmas": "Natal"
+          },
+          "christmas": "Cincin hiasan dengan progres permen tongkat"
         },
         "items": {
           "title": "Statistik",
@@ -562,12 +696,14 @@
             "classic": "Klasik",
             "minimal": "Minimalis",
             "text": "Teks",
-            "button": "Tombol"
+            "button": "Tombol",
+            "christmas": "Natal"
           },
           "classic": "Kapsul dengan isian gelombang gradien",
           "minimal": "Kapsul gaya iOS/Android dengan tutup",
           "text": "Teks dan ikon bersih tanpa latar belakang",
-          "button": "Tombol interaktif berbentuk pil dengan latar belakang"
+          "button": "Tombol interaktif berbentuk pil dengan latar belakang",
+          "christmas": "Baterai permen tongkat dengan tudung salju"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "Pilih tampilan visual untuk modul jaringan",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "Pilih tampilan visual untuk modul bluetooth",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "Pilih tampilan visual untuk modul volume",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "Pilih tampilan visual untuk modul papan ketik",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "Pilih tampilan visual untuk modul media",
           "name": {
             "classic": "Klasik",
-            "ambient": "Ambien"
+            "ambient": "Ambien",
+            "christmas": "Natal"
           },
           "classic": "Gambar mini album di latar polos",
-          "ambient": "Sampul album buram di balik kontrol"
+          "ambient": "Sampul album buram di balik kontrol",
+          "christmas": "Pemutar bersalju dengan untaian dan salju turun"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "Pilih tampilan visual modul menu",
           "name": {
             "button": "Tombol",
-            "icon": "Ikon"
+            "icon": "Ikon",
+            "christmas": "Natal"
           },
           "button": "Tombol ikon interaktif dengan latar belakang",
-          "icon": "Ikon bersih tanpa latar belakang"
+          "icon": "Ikon bersih tanpa latar belakang",
+          "christmas": "Tombol hiasan gantung dengan topi Sinterklas"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Gaya cuaca",
+          "desc": "Pilih tampilan modul cuaca",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal"
+          },
+          "default": "Ikon cuaca dengan suhu saat ini",
+          "christmas": "Suhu beku dengan salju turun dan topi Sinterklas"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon cuaca di samping suhu"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Gaya baki sistem",
+          "desc": "Pilih tampilan visual baki sistem",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal",
+            "halloween": "Halloween"
+          },
+          "default": "Ikon baki polos",
+          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
+          "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "Tema warna",
         "desc": "Pilih prasetel palet warna yang telah ditentukan atau buat tema kustom Anda sendiri.",
-        "search": "Cari tema..."
+        "search": "Cari tema...",
+        "create": "Buat"
       },
       "wallpaper": {
         "title": "Direktori gambar latar",
@@ -733,6 +912,14 @@
         "select_dir": "Pilih direktori...",
         "select_wallpaper": "Pilih gambar latar",
         "select": "Gambar latar",
+        "carousel": {
+          "title": "Karusel wallpaper",
+          "desc": "Tampilkan wallpaper acak dari folder sesuai jadwal, melewati semua wallpaper sebelum ada yang berulang",
+          "interval": {
+            "title": "Interval pergantian",
+            "desc": "Detik antar pergantian wallpaper, dari 10 detik hingga seminggu"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Transisi",
@@ -812,6 +999,12 @@
             "bottom_left": "Dari kiri bawah",
             "bottom_right": "Dari kanan bawah"
           }
+        },
+        "search_provider": {
+          "title": "Penyedia pencarian wallpaper",
+          "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "Buram",
           "liquid": "Kaca cair"
         }
+      },
+      "christmas_decorations": {
+        "title": "Aktifkan dekorasi Natal",
+        "desc": "Menghias popup jaringan, dasbor, panel sistem, dan jendela shell lainnya untuk liburan"
       },
       "apps": {
         "loading": "Mencari aplikasi yang terpasang...",
@@ -869,6 +1066,13 @@
         "light": "Terang",
         "dark": "Gelap",
         "fixed": "Ditetapkan oleh tema warna yang dipilih. Pilih Matugen untuk mengganti mode"
+      },
+      "community_banner": {
+        "title": "Coba preset komunitas",
+        "desc": "Temukan tema buatan orang lain dan pasang dengan sekali klik",
+        "open": "Buka di pengaturan",
+        "website": "Kunjungi situs web",
+        "new": "Baru"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "Musik",
         "documents": "Dokumen"
       },
-      "done": "Selesai"
+      "done": "Selesai",
+      "default": "Default"
     },
     "font_picker": {
       "title": "Pilih huruf",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Mengunduh gambar latar...",
+      "download_failed": "Pengunduhan gagal",
       "type_to_search": "Ketik sesuatu untuk mencari...",
       "search_paused": "Pencarian dijeda",
       "searching_ddg": "Mencari gambar latar...",
+      "search_rate_limited": "Batas pencarian tercapai, coba lagi nanti",
+      "search_failed": "Pencarian gagal",
       "generating_thumbnails": "Membuat gambar mini...",
       "no_wallpapers_found": "Gambar latar tidak ditemukan",
       "videos": "Video",
@@ -2044,6 +2252,7 @@
       "cmd_status": "Periksa status berjalannya layanan daemon",
       "options": "Opsi:",
       "opt_verbose": "Aktifkan pencatatan log verbose",
+      "opt_vulkan": "Render shell dengan Vulkan alih-alih OpenGL",
       "opt_version": "Tampilkan informasi versi lalu keluar",
       "opt_help": "Tampilkan pesan bantuan ini lalu keluar",
       "stopped": "Daemon Serpantinum dihentikan.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "Tata letak papan ketik"
+  },
+  "whatsnew": {
+    "title": "Yang baru",
+    "exit": "Keluar",
+    "notes": {
+      "preset_sharing": "Perbaikan berbagi preset: preset yang dibagikan kini menyimpan semua pengaturan, gaya bilah, dan widget",
+      "preset_scaling": "Widget preset menyesuaikan dengan ukuran dan rasio layar Anda",
+      "preset_images": "Widget gambar dalam preset kini disertai gambarnya",
+      "preset_widgets": "Widget catatan, pengguna, dan GitHub kini dapat dibagikan dalam preset"
+    }
   }
 }

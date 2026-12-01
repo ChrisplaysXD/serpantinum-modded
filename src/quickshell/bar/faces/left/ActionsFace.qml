@@ -4,43 +4,14 @@ import Quickshell
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
-Item {
+BarFaceBase {
     id: root
-    property var module: null
-    property var widget: module
 
-    readonly property var activeTarget: widget || module
-
-    property string orientation: activeTarget && activeTarget.orientation !== undefined ? activeTarget.orientation : "horizontal"
-    readonly property bool isVertical: orientation === "vertical"
-
-    readonly property bool isCompact: activeTarget ? Boolean(activeTarget.isCompact) : false
-    readonly property var barWindow: activeTarget ? activeTarget.barWindow : null
-    readonly property bool isPreview: activeTarget ? Boolean(activeTarget.isPreview) : false
     readonly property bool showLayout: (barWindow && !isPreview) ? Boolean(barWindow.isStartupReady) : true
-    readonly property real barOpacity: ThemeBackend.elementOpacity
 
-    function s(val) {
-        if (barWindow && typeof barWindow.cs === "function") return barWindow.cs(val);
-        if (activeTarget && typeof activeTarget.s === "function") return activeTarget.s(val);
-        return val;
-    }
-
-    property int configRevision: 0
-
-    Connections {
-        target: (typeof Config !== "undefined") ? Config : null
-        function onSettingsLoaded() { root.configRevision++; }
-        function onRawSettingsChanged() { root.configRevision++; }
-    }
-
-    property string menuStyle: {
-        if (widget && widget !== root && widget.menuStyle !== undefined) return widget.menuStyle;
-        let dummy = configRevision;
-        if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.menuStyle) return Config.rawSettings.bar.menuStyle;
-        return "button";
-    }
+    property string menuStyle: String(readSetting("menuStyle", "", "button"))
 
     property var menuItems: {
         if (widget && widget !== root && widget.menuItems !== undefined) return widget.menuItems;
@@ -49,8 +20,10 @@ Item {
         return BarModuleRegistry.menuItemsFromSettings(bs);
     }
 
-    readonly property bool showCaffeine: menuItems.indexOf("caffeine") !== -1
     readonly property bool iconOnly: menuStyle === "icon"
+    readonly property bool xmas: menuStyle === "christmas"
+    readonly property real px: s(10) / 10
+    readonly property bool decorActive: showLayout && moduleActive
 
     readonly property var helpButton: {
         let dummy = menuRepeater.count;
@@ -64,55 +37,13 @@ Item {
         return found || menuRepeater.itemAt(0);
     }
 
-    property bool nightLightActive: {
-        let dummy = configRevision;
-        return (typeof Gamma !== "undefined" && typeof Gamma.isAnyEnabled === "function") ? Gamma.isAnyEnabled() : false;
-    }
-
-    property bool caffeineActive: {
-        let dummy = configRevision;
-        let idleObj = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.idle) ? Config.rawSettings.idle : null;
-        if (!idleObj || !idleObj.manualInhibit) return false;
-        let endTime = Number(idleObj.caffeineEndTime) || 0;
-        return endTime <= 0 || endTime > Date.now();
-    }
-
-    Connections {
-        target: (typeof Gamma !== "undefined") ? Gamma : null
-        ignoreUnknownSignals: true
-        function onSettingsChanged() { root.configRevision++; }
-    }
-
-    Timer {
-        interval: 15000
-        repeat: true
-        running: root.showCaffeine && root.caffeineActive && !root.isPreview
-        onTriggered: {
-            let idleObj = Config.getSetting("idle", {}) || {};
-            let endTime = Number(idleObj.caffeineEndTime) || 0;
-            if (endTime > 0 && endTime <= Date.now()) root.setCaffeine(false);
-        }
-    }
+    readonly property var idleService: ShellRouter.idleService
+    readonly property bool nightLightActive: (typeof Gamma !== "undefined") ? Gamma.anyEnabled : false
+    readonly property bool caffeineActive: root.idleService ? root.idleService.caffeineActive : false
 
     function toggleNightLight() {
-        if (typeof Gamma === "undefined" || typeof Gamma.setEnabled !== "function") return;
-        let target = !root.nightLightActive;
-        let monNames = [];
-        let ds = Config.getSetting("display", {"monitors": {}});
-        let mons = (ds && ds.monitors) ? ds.monitors : {};
-        for (let m in mons) {
-            if (monNames.indexOf(m) === -1) monNames.push(m);
-        }
-        if (Quickshell.screens) {
-            for (let i = 0; i < Quickshell.screens.length; i++) {
-                let scr = Quickshell.screens[i];
-                if (scr && scr.name && monNames.indexOf(scr.name) === -1) monNames.push(scr.name);
-            }
-        }
-        if (monNames.length > 0) {
-            for (let i = 0; i < monNames.length; i++) Gamma.setEnabled(monNames[i], target);
-        } else {
-            Gamma.setEnabled("", target);
+        if (typeof Gamma !== "undefined" && typeof Gamma.toggleAll === "function") {
+            Gamma.toggleAll();
         }
     }
 
@@ -129,13 +60,10 @@ Item {
         Wallpaper.shuffle(scr && scr.name ? scr.name : "", transition);
     }
 
-    function setCaffeine(enabled) {
-        let now = Date.now();
-        let idleObj = Object.assign({}, Config.getSetting("idle", {}));
-        idleObj.manualInhibit = enabled;
-        idleObj.caffeineStartTime = enabled ? now : 0;
-        idleObj.caffeineEndTime = 0;
-        Config.setSetting("idle", idleObj);
+    function toggleCaffeine() {
+        if (root.idleService && typeof root.idleService.toggleCaffeine === "function") {
+            root.idleService.toggleCaffeine();
+        }
     }
 
     function openColorPicker() {
@@ -162,6 +90,8 @@ Item {
         property bool active: false
         property color activeColor: ThemeBackend.peach
         property int glyphYOffset: 0
+        property int slot: 0
+        property string slotId: ""
         signal clicked()
 
         width: root.isVertical ? root.s(root.isCompact ? 28 : 30) : root.s(root.isCompact ? 30 : 32)
@@ -176,7 +106,7 @@ Item {
 
         IconButton {
             anchors.fill: parent
-            visible: !root.iconOnly
+            visible: !root.iconOnly && !root.xmas
             cornerRadius: Math.max(0, ThemeBackend.borderRadius - root.s(2))
             buttonIcon: menuBtn.glyph
             iconOffsetY: menuBtn.glyphYOffset
@@ -185,6 +115,205 @@ Item {
             bgOpacity: menuBtn.active ? 1.0 : root.barOpacity
             textColor: menuBtn.active ? ThemeBackend.crust : (isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
             onClicked: menuBtn.clicked()
+        }
+
+        Item {
+            id: xmasBody
+            anchors.fill: parent
+            visible: root.xmas
+
+            readonly property bool hot: xmasMouse.containsMouse
+            readonly property bool pressedNow: xmasMouse.pressed
+            readonly property real d: root.s(root.isCompact ? 19 : 21)
+            readonly property real stackH: root.s(5.5) + d
+            readonly property var palette: [Festive.red, Festive.green, Festive.blue, Qt.hsva(0.07, 0.85, 0.9, 1.0)]
+            readonly property bool brewing: menuBtn.active && menuBtn.slotId === "caffeine"
+            readonly property bool glowing: menuBtn.active && menuBtn.slotId !== "caffeine"
+            readonly property color baseColor: brewing ? "#7a4524" : (menuBtn.active ? Festive.gold : palette[Math.max(0, BarModuleRegistry.menuItemIds.indexOf(menuBtn.slotId)) % palette.length])
+            readonly property color ballColor: pressedNow ? Qt.darker(baseColor, 1.2) : (hot ? Qt.lighter(baseColor, 1.12) : baseColor)
+
+            scale: pressedNow ? 0.93 : (hot ? 1.07 : 1.0)
+            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
+
+            Item {
+                id: swing
+                width: parent.width
+                height: xmasBody.stackH
+                y: (parent.height - height) / 2 - root.s(1.5)
+                transformOrigin: Item.Top
+                readonly property real sway: Festive.sequence(swayTimeline.elapsed * 1000, 0, [
+                    [null, (menuBtn.slot % 4) * 350],
+                    [1, 1800, 1],
+                    [-1, 1800, 1]
+                ])
+                rotation: sway * 3
+                FestiveTimeline {
+                    id: swayTimeline
+                    running: root.decorActive && menuBtn.visible && root.xmas
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: root.s(0.5)
+                    width: root.s(5)
+                    height: root.s(4.5)
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: Math.max(1, root.px * 0.9)
+                    border.color: Qt.darker(Festive.gold, 1.25)
+                }
+
+                Rectangle {
+                    id: halo
+                    anchors.centerIn: ball
+                    width: ball.width * (1.4 + 0.2 * pulse)
+                    height: width
+                    radius: width / 2
+                    color: Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.1 + 0.1 * pulse)
+                    visible: xmasBody.glowing
+                    readonly property real pulse: 0.5 - 0.5 * Math.cos(Math.PI * haloTimeline.elapsed / 1.1)
+                    FestiveTimeline {
+                        id: haloTimeline
+                        running: halo.visible && root.decorActive
+                    }
+                }
+
+                Repeater {
+                    model: xmasBody.brewing ? 2 : 0
+
+                    Rectangle {
+                        id: wisp
+                        required property int index
+                        readonly property real t: (wispTimeline.elapsed / 1.5) % 1
+                        readonly property real p: (t + index * 0.5) % 1
+                        width: root.s(2.6)
+                        height: root.s(6)
+                        radius: width / 2
+                        color: Festive.cream
+                        x: ball.x + ball.width * (index === 0 ? 0.24 : 0.68) + Math.sin(p * Math.PI * 2) * root.s(1.4)
+                        y: ball.y - height * 0.3 - p * root.s(7)
+                        opacity: Math.min(1, 1.2 * Math.sin(p * Math.PI))
+                        FestiveTimeline {
+                            id: wispTimeline
+                            running: root.decorActive
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: ball
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: root.s(5.5)
+                    width: xmasBody.d
+                    height: width
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.lighter(xmasBody.ballColor, 1.3) }
+                        GradientStop { position: 0.55; color: xmasBody.ballColor }
+                        GradientStop { position: 1.0; color: Qt.darker(xmasBody.ballColor, 1.45) }
+                    }
+                    border.width: 1
+                    border.color: Qt.darker(xmasBody.baseColor, 1.7)
+
+                    Rectangle {
+                        x: parent.width * 0.16
+                        y: parent.height * 0.1
+                        width: parent.width * 0.3
+                        height: parent.height * 0.18
+                        radius: height / 2
+                        rotation: -28
+                        color: "white"
+                        opacity: 0.45
+                    }
+                }
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: root.s(3)
+                    width: root.s(7)
+                    height: root.s(3.5)
+                    radius: root.s(1)
+                    color: Festive.gold
+                    border.width: 1
+                    border.color: Qt.darker(Festive.gold, 1.7)
+                }
+
+                Canvas {
+                    id: caneRing
+                    anchors.centerIn: ball
+                    width: ball.width + root.s(4.5)
+                    height: width
+                    opacity: (menuBtn.active || xmasBody.hot) ? 1 : 0
+                    visible: opacity > 0
+                    rotation: spin
+                    readonly property real spin: (spinTimeline.elapsed / 9 % 1) * 360
+                    FestiveTimeline {
+                        id: spinTimeline
+                        running: menuBtn.active && root.decorActive
+                        hold: true
+                    }
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                    onWidthChanged: requestPaint()
+                    onPaint: {
+                        let ctx = getContext("2d");
+                        ctx.reset();
+                        let lw = Math.max(1.5, width * 0.085);
+                        let r = (width - lw) / 2;
+                        let n = 16;
+                        ctx.lineWidth = lw;
+                        for (let i = 0; i < n; i++) {
+                            ctx.beginPath();
+                            ctx.arc(width / 2, height / 2, r, i * 2 * Math.PI / n, (i + 1) * 2 * Math.PI / n);
+                            ctx.strokeStyle = i % 2 === 0 ? "#e8364a" : "#fbfdff";
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: ball
+                    anchors.verticalCenterOffset: menuBtn.glyphYOffset
+                    text: menuBtn.glyph
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: root.s(root.isCompact ? 12 : 13)
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: xmasBody.glowing ? "#3a1d0a" : Festive.cream
+                }
+            }
+
+            Loader {
+                active: root.xmas && menuBtn.slot === 0
+                x: (parent.width - width) / 2 - root.s(2.5)
+                y: root.s(-0.5)
+                sourceComponent: SantaHat {
+                    u: root.px * 0.36
+                    swaying: root.decorActive
+                    baseRotation: -12
+                }
+            }
+
+            Loader {
+                active: root.xmas && menuBtn.slot === root.menuCount - 1
+                x: parent.width - root.px * 11
+                y: parent.height - root.px * 9
+                sourceComponent: FestiveHolly {
+                    u: root.px * 0.42
+                    mirrored: true
+                }
+            }
+        }
+
+        MouseArea {
+            id: xmasMouse
+            anchors.fill: parent
+            visible: root.xmas
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (typeof Sounds !== "undefined") Sounds.playSfx("reusables/iconbutton/click.wav");
+                menuBtn.clicked();
+            }
         }
 
         Text {
@@ -198,6 +327,16 @@ Item {
             verticalAlignment: Text.AlignVCenter
             color: menuBtn.active ? menuBtn.activeColor : (iconMouse.containsMouse ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2))
             Behavior on color { ColorAnimation { duration: 150 } }
+        }
+
+        Rectangle {
+            visible: root.iconOnly && menuBtn.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: root.s(4)
+            height: width
+            radius: width / 2
+            color: menuBtn.activeColor
         }
 
         MouseArea {
@@ -228,20 +367,23 @@ Item {
             MenuButton {
                 id: menuItem
                 required property string modelData
+                required property int index
                 readonly property string itemId: modelData
+                slot: index
+                slotId: modelData
                 glyph: BarModuleRegistry.menuItemIcon(itemId)
                 glyphYOffset: itemId === "nightlight" ? -1 : 0
                 active: itemId === "nightlight" ? root.nightLightActive : (itemId === "caffeine" ? root.caffeineActive : false)
-                activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.peach
+                activeColor: itemId === "caffeine" ? Qt.tint(ThemeBackend.peach, "#5c3016") : ThemeBackend.yellow
                 onClicked: {
                     if (root.isPreview) return;
-                    if (itemId === "settings") Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh toggle settings"]);
-                    else if (itemId === "launcher") Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh toggle launcher"]);
+                    if (itemId === "settings") root.togglePanel("settings");
+                    else if (itemId === "launcher") root.togglePanel("launcher");
                     else if (itemId === "nightlight") root.toggleNightLight();
-                    else if (itemId === "caffeine") root.setCaffeine(!root.caffeineActive);
+                    else if (itemId === "caffeine") root.toggleCaffeine();
                     else if (itemId === "shuffle") root.shuffleWallpaper(menuItem);
                     else if (itemId === "colorpicker") root.openColorPicker();
-                    else if (itemId === "clipboard") Quickshell.execDetached(["bash", "-c", Caching.serpantinumDir + "/scripts/qs_manager.sh toggle clipboard"]);
+                    else if (itemId === "clipboard") root.togglePanel("clipboard");
                 }
             }
         }

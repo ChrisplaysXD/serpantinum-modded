@@ -48,7 +48,11 @@
       "theme_wallpapers": "Sfondi",
       "general_main": "Generale",
       "general_presets": "Preimpostazioni",
-      "general_weather": "Meteo"
+      "general_presets_personal": "Personali",
+      "general_presets_community": "Community",
+      "general_weather": "Meteo",
+      "notifications_main": "Notifiche",
+      "notifications_styles": "Stili"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "Scegli il suono da riprodurre per le notifiche in arrivo"
       },
       "empty_graphic": {
-        "title": "Centro notifiche vuoto",
-        "desc": "Mostra il gattino che dorme quando il centro delle notifiche è vuoto"
+        "title": "Mostra immagine",
+        "desc": "Mostra un'immagine nel centro notifiche quando è vuoto",
+        "custom": {
+          "title": "Immagine personalizzata",
+          "desc": "Scegli l'immagine mostrata nel centro notifiche vuoto",
+          "reset": "Usa predefinita"
+        }
       },
       "right_click_close": {
         "title": "Chiudi con clic destro",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "Mai",
       "test": "Prova notifica",
-      "test_desc": "Questa è una notifica di prova"
+      "test_desc": "Questa è una notifica di prova",
+      "style": {
+        "classic": "Classico",
+        "material": "Material",
+        "christmas": "Natale",
+        "preview_summary": "Nuovo messaggio",
+        "preview_body": "Prendiamo un caffè più tardi",
+        "default": {
+          "title": "Notifiche normali",
+          "desc": "Scegli l'aspetto delle notifiche delle app"
+        },
+        "screenshot": {
+          "title": "Notifiche degli screenshot",
+          "desc": "Scegli l'aspetto delle notifiche degli screenshot salvati"
+        },
+        "weather": {
+          "title": "Notifiche meteo",
+          "desc": "Scegli l'aspetto di avvisi e previsioni meteo"
+        },
+        "battery": {
+          "title": "Notifiche della batteria",
+          "desc": "Scegli l'aspetto degli avvisi della batteria"
+        },
+        "update": {
+          "title": "Notifiche di aggiornamento",
+          "desc": "Scegli l'aspetto degli avvisi di aggiornamento di Serpantinum"
+        },
+        "preview_weather_summary": "Pioggia intensa in arrivo",
+        "preview_weather_body": "La pioggia inizia tra circa 20 minuti",
+        "preview_battery_summary": "Batteria scarica",
+        "preview_battery_body": "15% rimanente",
+        "preview_update_summary": "Aggiornamento disponibile",
+        "preview_update_body": "Una nuova versione di Serpantinum è pronta",
+        "tab": {
+          "default": "Normali",
+          "screenshot": "Screenshot",
+          "weather": "Meteo",
+          "battery": "Batteria",
+          "update": "Aggiornamento"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "Azioni rapide",
         "desc": "Attiva il pannello fluttuante per le azioni rapide"
       },
+      "daily_ping": {
+        "title": "Ping giornaliero",
+        "desc": "Invia una richiesta vuota al giorno per contare gli utenti attivi. Nessun dato allegato"
+      },
       "location": {
         "title": "Posizione",
         "desc": "Imposta la posizione per il meteo e l'orario solare in automatico",
@@ -288,6 +341,38 @@
           "desc": "Aggiungi un preset da un file JSON. Usa il pulsante di esportazione di un preset per salvare una copia condivisibile",
           "picker": "Seleziona file preset",
           "title": "Importa ed esporta preset"
+        },
+        "system": {
+          "christmas": "Natale"
+        },
+        "share": {
+          "done": "Preset esportato",
+          "saved": "Salvato in {path}",
+          "failed": "Impossibile esportare il preset",
+          "button": "Condividi"
+        },
+        "community": {
+          "installed": "Installati",
+          "installed_empty": "Nessun preset della community installato",
+          "browse_button": "Sfoglia i preset",
+          "by": "di {author}",
+          "downloads": "{count} download",
+          "installing": "Installazione",
+          "loading": "Caricamento",
+          "offline": "Impossibile raggiungere lo store dei preset. Controlla la connessione",
+          "notfound": "Questo preset non esiste più",
+          "error": "Lo store dei preset ha restituito un errore",
+          "verify_failed": "I file scaricati non hanno superato la verifica",
+          "install_failed": "Impossibile installare il preset",
+          "install": {
+            "title": "Installare questo preset?",
+            "button": "Installa",
+            "apply": "Installa e applica",
+            "applying": "Applicazione del preset"
+          },
+          "from_file": "Da un file",
+          "file_invalid": "Questo file non è un preset valido",
+          "file_toolarge": "Questo file preset è troppo grande"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "Personalizzato",
           "follows_hint": "Segue lo sfondo",
           "none": "Nessuno sfondo selezionato"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animazione di blocco",
+            "random": "Casuale",
+            "custom": "Selezione personalizzata",
+            "desc_random": "Usa un'animazione casuale ogni volta che lo schermo si blocca",
+            "desc_custom": "Scegli a caso tra le animazioni selezionate. Fai clic sulle anteprime per aggiungerle o rimuoverle"
+          },
+          "wave": {
+            "name": "Onda"
+          },
+          "christmas": {
+            "name": "Bufera di Natale"
+          },
+          "shatter": {
+            "name": "Frantumazione"
+          },
+          "curl": {
+            "name": "Pagina piegata"
+          },
+          "burn": {
+            "name": "Brace ardente"
+          },
+          "drop": {
+            "name": "Goccia liquida"
+          },
+          "flip": {
+            "name": "Ribaltamento tessere"
+          },
+          "glitch": {
+            "name": "Fusione glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Sfocatura dello sfondo",
+          "desc": "Quanto viene sfocato lo sfondo della schermata di blocco"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Colore di accento",
+        "desc": "Scegli quale colore del tema usa questo modulo"
+      },
       "modules": {
         "vis": "Visualizzatore",
         "actions": "Azioni",
@@ -383,10 +509,14 @@
               "numbers": "Numeri",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Traccia"
+              "trace": "Traccia",
+              "christmas": "Natale",
+              "christmas_2": "Regali di Natale"
             },
             "morph": "Forme espressive mutevoli",
-            "trace": "Nodi collegati con impulso scorrevole"
+            "trace": "Nodi collegati con impulso scorrevole",
+            "christmas": "Ghirlanda di lucine natalizie",
+            "christmas_2": "Regali incartati che si aprono sull'area di lavoro attiva"
           },
           "name": "Spazi di lavoro"
         },
@@ -406,8 +536,10 @@
               "classic": "Classico",
               "material": "Material",
               "badge": "Matrice di punti",
-              "pill": "Pillola"
-            }
+              "pill": "Pillola",
+              "christmas": "Natale"
+            },
+            "christmas": "Orologio festivo con agrifoglio e neve"
           }
         },
         "info": "Registratore/Timer",
@@ -534,8 +666,10 @@
           "circle": "Anelli di avanzamento essenziali",
           "name": {
             "wave": "Onda",
-            "circle": "Cerchio"
-          }
+            "circle": "Cerchio",
+            "christmas": "Natale"
+          },
+          "christmas": "Anelli a pallina con avanzamento a bastoncino di zucchero"
         },
         "items": {
           "title": "Statistiche",
@@ -562,12 +696,14 @@
             "classic": "Classico",
             "minimal": "Minimale",
             "text": "Testo",
-            "button": "Pulsante"
+            "button": "Pulsante",
+            "christmas": "Natale"
           },
           "classic": "Pillola con onda a gradiente",
           "minimal": "Capsula in stile iOS/Android con cappuccio",
           "text": "Testo e icona puliti senza sfondo",
-          "button": "Pulsante interattivo a pillola con sfondo"
+          "button": "Pulsante interattivo a pillola con sfondo",
+          "christmas": "Batteria a bastoncino di zucchero con cappello di neve"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "Scegli l'aspetto visivo del modulo di rete",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "Scegli l'aspetto visivo del modulo Bluetooth",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "Scegli l'aspetto visivo del modulo volume",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "Scegli l'aspetto visivo del modulo tastiera",
           "name": {
             "button": "Pulsante",
-            "text": "Testo"
+            "text": "Testo",
+            "christmas": "Natale"
           },
           "button": "Pulsante interattivo con sfondo",
-          "text": "Testo e icona puliti senza sfondo"
+          "text": "Testo e icona puliti senza sfondo",
+          "christmas": "Pillola festiva con cappello di neve e agrifoglio"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "Scegli l'aspetto visivo del modulo multimediale",
           "name": {
             "classic": "Classico",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Natale"
           },
           "classic": "Miniatura dell'album su sfondo semplice",
-          "ambient": "Copertina sfocata dietro i controlli"
+          "ambient": "Copertina sfocata dietro i controlli",
+          "christmas": "Lettore innevato con ghirlanda e neve che cade"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "Scegli l'aspetto visivo del modulo menu",
           "name": {
             "button": "Pulsante",
-            "icon": "Icona"
+            "icon": "Icona",
+            "christmas": "Natale"
           },
           "button": "Pulsanti con icona interattivi e sfondo",
-          "icon": "Icone pulite senza sfondo"
+          "icon": "Icone pulite senza sfondo",
+          "christmas": "Pulsanti a palline di Natale con cappello di Babbo Natale"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Stile meteo",
+          "desc": "Scegli l'aspetto del modulo meteo",
+          "name": {
+            "default": "Predefinito",
+            "christmas": "Natale"
+          },
+          "default": "Icona meteo con la temperatura attuale",
+          "christmas": "Temperatura gelata con neve e cappello di Babbo Natale"
+        },
+        "show_icon": {
+          "title": "Mostra icona",
+          "desc": "Mostra l'icona meteo accanto alla temperatura"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Stile della tray",
+          "desc": "Scegli l'aspetto della tray di sistema",
+          "name": {
+            "default": "Predefinito",
+            "christmas": "Natale",
+            "halloween": "Halloween"
+          },
+          "default": "Icone della tray semplici",
+          "christmas": "Ogni app riceve la propria decorazione festiva",
+          "halloween": "Zucche, pipistrelli, ragni e fantasmi infestano le tue app"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "Palette colori",
         "desc": "Scegli una combinazione di colori predefinita o crea un tema personalizzato.",
-        "search": "Cerca palette..."
+        "search": "Cerca palette...",
+        "create": "Crea"
       },
       "wallpaper": {
         "title": "Cartella sfondi",
@@ -733,6 +912,14 @@
         "select_dir": "Seleziona cartella...",
         "select_wallpaper": "Seleziona sfondo",
         "select": "Sfondo",
+        "carousel": {
+          "title": "Carosello di sfondi",
+          "desc": "Mostra uno sfondo casuale dalla cartella a intervalli regolari, passando per tutti prima di ripeterne uno",
+          "interval": {
+            "title": "Intervallo di cambio",
+            "desc": "Secondi tra un cambio di sfondo e l'altro, da 10 secondi a una settimana"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Transizione",
@@ -812,6 +999,12 @@
             "bottom_left": "Dal basso a sinistra",
             "bottom_right": "Dal basso a destra"
           }
+        },
+        "search_provider": {
+          "title": "Fornitore di ricerca sfondi",
+          "desc": "Dove il selettore di sfondi cerca sfondi online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "Sfocatura",
           "liquid": "Vetro liquido"
         }
+      },
+      "christmas_decorations": {
+        "title": "Attiva le decorazioni natalizie",
+        "desc": "Decora il popup di rete, la dashboard, il pannello di sistema e le altre finestre della shell per le feste"
       },
       "apps": {
         "loading": "Ricerca delle app installate...",
@@ -869,6 +1066,13 @@
         "light": "Chiaro",
         "dark": "Scuro",
         "fixed": "Fissata dal tema di colori selezionato. Scegli Matugen per cambiare modalità"
+      },
+      "community_banner": {
+        "title": "Prova i preset della community",
+        "desc": "Trova temi creati da altre persone e installali con un clic",
+        "open": "Apri nelle impostazioni",
+        "website": "Visita il sito web",
+        "new": "Novità"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "Musica",
         "documents": "Documenti"
       },
-      "done": "Fatto"
+      "done": "Fatto",
+      "default": "Predefinito"
     },
     "font_picker": {
       "title": "Seleziona un font",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Scaricamento Sfondi...",
+      "download_failed": "Download non riuscito",
       "type_to_search": "Scrivi qualcosa da cercare...",
       "search_paused": "Ricerca messa in pausa",
       "searching_ddg": "Ricerca sfondi...",
+      "search_rate_limited": "Limite di ricerca raggiunto, riprova tra poco",
+      "search_failed": "Ricerca non riuscita",
       "generating_thumbnails": "Generazione miniature...",
       "no_wallpapers_found": "Nessuno sfondo trovato",
       "videos": "Video",
@@ -2044,6 +2252,7 @@
       "cmd_status": "Verifica lo stato di esecuzione del servizio demone",
       "options": "Opzioni:",
       "opt_verbose": "Attiva la registrazione dettagliata dell'output",
+      "opt_vulkan": "Esegue il rendering della shell con Vulkan invece di OpenGL",
       "opt_version": "Mostra le informazioni sulla versione ed esce",
       "opt_help": "Mostra questo messaggio di aiuto ed esce",
       "stopped": "Demone Serpantinum arrestato.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "Layout tastiera"
+  },
+  "whatsnew": {
+    "title": "Novità",
+    "exit": "Esci",
+    "notes": {
+      "preset_sharing": "Correzioni alla condivisione dei preset: ora mantengono tutte le impostazioni, gli stili della barra e i widget",
+      "preset_scaling": "I widget dei preset si adattano alle dimensioni e alle proporzioni del tuo schermo",
+      "preset_images": "I widget immagine nei preset ora includono le loro immagini",
+      "preset_widgets": "Ora puoi condividere nei preset i widget di note, utente e GitHub"
+    }
   }
 }

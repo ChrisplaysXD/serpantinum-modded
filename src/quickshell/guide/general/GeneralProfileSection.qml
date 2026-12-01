@@ -8,7 +8,6 @@ SettingsBlob {
     id: section
     required property var tab
     readonly property var rootObj: tab.rootObj
-    property alias avatarDropdown: avatarDropdown
     property alias langDropdown: langDropdown
 
     SettingsRow {
@@ -40,38 +39,17 @@ SettingsBlob {
                     onTriggered: section.tab.openImagePicker(section.tab.currentAvatarSourcePath)
                 }
 
-                Dropdown {
-                    id: avatarDropdown
+                ClickButton {
                     Layout.alignment: Qt.AlignRight
-                    implicitWidth: rootObj.s(280)
-                    implicitHeight: rootObj.s(32)
-                    options: section.tab.currentAvatarSourcePath !== "" ? [section.tab.currentAvatarSourcePath] : []
-                    currentIndex: 0
-                    isPathSelector: true
-                    fuzzySearch: true
-                    placeholderText: section.tab.currentAvatarSourcePath !== "" ? section.tab.currentAvatarSourcePath : "Select image path..."
-                    fontFamily: ThemeBackend.fontFamily
-                    accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface0
-                    hoverColor: ThemeBackend.surface1
-                    dropdownColor: ThemeBackend.surface0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                    textColor: ThemeBackend.text
-                    activeTextColor: ThemeBackend.crust
+                    implicitHeight: rootObj.s(28)
+                    maxWidth: rootObj.s(392)
+                    buttonText: section.tab.currentAvatarSourcePath !== "" ? section.tab.currentAvatarSourcePath : I18n.t("guide.file_picker.default", "Default")
+                    accentColor: ThemeBackend.surface0
+                    textColor: ThemeBackend.subtext0
                     cornerRadius: ThemeBackend.borderRadius
-                    fontPixelSize: rootObj.s(11)
-                    onValueChanged: function(index, value) {
-                        let gs = Object.assign({}, section.tab.generalSettings);
-                        gs.avatarPath = value;
-                        section.tab.generalSettings = gs;
-                        section.tab.updateGeneralSettings();
-                    }
-                    onSelected: function(index, value) {
-                        let gs = Object.assign({}, section.tab.generalSettings);
-                        gs.avatarPath = value;
-                        section.tab.generalSettings = gs;
-                        section.tab.updateGeneralSettings();
-                    }
+                    horizontalPadding: rootObj.s(12)
+                    textFontSize: rootObj.s(11)
+                    onTriggered: section.tab.openImagePicker(section.tab.currentAvatarSourcePath)
                 }
             }
 
@@ -108,8 +86,7 @@ SettingsBlob {
             cornerRadius: ThemeBackend.borderRadius
             fontPixelSize: rootObj.s(11)
             onValueChanged: function(index, value) {
-                section.tab.currentLanguage = section.tab.languageCodes[index];
-                section.tab.updateGeneralSettings();
+                section.tab.setGeneralSetting("language", section.tab.languageCodes[index]);
             }
         }
     }

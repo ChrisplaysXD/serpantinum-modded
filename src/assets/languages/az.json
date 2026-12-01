@@ -48,7 +48,11 @@
       "theme_wallpapers": "Divar kağızları",
       "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
-      "general_weather": "Hava"
+      "general_presets_personal": "Şəxsi",
+      "general_presets_community": "İcma",
+      "general_weather": "Hava",
+      "notifications_main": "Bildirişlər",
+      "notifications_styles": "Üslublar"
     },
     "launcher": {
       "position": {
@@ -108,8 +112,13 @@
         "desc": "Gələn xəbərdarlıqlar üçün səsləndirilən səsi seçin"
       },
       "empty_graphic": {
-        "title": "Bildiriş olmadıqda göstərilən animasiya",
-        "desc": "Bildiriş mərkəzi boş olduqda yatan pişik təsvirini göstər"
+        "title": "Şəkil göstər",
+        "desc": "Bildiriş mərkəzi boş olduqda şəkil göstər",
+        "custom": {
+          "title": "Xüsusi şəkil",
+          "desc": "Boş bildiriş mərkəzində göstəriləcək şəkli seçin",
+          "reset": "Standartı istifadə et"
+        }
       },
       "right_click_close": {
         "title": "Sağ klikləmə ilə bağla",
@@ -133,7 +142,47 @@
       },
       "timeout_never": "Heç vaxt",
       "test": "Sınaq bildirişi",
-      "test_desc": "Bu, sınaq bildirişidir"
+      "test_desc": "Bu, sınaq bildirişidir",
+      "style": {
+        "classic": "Klassik",
+        "material": "Material",
+        "christmas": "Milad",
+        "preview_summary": "Yeni mesaj",
+        "preview_body": "Bu gün sonra qəhvə içək",
+        "default": {
+          "title": "Adi bildirişlər",
+          "desc": "Adi tətbiq bildirişlərinin görünüşünü seçin"
+        },
+        "screenshot": {
+          "title": "Ekran görüntüsü bildirişləri",
+          "desc": "Saxlanmış ekran görüntüsü bildirişlərinin görünüşünü seçin"
+        },
+        "weather": {
+          "title": "Hava bildirişləri",
+          "desc": "Hava xəbərdarlıqları və proqnozların görünüşünü seçin"
+        },
+        "battery": {
+          "title": "Batareya bildirişləri",
+          "desc": "Batareya xəbərdarlıqlarının görünüşünü seçin"
+        },
+        "update": {
+          "title": "Yeniləmə bildirişləri",
+          "desc": "Serpantinum yeniləmə bildirişlərinin görünüşünü seçin"
+        },
+        "preview_weather_summary": "Tezliklə güclü yağış",
+        "preview_weather_body": "Yağış təxminən 20 dəqiqəyə başlayır",
+        "preview_battery_summary": "Batareya zəifdir",
+        "preview_battery_body": "15% qalıb",
+        "preview_update_summary": "Yeniləmə mövcuddur",
+        "preview_update_body": "Serpantinum-un yeni versiyası hazırdır",
+        "tab": {
+          "default": "Adi",
+          "screenshot": "Ekran görüntüsü",
+          "weather": "Hava",
+          "battery": "Batareya",
+          "update": "Yeniləmə"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -236,6 +285,10 @@
         "title": "Sürətli əməliyyatlar",
         "desc": "Üzən sürətli əməliyyatlar qatını aktivləşdir"
       },
+      "daily_ping": {
+        "title": "Gündəlik pinq",
+        "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"
+      },
       "location": {
         "title": "Məkan",
         "desc": "Günəşin doğuş və batış vaxtlarını avtomatik hesablamaq və hava məlumatını göstərmək üçün məkanı təyin edin",
@@ -288,6 +341,38 @@
           "desc": "JSON faylından hazır ayar əlavə edin. Paylaşıla bilən nüsxə saxlamaq üçün hazır ayarın ixrac düyməsindən istifadə edin",
           "picker": "Hazır ayar faylını seçin",
           "title": "Hazır ayarları idxal və ixrac et"
+        },
+        "system": {
+          "christmas": "Milad"
+        },
+        "share": {
+          "done": "Hazır ayar ixrac edildi",
+          "saved": "{path} ünvanında saxlanıldı",
+          "failed": "Hazır ayarı ixrac etmək mümkün olmadı",
+          "button": "Paylaş"
+        },
+        "community": {
+          "installed": "Quraşdırılanlar",
+          "installed_empty": "Hələ icma hazır ayarı quraşdırılmayıb",
+          "browse_button": "Presetlərə bax",
+          "by": "müəllif: {author}",
+          "downloads": "{count} yükləmə",
+          "installing": "Quraşdırılır",
+          "loading": "Yüklənir",
+          "offline": "Hazır ayar mağazasına qoşulmaq mümkün deyil. Bağlantını yoxla",
+          "notfound": "Bu hazır ayar artıq mövcud deyil",
+          "error": "Hazır ayar mağazası xəta qaytardı",
+          "verify_failed": "Yüklənən fayllar yoxlamadan keçmədi",
+          "install_failed": "Hazır ayarı quraşdırmaq mümkün olmadı",
+          "install": {
+            "title": "Bu hazır ayar quraşdırılsın?",
+            "button": "Quraşdır",
+            "apply": "Quraşdır və tətbiq et",
+            "applying": "Hazır ayar tətbiq olunur"
+          },
+          "from_file": "Fayldan",
+          "file_invalid": "Bu fayl etibarlı hazır ayar deyil",
+          "file_toolarge": "Bu hazır ayar faylı çox böyükdür"
         }
       }
     },
@@ -369,10 +454,51 @@
           "custom": "Fərdi",
           "follows_hint": "Divar kağızını izləyir",
           "none": "Fon seçilməyib"
+        },
+        "intro": {
+          "mode": {
+            "title": "Kilid animasiyası",
+            "random": "Təsadüfi",
+            "custom": "Xüsusi seçim",
+            "desc_random": "Ekran hər dəfə kilidlənəndə təsadüfi animasiya istifadə et",
+            "desc_custom": "Seçilmiş animasiyalardan təsadüfi seç. Əlavə etmək və ya silmək üçün önizləmələrə klikləyin"
+          },
+          "wave": {
+            "name": "Dalğa"
+          },
+          "christmas": {
+            "name": "Milad çovğunu"
+          },
+          "shatter": {
+            "name": "Parçalanma"
+          },
+          "curl": {
+            "name": "Səhifə bükülməsi"
+          },
+          "burn": {
+            "name": "Köz yanması"
+          },
+          "drop": {
+            "name": "Maye damlası"
+          },
+          "flip": {
+            "name": "Plitə çevrilməsi"
+          },
+          "glitch": {
+            "name": "Qliç əriməsi"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Fon bulanıqlığı",
+          "desc": "Kilid ekranı fonunun nə qədər bulanıqlaşdırılacağı"
         }
       }
     },
     "bar": {
+      "accent": {
+        "title": "Vurğu rəngi",
+        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin"
+      },
       "modules": {
         "vis": "Səs görüntüləyicisi",
         "actions": "Əməliyyatlar",
@@ -383,10 +509,14 @@
               "numbers": "Nömrələr",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "İz"
+              "trace": "İz",
+              "christmas": "Milad",
+              "christmas_2": "Milad hədiyyələri"
             },
             "morph": "Dəyişən ifadəli formalar",
-            "trace": "Hərəkətli impulslu bağlı düyünlər"
+            "trace": "Hərəkətli impulslu bağlı düyünlər",
+            "christmas": "Parlayan yeni il lampalarından girlyanda",
+            "christmas_2": "Aktiv iş sahəsində açılan bükülmüş hədiyyələr"
           },
           "name": "İş sahələri"
         },
@@ -406,8 +536,10 @@
               "classic": "Klassik",
               "material": "Material",
               "badge": "Nöqtəli matris",
-              "pill": "Kapsul"
-            }
+              "pill": "Kapsul",
+              "christmas": "Milad"
+            },
+            "christmas": "Bənövşəyarpaq və qar yağışı ilə bayram saatı"
           }
         },
         "info": "Video çəkilişi/vaxtölçən",
@@ -534,8 +666,10 @@
           "circle": "Sadə irəliləyiş halqaları",
           "name": {
             "wave": "Dalğa",
-            "circle": "Dairə"
-          }
+            "circle": "Dairə",
+            "christmas": "Milad"
+          },
+          "christmas": "Konfet çubuğu irəliləyişli bəzək halqaları"
         },
         "items": {
           "title": "Göstəricilər",
@@ -562,12 +696,14 @@
             "classic": "Klassik",
             "minimal": "Minimal",
             "text": "Mətn",
-            "button": "Düymə"
+            "button": "Düymə",
+            "christmas": "Milad"
           },
           "classic": "Qradiyent dalğalı kapsul",
           "minimal": "iOS/Android tərzində qapaqlı kapsul",
           "text": "Arxa plansız sadə mətn və ikon",
-          "button": "Fonlu interaktiv həb formalı düymə"
+          "button": "Fonlu interaktiv həb formalı düymə",
+          "christmas": "Qar papaqlı konfet çubuğu batareya"
         }
       },
       "wifi": {
@@ -584,10 +720,12 @@
           "desc": "Şəbəkə modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "bt": {
@@ -604,10 +742,12 @@
           "desc": "Bluetooth modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "vol": {
@@ -624,10 +764,12 @@
           "desc": "Səs modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "kb": {
@@ -640,10 +782,12 @@
           "desc": "Klaviatura modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "text": "Mətn"
+            "text": "Mətn",
+            "christmas": "Milad"
           },
           "button": "Arxa planlı interaktiv düymə",
-          "text": "Arxa plansız sadə mətn və ikon"
+          "text": "Arxa plansız sadə mətn və ikon",
+          "christmas": "Qar papaqlı və bənövşəyarpaqlı bayram kapsulu"
         }
       },
       "media": {
@@ -678,10 +822,12 @@
           "desc": "Media modulunun vizual görünüşünü seçin",
           "name": {
             "classic": "Klassik",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Milad"
           },
           "classic": "Sadə fonda albom miniatürü",
-          "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü"
+          "ambient": "İdarəetmə düymələrinin arxasında bulanıq albom örtüyü",
+          "christmas": "Girlyandalı və yağan qarlı qarlı pleyer"
         }
       },
       "thickness": {
@@ -705,10 +851,42 @@
           "desc": "Menyu modulunun vizual görünüşünü seçin",
           "name": {
             "button": "Düymə",
-            "icon": "İkon"
+            "icon": "İkon",
+            "christmas": "Milad"
           },
           "button": "Fonlu interaktiv ikon düymələri",
-          "icon": "Fonsuz təmiz ikonlar"
+          "icon": "Fonsuz təmiz ikonlar",
+          "christmas": "Şaxta baba papaqlı bəzək düymələri"
+        }
+      },
+      "weather": {
+        "style": {
+          "title": "Hava stili",
+          "desc": "Hava modulunun görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "christmas": "Milad"
+          },
+          "default": "Cari temperaturla hava nişanı",
+          "christmas": "Qar yağışı və Şaxta baba papağı ilə şaxtalı temperatur"
+        },
+        "show_icon": {
+          "title": "İkonu göstər",
+          "desc": "Hava nişanını temperaturun yanında göstər"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Sistem lövhəsi üslubu",
+          "desc": "Sistem lövhəsinin görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "christmas": "Milad",
+            "halloween": "Hellouin"
+          },
+          "default": "Sadə lövhə ikonları",
+          "christmas": "Hər tətbiq öz bayram bəzəyini alır",
+          "halloween": "Balqabaqlar, yarasalar, hörümçəklər və xəyallar tətbiqlərinizə məskunlaşır"
         }
       }
     },
@@ -725,7 +903,8 @@
       "colors": {
         "title": "Rəng mövzuları",
         "desc": "Hazır rəng palitrası seçin və ya öz mövzunuzu yaradın.",
-        "search": "Mövzu axtar..."
+        "search": "Mövzu axtar...",
+        "create": "Yarat"
       },
       "wallpaper": {
         "title": "Fon şəkilləri qovluğu",
@@ -733,6 +912,14 @@
         "select_dir": "Qovluq seç...",
         "select_wallpaper": "Fon şəkli seç",
         "select": "Divar kağızı",
+        "carousel": {
+          "title": "Divar kağızı karuseli",
+          "desc": "Qovluqdan təsadüfi divar kağızını cədvəl üzrə göstər, təkrarlanmadan əvvəl hamısını keç",
+          "interval": {
+            "title": "Dəyişmə intervalı",
+            "desc": "Divar kağızı dəyişiklikləri arasındakı saniyələr, 10 saniyədən bir həftəyə qədər"
+          }
+        },
         "transition": {
           "mode": {
             "title": "Keçid",
@@ -812,6 +999,12 @@
             "bottom_left": "Sol aşağıdan",
             "bottom_right": "Sağ aşağıdan"
           }
+        },
+        "search_provider": {
+          "title": "Divar kağızı axtarış təminatçısı",
+          "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
         }
       },
       "element_opacity": {
@@ -825,6 +1018,10 @@
           "blur": "Bulanıqlıq",
           "liquid": "Maye şüşə"
         }
+      },
+      "christmas_decorations": {
+        "title": "Milad bəzəklərini aktiv et",
+        "desc": "Bayramlar üçün şəbəkə pəncərəsini, idarəetmə panelini, sistem panelini və digər qabıq pəncərələrini bəzəyir"
       },
       "apps": {
         "loading": "Quraşdırılmış tətbiqlər axtarılır...",
@@ -869,6 +1066,13 @@
         "light": "Açıq",
         "dark": "Tünd",
         "fixed": "Seçilmiş rəng temasına görə təyin olunur. Rejimi dəyişmək üçün Matugen seçin"
+      },
+      "community_banner": {
+        "title": "İcma şablonlarını sınayın",
+        "desc": "Başqalarının hazırladığı mövzuları tapın və bir kliklə quraşdırın",
+        "open": "Ayarlarda aç",
+        "website": "Sayta keçin",
+        "new": "Yeni"
       }
     },
     "file_picker": {
@@ -884,7 +1088,8 @@
         "music": "Musiqi",
         "documents": "Sənədlər"
       },
-      "done": "Hazırdır"
+      "done": "Hazırdır",
+      "default": "Standart"
     },
     "font_picker": {
       "title": "Yazı növü seç",
@@ -1738,9 +1943,12 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Fon şəkli endirilir...",
+      "download_failed": "Endirmə alınmadı",
       "type_to_search": "Axtarış üçün nəsə yazın...",
       "search_paused": "Axtarış dayandırılıb",
       "searching_ddg": "Fon şəkilləri axtarılır...",
+      "search_rate_limited": "Axtarış limiti aşılıb, bir az sonra yenidən cəhd edin",
+      "search_failed": "Axtarış alınmadı",
       "generating_thumbnails": "Kiçik təsvirlər yaradılır...",
       "no_wallpapers_found": "Fon şəkli tapılmadı",
       "videos": "Videolar",
@@ -2044,6 +2252,7 @@
       "cmd_status": "Arxa plan xidmətinin işləmə vəziyyətini yoxla",
       "options": "Seçimlər:",
       "opt_verbose": "Çıxışın ətraflı qeydini aktivləşdir",
+      "opt_vulkan": "Qabığı OpenGL əvəzinə Vulkan ilə render et",
       "opt_version": "Versiya məlumatını göstər və çıx",
       "opt_help": "Bu kömək mətnini göstər və çıx",
       "stopped": "Serpantinum arxa plan xidməti dayandırıldı.",
@@ -2437,5 +2646,15 @@
   },
   "osd": {
     "keyboard_layout": "Klaviatura düzümü"
+  },
+  "whatsnew": {
+    "title": "Yeniliklər",
+    "exit": "Çıx",
+    "notes": {
+      "preset_sharing": "Presetlərin paylaşılmasında düzəlişlər: paylaşılan presetlər indi bütün ayarlarını, panel üslublarını və vidcetlərini saxlayır",
+      "preset_scaling": "Preset vidcetləri ekranınızın ölçüsünə və nisbətinə uyğunlaşır",
+      "preset_images": "Presetlərdəki şəkil vidcetləri indi öz şəkilləri ilə gəlir",
+      "preset_widgets": "Qeyd, istifadəçi və GitHub vidcetlərini indi presetlərdə paylaşmaq olar"
+    }
   }
 }
