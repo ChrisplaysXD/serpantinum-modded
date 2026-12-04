@@ -53,6 +53,16 @@ Item {
     property color teal: "#94e2d5"
     readonly property var accentNames: ["mauve", "blue", "sapphire", "teal", "green", "yellow", "peach", "red", "maroon", "pink"]
 
+    function isAccentValue(value) {
+        let v = String(value || "");
+        return accentNames.indexOf(v) !== -1 || /^#[0-9a-fA-F]{6}$/.test(v);
+    }
+
+    function accentColor(value) {
+        let v = String(value || "");
+        return v.charAt(0) === "#" ? v : root[v];
+    }
+
     property string configPath: Quickshell.env("QS_COLORS_JSON") || (Caching.stateDir + "/qs_colors.json")
     property string matugenConfigPath: Caching.stateDir + "/qs_matugen_colors.json"
 
@@ -235,7 +245,7 @@ Item {
     }
 
     function syncElementOpacity() {
-        const themeConfig = Config.getSetting("theme", {});
+        const themeConfig = Config.peekSetting("theme", {});
         const pct = themeConfig.elementOpacity !== undefined ? Number(themeConfig.elementOpacity) : 100;
         root.blurBackground = themeConfig.blurBackground !== undefined ? Boolean(themeConfig.blurBackground) : false;
         root.blurStyle = themeConfig.blurStyle === "liquid" ? "liquid" : "blur";
@@ -243,7 +253,7 @@ Item {
     }
 
     function updateColors() {
-        let themeConfig = Config.getSetting("theme", {});
+        let themeConfig = Config.peekSetting("theme", {});
 
         if (themeConfig.fontFamily !== undefined) {
             root.fontFamily = themeConfig.fontFamily;
@@ -257,9 +267,9 @@ Item {
 
         if (root.isMatugenTheme()) {
             root.applyMatugenColors();
-            let wp = themeConfig.wallpaper || Config.getSetting("wallpaper", "");
+            let wp = themeConfig.wallpaper || Config.peekSetting("wallpaper", "") || Wallpaper.getWallpaperPath("");
             if (typeof AlbumTheme !== "undefined" && AlbumTheme.effectiveSource() !== "") wp = AlbumTheme.effectiveSource(); // local hook
-            if (!Caching.isStandalone && wp && wp !== "" && typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
                 Matugen.generate(wp, themeConfig.mode, themeConfig.schemeType);
             }
             root._readInProgress = false;
@@ -308,8 +318,7 @@ Item {
 
         root._colorQueue = queue;
         if (queue.length > 0) {
-            root._flushColorQueue();
-            if (root._colorQueue.length > 0) colorStepTimer.restart();
+            colorStepTimer.restart();
         }
     }
 

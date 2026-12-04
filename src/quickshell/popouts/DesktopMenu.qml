@@ -71,6 +71,11 @@ PopoutMenuWindow {
         ? ThemeBackend.borderRadius
         : s(12)
 
+    readonly property real iconBoxRadius: Math.max(0, Math.min(cornerRadius, s(22)))
+    readonly property real rowBoxRadius: Math.max(0, Math.min(cornerRadius, s(18.5)))
+    readonly property real iconButtonRadius: Math.max(s(8), iconBoxRadius - s(4))
+    readonly property real rowButtonRadius: Math.max(s(8), rowBoxRadius - s(4))
+
     readonly property color menuBackgroundColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e"
     readonly property color buttonColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.surface0) ? ThemeBackend.surface0 : "#313244"
     readonly property color primaryButtonColor: {
@@ -83,12 +88,14 @@ PopoutMenuWindow {
     property real menuOffset: s(3)
 
     readonly property var dockInfo: SurfaceRegistry.dockAvoidance(desktopMenuWindow.screen)
+    readonly property real dockLeft: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "left") ? dockInfo.thickness : 0
+    readonly property real dockRight: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "right") ? dockInfo.thickness : 0
+    readonly property real dockTop: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "top") ? dockInfo.thickness : 0
+    readonly property real dockBottom: (dockInfo.enabled && !dockInfo.autohide && dockInfo.position === "bottom") ? dockInfo.thickness : 0
 
     readonly property real clampedX: {
         let w = menuWidth;
         let margin = s(8);
-        let dockLeft = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "left");
-        let dockRight = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "right");
         let maxRight = desktopMenuWindow.width - margin - dockRight;
         let minLeft = margin + dockLeft;
         let off = (targetX + w > maxRight) ? -menuOffset : menuOffset;
@@ -101,8 +108,6 @@ PopoutMenuWindow {
     readonly property real clampedY: {
         let h = menuHeight;
         let margin = s(8);
-        let dockTop = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "top");
-        let dockBottom = SurfaceRegistry.dockMarginFor(desktopMenuWindow.screen, "bottom");
         let maxBottom = desktopMenuWindow.height - margin - dockBottom;
         let minTop = margin + dockTop;
         let off = (targetY + h > maxBottom) ? -menuOffset : menuOffset;
@@ -157,9 +162,7 @@ PopoutMenuWindow {
         DesktopMenuController.hide();
         let targetId = selectedWidgetId !== undefined ? String(selectedWidgetId) : "";
         let mon = (desktopMenuWindow.screen && desktopMenuWindow.screen.name) ? desktopMenuWindow.screen.name : ((DesktopMenuController.screen && DesktopMenuController.screen.name) ? DesktopMenuController.screen.name : "");
-        let dir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
-        let scriptPath = dir ? (dir + "/scripts/redactor.sh") : "redactor.sh";
-        Quickshell.execDetached(["bash", scriptPath, mon, targetId]);
+        WidgetSync.openRedactor(mon, targetId);
     }
 
     function openGuide(tab) {
@@ -190,7 +193,7 @@ PopoutMenuWindow {
                 Layout.preferredWidth: iconRow.implicitWidth + desktopMenuWindow.s(8)
                 Layout.preferredHeight: iconRow.implicitHeight + desktopMenuWindow.s(8)
                 color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
-                radius: desktopMenuWindow.cornerRadius
+                radius: desktopMenuWindow.iconBoxRadius
                 clip: true
 
                 WallpaperBlur {
@@ -209,7 +212,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: desktopMenuWindow.primaryTextColor
@@ -223,7 +226,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: desktopMenuWindow.primaryButtonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: desktopMenuWindow.primaryTextColor
@@ -241,7 +244,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.peach) ? ThemeBackend.peach : "#fab387") : desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: desktopMenuWindow.isNightLightActive ? ((typeof ThemeBackend !== "undefined" && ThemeBackend.crust) ? ThemeBackend.crust : ((typeof ThemeBackend !== "undefined" && ThemeBackend.base) ? ThemeBackend.base : "#1e1e2e")) : ((typeof ThemeBackend !== "undefined" && ThemeBackend.text) ? ThemeBackend.text : "#cdd6f4")
@@ -257,7 +260,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -275,7 +278,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: desktopMenuWindow.buttonColor
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: ThemeBackend.text
@@ -289,7 +292,7 @@ PopoutMenuWindow {
                         width: desktopMenuWindow.s(36)
                         height: desktopMenuWindow.s(36)
                         size: height
-                        cornerRadius: desktopMenuWindow.s(8)
+                        cornerRadius: desktopMenuWindow.iconButtonRadius
                         accentColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? Qt.rgba(ThemeBackend.red.r, ThemeBackend.red.g, ThemeBackend.red.b, 0.22) : "#452026"
                         bgOpacity: ThemeBackend.elementOpacity
                         textColor: (typeof ThemeBackend !== "undefined" && ThemeBackend.red) ? ThemeBackend.red : "#f38ba8"
@@ -318,7 +321,7 @@ PopoutMenuWindow {
             width: parent.width
             height: clickButtonsCol.implicitHeight + desktopMenuWindow.s(8)
             color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
-            radius: desktopMenuWindow.cornerRadius
+            radius: desktopMenuWindow.rowBoxRadius
             clip: true
 
             WallpaperBlur {
@@ -339,7 +342,7 @@ PopoutMenuWindow {
                     visible: desktopMenuWindow.isWidgetMode
                     width: parent.width
                     height: desktopMenuWindow.s(29)
-                    cornerRadius: desktopMenuWindow.s(8)
+                    cornerRadius: desktopMenuWindow.rowButtonRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰕰"
@@ -356,7 +359,7 @@ PopoutMenuWindow {
                     visible: !desktopMenuWindow.isWidgetMode
                     width: parent.width
                     height: desktopMenuWindow.s(29)
-                    cornerRadius: desktopMenuWindow.s(8)
+                    cornerRadius: desktopMenuWindow.rowButtonRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰸉"
@@ -376,7 +379,7 @@ PopoutMenuWindow {
                     visible: !desktopMenuWindow.isWidgetMode
                     width: parent.width
                     height: desktopMenuWindow.s(29)
-                    cornerRadius: desktopMenuWindow.s(8)
+                    cornerRadius: desktopMenuWindow.rowButtonRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰕰"
@@ -393,7 +396,7 @@ PopoutMenuWindow {
                     visible: !desktopMenuWindow.isWidgetMode
                     width: parent.width
                     height: desktopMenuWindow.s(29)
-                    cornerRadius: desktopMenuWindow.s(8)
+                    cornerRadius: desktopMenuWindow.rowButtonRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰏘"
@@ -413,7 +416,7 @@ PopoutMenuWindow {
             width: parent.width
             height: settingsCol.implicitHeight + desktopMenuWindow.s(8)
             color: Qt.alpha(desktopMenuWindow.menuBackgroundColor, ThemeBackend.elementOpacity)
-            radius: desktopMenuWindow.cornerRadius
+            radius: desktopMenuWindow.rowBoxRadius
             clip: true
 
             WallpaperBlur {
@@ -432,7 +435,7 @@ PopoutMenuWindow {
                 ClickButton {
                     width: parent.width
                     height: desktopMenuWindow.s(29)
-                    cornerRadius: desktopMenuWindow.s(8)
+                    cornerRadius: desktopMenuWindow.rowButtonRadius
                     contentAlignment: Qt.AlignLeft
                     horizontalPadding: desktopMenuWindow.s(10)
                     buttonIcon: "󰒓"

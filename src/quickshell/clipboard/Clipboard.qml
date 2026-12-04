@@ -3,7 +3,6 @@ import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Shapes
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -132,17 +131,13 @@ ShellOverlayWindow {
         id: clipBoxModel
     }
 
-    Process {
-        id: clipWatcher
-        running: true
-        command: ["wl-paste", "--watch", "sh", "-c", "trap '' PIPE; echo 1 2>/dev/null || kill \"$PPID\""]
-        stdout: SplitParser {
-            onRead: (data) => {
-                if (clipboardWindow.isVisible) {
-                    clipWatchDebounce.restart();
-                } else {
-                    clipboardWindow.isDirty = true;
-                }
+    Connections {
+        target: ClipboardController
+        function onRevisionChanged() {
+            if (clipboardWindow.isVisible) {
+                clipWatchDebounce.restart();
+            } else {
+                clipboardWindow.isDirty = true;
             }
         }
     }
@@ -171,7 +166,7 @@ ShellOverlayWindow {
         clipboardWindow.expandedClipFullText = "";
         clipboardWindow.expandedClipId = id ? id.toString() : "";
         if (clipboardWindow.expandedClipId !== "") {
-            fullTextFetcher.command = ["cliphist", "decode", clipboardWindow.expandedClipId];
+            fullTextFetcher.command = ["serpantinum-core", "clipboard", "text", clipboardWindow.expandedClipId];
             fullTextFetcher.running = true;
         }
     }
@@ -369,13 +364,9 @@ ShellOverlayWindow {
         clipFetcherProc.running = true;
     }
 
-    function copyClip(id, isPinned) {
+    function copyClip(id) {
         if (typeof Sounds !== "undefined") Sounds.playSfx("system/quick_click.wav");
-        if (isPinned) {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy && (sleep 0.15; NEW_ID=$(cliphist list | head -n 1 | awk '{print $1}'); serpantinum-core clipboard pin $NEW_ID --cache-dir " + Caching.getCacheDir("clipboard") + ") &"]);
-        } else {
-            Quickshell.execDetached(["bash", "-c", "cliphist decode " + id + " | wl-copy"]);
-        }
+        Quickshell.execDetached(["serpantinum-core", "clipboard", "copy", id.toString()]);
         closeClipboard();
     }
 
@@ -391,11 +382,16 @@ ShellOverlayWindow {
         clipboardWindow.executeClipFilter(searchInput.text);
     }
 
-    function deleteClip(id, index) {
+    function deleteClip(id) {
         clipActionProc.command = ["serpantinum-core", "clipboard", "delete", id.toString(), "--cache-dir", Caching.getCacheDir("clipboard")];
         clipActionProc.running = true;
         clipboardWindow.allFetchedClips = clipboardWindow.allFetchedClips.filter(item => item.id.toString() !== id.toString());
-        clipBoxModel.remove(index);
+        for (let i = clipBoxModel.count - 1; i >= 0; i--) {
+            if (clipBoxModel.get(i).id.toString() === id.toString()) {
+                clipBoxModel.remove(i);
+                break;
+            }
+        }
     }
 
     function clearAllClips() {
@@ -454,7 +450,7 @@ ShellOverlayWindow {
         if (index < 0 || index >= clipBoxModel.count) return;
         let item = clipBoxModel.get(index);
         if (!item) return;
-        copyClip(item.id, item.pinned);
+        copyClip(item.id);
     }
 
     Timer {
@@ -700,7 +696,7 @@ ShellOverlayWindow {
                             if (clipList.currentIndex >= 0 && clipList.currentIndex < clipBoxModel.count) {
                                 let item = clipBoxModel.get(clipList.currentIndex);
                                 if (item) {
-                                    deleteClip(item.id, clipList.currentIndex);
+                                    deleteClip(item.id);
                                 }
                             }
                             event.accepted = true;
@@ -899,13 +895,6 @@ ShellOverlayWindow {
 
                         add: Transition {
                             NumberAnimation {
-                                property: "opacity"
-                                from: 0.0
-                                to: 1.0
-                                duration: 250
-                                easing.type: Easing.OutCubic
-                            }
-                            NumberAnimation {
                                 property: "scale"
                                 from: 0.96
                                 to: 1.0
@@ -957,6 +946,18 @@ ShellOverlayWindow {
 
                             property bool isSelected: index === clipList.currentIndex
                             property real selectFlash: 0.0
+
+                            opacity: 0.0
+                            Component.onCompleted: appearAnim.start()
+
+                            NumberAnimation {
+                                id: appearAnim
+                                target: clipDelegateWrapper
+                                property: "opacity"
+                                to: 1.0
+                                duration: 250
+                                easing.type: Easing.OutCubic
+                            }
 
                             onIsSelectedChanged: {
                                 if (isSelected && rowGlass.active) selectFlashAnim.restart();
@@ -1067,16 +1068,7 @@ ShellOverlayWindow {
                                 to: 0
                                 duration: 250
                                 easing.type: Easing.OutQuad
-                                onFinished: clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString, index)
-                            }
-
-                            Rectangle {
-                                id: cardMask
-                                width: clipDelegateCard.width
-                                height: clipDelegateCard.height
-                                radius: clipDelegateCard.radius
-                                visible: false
-                                layer.enabled: clipDelegateCard.isImage
+                                onFinished: clipboardWindow.deleteClip(clipDelegateWrapper.clipIdString)
                             }
 
                             Rectangle {
@@ -1084,12 +1076,6 @@ ShellOverlayWindow {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-
-                                layer.enabled: clipDelegateCard.isImage
-                                layer.effect: MultiEffect {
-                                    maskEnabled: true
-                                    maskSource: cardMask
-                                }
 
                                 readonly property bool isImage: model.type === "image"
                                 readonly property bool canExpand: {
@@ -1136,30 +1122,31 @@ ShellOverlayWindow {
                                 }
 
                                 Image {
-                                    id: clipCardCropImg
-                                    anchors.fill: parent
+                                    id: clipCardImgSource
+                                    anchors.centerIn: parent
+                                    width: 1
+                                    height: 1
+                                    opacity: 0.001
+                                    visible: clipDelegateCard.isImage
                                     source: (clipDelegateCard.isImage && model.content) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                     smooth: true
                                     cache: false
                                     sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && opacity > 0.01
-                                    opacity: 1.0 - (clipDelegateWrapper.itemExpandProgress * 0.85)
                                 }
 
-                                Image {
-                                    id: clipCardFitImg
+                                ShaderEffect {
+                                    id: clipCardImgEffect
                                     anchors.fill: parent
-                                    anchors.margins: clipboardWindow.s(6) * clipDelegateWrapper.itemExpandProgress
-                                    source: (clipDelegateCard.isImage && model.content && clipDelegateWrapper.itemExpandProgress > 0.01) ? (model.content.startsWith("file://") ? model.content : "file://" + model.content) : ""
-                                    fillMode: Image.PreserveAspectFit
-                                    asynchronous: true
-                                    smooth: true
-                                    cache: false
-                                    sourceSize: Qt.size(Math.round(clipboardWindow.baseLauncherWidth * (Screen.devicePixelRatio || 1)), Math.round(clipboardWindow.s(250) * (Screen.devicePixelRatio || 1)))
-                                    visible: clipDelegateCard.isImage && clipDelegateWrapper.itemExpandProgress > 0.01
-                                    opacity: clipDelegateWrapper.itemExpandProgress
+                                    visible: clipDelegateCard.isImage && clipCardImgSource.status === Image.Ready && clipCardImgSource.implicitWidth > 0 && clipCardImgSource.implicitHeight > 0
+                                    property variant src: clipCardImgSource
+                                    property vector2d itemSize: Qt.vector2d(width, height)
+                                    property vector2d texSize: Qt.vector2d(clipCardImgSource.implicitWidth, clipCardImgSource.implicitHeight)
+                                    property real radius: clipDelegateCard.radius
+                                    property real expandProgress: clipDelegateWrapper.itemExpandProgress
+                                    property real fitMargin: clipboardWindow.s(6) * clipDelegateWrapper.itemExpandProgress
+                                    property real dpr: Screen.devicePixelRatio || 1
+                                    fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/rounded_image.frag.qsb"
                                 }
 
                                 Rectangle {
@@ -1266,7 +1253,7 @@ ShellOverlayWindow {
                                                 if (mouse.button === Qt.RightButton) {
                                                     clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
                                                 } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
+                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString);
                                                 }
                                             }
                                         }
@@ -1438,7 +1425,7 @@ ShellOverlayWindow {
                                                 if (mouse.button === Qt.RightButton) {
                                                     clipboardWindow.pinClip(clipDelegateWrapper.clipIdString, index);
                                                 } else {
-                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString, model.pinned);
+                                                    clipboardWindow.copyClip(clipDelegateWrapper.clipIdString);
                                                 }
                                             }
                                         }

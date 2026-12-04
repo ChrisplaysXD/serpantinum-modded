@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import AuthBar from '@site/src/components/Presets/AuthBar';
+import FreshPicks, {useFreshPicks} from '@site/src/components/Presets/FreshPicks';
 import PresetCard from '@site/src/components/Presets/PresetCard';
 import {
   apiFetch,
@@ -52,9 +53,12 @@ interface ListResponse {
 function Browse(): ReactNode {
   const base = usePresetsApi();
   const session = useSession();
-  const [sort, setSort] = useState<Sort>('trending');
-  const [query, setQuery] = useState('');
-  const [debounced, setDebounced] = useState('');
+  const [sort, setSort] = useState<Sort>(() => {
+    const value = new URLSearchParams(window.location.search).get('sort');
+    return SORTS.find((entry) => entry.id === value)?.id ?? 'trending';
+  });
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  const [debounced, setDebounced] = useState(query.trim());
   const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get('tag') ?? '');
   const topTags = useTopTags(base);
   const [tagsOpen, setTagsOpen] = useState(false);
@@ -72,7 +76,10 @@ function Browse(): ReactNode {
   const requestRef = useRef(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebounced(query.trim()), 300);
+    const timer = setTimeout(() => {
+      setDebounced(query.trim());
+      syncParam('q', query.trim());
+    }, 300);
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -89,6 +96,10 @@ function Browse(): ReactNode {
     },
     [sort, debounced, tag, color, author, liked],
   );
+
+  useEffect(() => {
+    sessionStorage.setItem('presets:search', window.location.search);
+  }, [sort, debounced, tag, color, author, liked]);
 
   useEffect(() => {
     if (liked && session.ready && !session.signedIn) {
@@ -163,6 +174,18 @@ function Browse(): ReactNode {
     syncParam('author', nextAuthor);
   }, []);
 
+  const mine = Boolean(session.me && author === session.me.login);
+
+  const toggleMine = () => {
+    if (!session.signedIn || !session.me) {
+      session.signIn();
+      return;
+    }
+    selectAuthor(mine ? '' : session.me.login);
+  };
+
+  const fresh = useFreshPicks(base, sort === 'trending' && !debounced && !tag && !color && !author && !liked);
+
   const chipTags = tag && !topTags.some((entry) => entry.tag === tag) ? [{tag, count: 0}, ...topTags] : topTags;
   const visibleTags = chipTags.filter((entry, index) => index < VISIBLE_TAGS || entry.tag === tag);
   const hasMoreTags = chipTags.length > VISIBLE_TAGS;
@@ -186,7 +209,7 @@ function Browse(): ReactNode {
   }, [tagsOpen]);
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.pageBrowse}`}>
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Community presets</h1>
@@ -205,7 +228,10 @@ function Browse(): ReactNode {
                 role="tab"
                 aria-selected={sort === entry.id}
                 className={`${styles.tab} ${sort === entry.id ? styles.tabActive : ''}`}
-                onClick={() => setSort(entry.id)}>
+                onClick={() => {
+                  setSort(entry.id);
+                  syncParam('sort', entry.id === 'trending' ? '' : entry.id);
+                }}>
                 {entry.label}
               </button>
             ))}
@@ -221,6 +247,18 @@ function Browse(): ReactNode {
                 <path d="M12 20.5s-7.5-4.6-9.3-9.3C1.5 8 3.3 4.8 6.6 4.8c1.9 0 3.7 1 5.4 3 1.7-2 3.5-3 5.4-3 3.3 0 5.1 3.2 3.9 6.4-1.8 4.7-9.3 9.3-9.3 9.3z" />
               </svg>
               Liked
+            </button>
+            <button
+              type="button"
+              aria-pressed={mine}
+              title={session.signedIn ? undefined : 'Sign in to see your presets'}
+              className={`${styles.tab} ${styles.tabWithIcon} ${mine ? styles.tabActive : ''}`}
+              onClick={toggleMine}>
+              <svg viewBox="0 0 24 24" className={styles.tabHeart} aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" />
+              </svg>
+              My presets
             </button>
           </div>
           <div className={styles.colorFilter} role="group" aria-label="Filter by color">
@@ -306,7 +344,7 @@ function Browse(): ReactNode {
         </div>
       )}
 
-      {author && (
+      {author && !mine && (
         <div className={styles.filterNote}>
           <span>Showing presets by {author}</span>
           <button type="button" className={styles.button} onClick={() => selectAuthor('')}>
@@ -315,37 +353,42 @@ function Browse(): ReactNode {
         </div>
       )}
 
-      <div className={styles.grid}>
-        {loading &&
-          Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
-        {!loading && error && (
-          <div className={styles.state}>
-            <p className={styles.stateTitle}>Could not load presets</p>
-            <p>{error}</p>
-            <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
-              Try again
-            </button>
+      <div className={fresh.length > 0 ? styles.browseWithFresh : undefined}>
+        <div>
+          <div className={styles.grid}>
+            {loading &&
+              Array.from({length: 8}, (_, index) => <div key={index} className={styles.skeleton} />)}
+            {!loading && error && (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>Could not load presets</p>
+                <p>{error}</p>
+                <button type="button" className={styles.button} onClick={() => setReloadKey((key) => key + 1)}>
+                  Try again
+                </button>
+              </div>
+            )}
+            {!loading && !error && items.length === 0 && (
+              <div className={styles.state}>
+                <p className={styles.stateTitle}>No presets found</p>
+                <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
+              </div>
+            )}
+            {!loading &&
+              items.map((preset) => (
+                <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
+              ))}
           </div>
-        )}
-        {!loading && !error && items.length === 0 && (
-          <div className={styles.state}>
-            <p className={styles.stateTitle}>No presets found</p>
-            <p>{liked ? 'Presets you like will show up here.' : 'Try another search or filter.'}</p>
-          </div>
-        )}
-        {!loading &&
-          items.map((preset) => (
-            <PresetCard key={preset.id} preset={preset} onAuthor={selectAuthor} />
-          ))}
-      </div>
 
-      {!loading && next && (
-        <div className={styles.loadMore}>
-          <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
-            {loadingMore ? 'Loading' : 'Load more'}
-          </button>
+          {!loading && next && (
+            <div className={styles.loadMore}>
+              <button type="button" className={styles.button} disabled={loadingMore} onClick={loadMore}>
+                {loadingMore ? 'Loading' : 'Load more'}
+              </button>
+            </div>
+          )}
         </div>
-      )}
+        {fresh.length > 0 && <FreshPicks items={fresh} />}
+      </div>
     </div>
   );
 }

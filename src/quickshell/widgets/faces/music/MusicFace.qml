@@ -16,6 +16,7 @@ Item {
     anchors.fill: parent
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
@@ -38,8 +39,9 @@ Item {
     property bool showTime: true
     property bool showArtist: true
     property bool showBars: true
+    property bool showVisualizer: true
 
-    property bool isVisVisible: visible && showBars
+    property bool isVisVisible: visible && showBars && showVisualizer
 
     property bool isSubscribed: false
 
@@ -101,17 +103,19 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.borderRadius
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: bgContainer.radius
@@ -135,7 +139,7 @@ Item {
 
         Item {
             anchors.fill: parent
-            visible: root.showBars
+            visible: root.showBars && root.showVisualizer
             layer.enabled: true
             layer.effect: MultiEffect {
                 maskEnabled: true

@@ -15,6 +15,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     readonly property bool christmasRunning: Festive.decorations && root.visible
     readonly property real decorU: Math.max(0.5, Math.min(root.width, root.height) / 140)
@@ -35,6 +36,7 @@ Item {
     property var widgetData: null
     property var widget: null
     property string lyricsAlignment: "left"
+    property real lyricsFontSize: 100
 
     function updateLyricsAlignment() {
         let w = root.widgetData || root.widget || (parent && (parent.widgetData || parent.widget || parent.item)) || null;
@@ -212,7 +214,7 @@ Item {
     readonly property real effectiveSize: Math.sqrt((root.width / Math.max(1, refWidth)) * (root.height / Math.max(1, refHeight)))
     readonly property real fontScale: Math.pow(Math.max(0.3, effectiveSize), 0.38)
 
-    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale))
+    readonly property real baseActiveFont: Math.max(Scaler.s(11), Math.min(root.height * 0.24, Scaler.s(15) * fontScale)) * Math.max(50, Math.min(200, root.lyricsFontSize)) / 100
 
     Component.onCompleted: updateLyricsAlignment()
 
@@ -227,12 +229,13 @@ Item {
     Rectangle {
         id: bgContainer
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: root.widgetRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
@@ -250,6 +253,7 @@ Item {
             id: artMaskedContainer
             anchors.fill: parent
             visible: Lyrics.isMediaActive && Boolean(MprisController.artUrl)
+            opacity: root.surfaceOpacity
             layer.enabled: true
             layer.effect: MultiEffect {
                 maskEnabled: true
@@ -289,6 +293,7 @@ Item {
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             sourceComponent: Rectangle {
                 radius: root.widgetRadius

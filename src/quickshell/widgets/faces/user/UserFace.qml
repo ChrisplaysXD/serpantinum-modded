@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool previewMode: false
+    property real surfaceOpacity: 1.0
 
     property real minWidth: 220
     property real minHeight: 130
@@ -25,18 +26,20 @@ Item {
     Rectangle {
         id: cardBg
         anchors.fill: parent
-        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
+        color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity * root.surfaceOpacity)
         radius: ThemeBackend.clampedBorderRadius
         clip: true
 
         WallpaperBlur {
             z: -1
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             radius: parent.radius
         }
 
         Loader {
             active: Festive.decorations
+            opacity: root.surfaceOpacity
             anchors.fill: parent
             z: 0
             sourceComponent: Rectangle {
@@ -93,8 +96,8 @@ Item {
                                 swaying: root.christmasRunning
                                 baseRotation: I18n.rtl ? 16 : -16
                                 felt: Festive.red
-                                x: I18n.rtl ? parent.width - width * 0.82 : -width * 0.18
-                                y: -height * 0.32
+                                x: I18n.rtl ? parent.width - width * 0.82 - parent.width * 0.12 : -width * 0.18 + parent.width * 0.12
+                                y: -height * 0.45
                             }
                         }
                     }
@@ -202,7 +205,7 @@ Item {
                         textColor: ThemeBackend.text
                         restTextColor: ThemeBackend.subtext0
                         filledTextColor: ThemeBackend.crust
-                        fillDuration: Math.round(550 * modelData.weight)
+                        fillDuration: modelData.cmd === "poweroff" ? 2000 : (modelData.cmd === "sleep" ? 1100 : Math.round(550 * modelData.weight))
                         autoResetTimeout: 450
 
                         onTriggered: exitTimer.restart()

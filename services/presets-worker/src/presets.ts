@@ -1,6 +1,5 @@
 import { authenticate, requireActive, requireAdmin, requireUser } from "./auth";
 import type { User } from "./auth";
-import { AuthorCollapser } from "./collapse";
 import type { Env } from "./env";
 import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
@@ -12,10 +11,7 @@ import { isValidTag, TAG_LIMIT } from "./tags";
 import { ipPrefix, sha256Hex, utcDay } from "./util";
 
 export const PAGE_SIZE = 24;
-export const PER_AUTHOR = 2;
-const CHUNK = 100;
-const MAX_CHUNKS = 3;
-const LIST_TTL = 60;
+const LIST_TTL = 300;
 const AUTO_HIDE_REPORTS = 3;
 const MAX_REPORTS_PER_DAY = 20;
 
@@ -34,13 +30,20 @@ export interface PresetRow {
   wallpaper_h: number;
   preview_url: string;
   preset_url: string;
+  video_url: string | null;
+  video_sha256: string | null;
+  overlay_url: string | null;
+  lock_preview_urls: string | null;
   shell_version: string;
   downloads: number;
   likes: number;
+  comments: number;
   reports: number;
   trending: number;
+  rising: number;
   popular: number;
   hidden: number;
+  comment_version: number;
   login: string;
   avatar: string;
 }
@@ -57,8 +60,10 @@ export function summaryOf(row: PresetRow) {
     created: row.created,
     downloads: row.downloads,
     likes: row.likes,
+    comments: row.comments,
     previewUrl: row.preview_url,
     accent: JSON.parse(row.accent_json),
+    video: !!row.video_url,
   };
 }
 
@@ -77,6 +82,10 @@ export async function detailOf(env: Env, row: PresetRow, user: User | null) {
     wallpaperSha256: row.wallpaper_sha256,
     wallpaperWidth: row.wallpaper_w,
     wallpaperHeight: row.wallpaper_h,
+    videoUrl: row.video_url ?? null,
+    videoSha256: row.video_sha256 ?? null,
+    overlayUrl: row.overlay_url ?? null,
+    lockPreviewUrls: row.lock_preview_urls ? (JSON.parse(row.lock_preview_urls) as string[]) : [],
     shellVersion: row.shell_version,
     hidden: !!row.hidden,
     likedByMe,
@@ -95,6 +104,16 @@ export function bumpListVersionStatement(env: Env): D1PreparedStatement {
 
 export async function bumpListVersion(env: Env): Promise<void> {
   await bumpListVersionStatement(env).run();
+}
+
+async function listCacheVersion(env: Env): Promise<string> {
+  const rows = await env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('list_version', 'counts_version')").all<{ key: string; value: number }>();
+  const value = (key: string) => rows.results.find((row) => row.key === key)?.value ?? 0;
+  return `${value("list_version")}.${value("counts_version")}`;
+}
+
+export function bumpCountsVersionStatement(env: Env): D1PreparedStatement {
+  return env.DB.prepare("UPDATE meta SET value = value + 1 WHERE key = 'counts_version'");
 }
 
 type SortKey = "trending" | "popular" | "new";
@@ -176,7 +195,7 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
     where.push(`(${column} < ? OR (${column} = ? AND p.created < ?) OR (${column} = ? AND p.created = ? AND p.id < ?))`);
     binds.push(after[0], after[0], after[1], after[0], after[1], after[2]);
   }
-  const sql = `${SELECT_PRESET} WHERE ${where.join(" AND ")} ORDER BY ${column} DESC, p.created DESC, p.id DESC LIMIT ${CHUNK}`;
+  const sql = `${SELECT_PRESET} WHERE ${where.join(" AND ")} ORDER BY ${column} DESC, p.created DESC, p.id DESC LIMIT ${PAGE_SIZE + 1}`;
   const result = await env.DB.prepare(sql)
     .bind(...binds)
     .all<PresetRow>();
@@ -184,38 +203,10 @@ async function queryChunk(env: Env, query: ListQuery, after: [number, number, st
 }
 
 export async function buildList(env: Env, query: ListQuery) {
-  const collapser = new AuthorCollapser<ReturnType<typeof summaryOf> & { authorId: number; authorMore?: number }>(
-    PAGE_SIZE,
-    query.author || query.likedBy ? Number.POSITIVE_INFINITY : PER_AUTHOR,
-  );
-  let after = query.cursor ? decodeCursor(query.cursor) : null;
-  let lastConsumed: PresetRow | null = null;
-  let more = false;
-  for (let chunk = 0; chunk < MAX_CHUNKS; chunk++) {
-    const rows = await queryChunk(env, query, after);
-    let full = false;
-    for (const row of rows) {
-      const outcome = collapser.add({ ...summaryOf(row), authorId: row.author_id });
-      if (outcome === "full") {
-        full = true;
-        break;
-      }
-      lastConsumed = row;
-    }
-    if (full) {
-      more = true;
-      break;
-    }
-    if (rows.length < CHUNK) {
-      more = false;
-      break;
-    }
-    const tail = rows[rows.length - 1];
-    after = [query.sort === "trending" ? tail.trending : query.sort === "popular" ? tail.popular : tail.created, tail.created, tail.id];
-    more = true;
-  }
-  const presets = collapser.finish().map(({ authorId, ...rest }) => rest);
-  return { presets, next: more && lastConsumed ? encodeCursor(lastConsumed, query.sort) : null };
+  const rows = await queryChunk(env, query, query.cursor ? decodeCursor(query.cursor) : null);
+  const page = rows.slice(0, PAGE_SIZE);
+  const last = page[page.length - 1];
+  return { presets: page.map(summaryOf), next: rows.length > PAGE_SIZE && last ? encodeCursor(last, query.sort) : null };
 }
 
 export async function listPresets(ctx: Ctx): Promise<Response> {
@@ -224,7 +215,7 @@ export async function listPresets(ctx: Ctx): Promise<Response> {
     query.likedBy = (await requireUser(ctx)).id;
     return json(await buildList(ctx.env, query), 200, { "Cache-Control": "no-store" });
   }
-  const version = await listVersion(ctx.env);
+  const version = await listCacheVersion(ctx.env);
   const key = new Request(
     `https://list-cache.invalid/v1/presets?v=${version}&sort=${query.sort}&q=${encodeURIComponent(query.q)}&tag=${query.tag}&color=${query.color}&author=${encodeURIComponent(query.author.toLowerCase())}&cursor=${query.cursor}`,
   );
@@ -248,10 +239,41 @@ export async function listTags(ctx: Ctx): Promise<Response> {
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
-  const result = await ctx.env.DB.prepare(TOP_TAGS_SQL)
-    .bind(TAG_LIMIT)
-    .all<{ tag: string; count: number }>();
-  const body = JSON.stringify({ tags: result.results });
+  const snapshot = await ctx.env.DB.prepare("SELECT version, body FROM snapshots WHERE key = 'tags'").first<{ version: number; body: string }>();
+  let body = snapshot?.version === version ? snapshot.body : "";
+  if (!body) {
+    const result = await ctx.env.DB.prepare(TOP_TAGS_SQL)
+      .bind(TAG_LIMIT)
+      .all<{ tag: string; count: number }>();
+    body = JSON.stringify({ tags: result.results });
+    await ctx.env.DB.prepare(
+      "INSERT INTO snapshots(key, version, body) VALUES ('tags', ?, ?) ON CONFLICT(key) DO UPDATE SET version = excluded.version, body = excluded.body",
+    )
+      .bind(version, body)
+      .run();
+  }
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
+  ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
+  return new Response(body, { headers });
+}
+
+export const FRESH_DAYS = 14;
+export const FRESH_AGE_SCALE_DAYS = 30;
+export const FRESH_LIMIT = 12;
+export const FRESH_MIN_DOWNLOADS = 2;
+export const FRESH_SQL = `${SELECT_PRESET} WHERE p.hidden = 0 AND (p.downloads >= ? OR EXISTS (SELECT 1 FROM likes l WHERE l.preset_id = p.id AND l.user_id <> p.author_id)) AND (p.rising > 0 OR p.created > ?) AND p.id NOT IN (SELECT id FROM presets WHERE hidden = 0 ORDER BY trending DESC, created DESC, id DESC LIMIT ?) ORDER BY (p.rising + 1.0) / (p.downloads + 10.0) / (1.0 + (? - p.created) / ?) DESC, p.created DESC, p.id DESC LIMIT ?`;
+
+export async function listFresh(ctx: Ctx): Promise<Response> {
+  const version = await listCacheVersion(ctx.env);
+  const key = new Request(`https://list-cache.invalid/v1/fresh?v=${version}`);
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers });
+  const now = Date.now();
+  const result = await ctx.env.DB.prepare(FRESH_SQL)
+    .bind(FRESH_MIN_DOWNLOADS, now - FRESH_DAYS * 86_400_000, PAGE_SIZE, now, FRESH_AGE_SCALE_DAYS * 86_400_000, FRESH_LIMIT)
+    .all<PresetRow>();
+  const body = JSON.stringify({ presets: result.results.map(summaryOf) });
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${LIST_TTL}` };
   ctx.ec.waitUntil(cache.put(key, new Response(body, { headers })));
   return new Response(body, { headers });
@@ -303,11 +325,14 @@ async function likeCount(env: Env, id: string): Promise<number> {
 export async function like(ctx: Ctx): Promise<Response> {
   const user = await requireActive(ctx);
   await visibleRow(ctx.env, ctx.params.id, user);
-  const result = await ctx.env.DB.prepare("INSERT OR IGNORE INTO likes(preset_id, user_id) VALUES (?, ?)")
-    .bind(ctx.params.id, user.id)
+  const result = await ctx.env.DB.prepare("INSERT OR IGNORE INTO likes(preset_id, user_id, created) VALUES (?, ?, ?)")
+    .bind(ctx.params.id, user.id, Date.now())
     .run();
   if (result.meta.changes > 0) {
-    await ctx.env.DB.prepare("UPDATE presets SET likes = likes + 1, popular = popular + 3 WHERE id = ?").bind(ctx.params.id).run();
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare("UPDATE presets SET likes = likes + 1, popular = popular + 3 WHERE id = ?").bind(ctx.params.id),
+      bumpCountsVersionStatement(ctx.env),
+    ]);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -319,9 +344,10 @@ export async function unlike(ctx: Ctx): Promise<Response> {
     .bind(ctx.params.id, user.id)
     .run();
   if (result.meta.changes > 0) {
-    await ctx.env.DB.prepare("UPDATE presets SET likes = MAX(likes - 1, 0), popular = MAX(popular - 3, 0) WHERE id = ?")
-      .bind(ctx.params.id)
-      .run();
+    await ctx.env.DB.batch([
+      ctx.env.DB.prepare("UPDATE presets SET likes = MAX(likes - 1, 0), popular = MAX(popular - 3, 0) WHERE id = ?").bind(ctx.params.id),
+      bumpCountsVersionStatement(ctx.env),
+    ]);
   }
   return json({ likes: await likeCount(ctx.env, ctx.params.id) });
 }
@@ -364,6 +390,7 @@ export async function deletePreset(ctx: Ctx): Promise<Response> {
     ctx.env.DB.prepare("DELETE FROM presets WHERE id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM likes WHERE preset_id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM reports WHERE preset_id = ?").bind(row.id),
+    ctx.env.DB.prepare("DELETE FROM comments WHERE preset_id = ?").bind(row.id),
     ctx.env.DB.prepare("DELETE FROM downloads_daily WHERE preset_id = ?").bind(row.id),
     bumpListVersionStatement(ctx.env),
   ]);
@@ -386,5 +413,11 @@ export async function setBanned(ctx: Ctx, banned: boolean): Promise<Response> {
     .bind(banned ? 1 : 0, ctx.params.login)
     .run();
   if (result.meta.changes === 0) throw new ApiError(404, "not_found", "User not found.");
+  await ctx.env.DB.batch([
+    ctx.env.DB.prepare(
+      "UPDATE presets SET comment_version = comment_version + 1, comments = (SELECT COUNT(*) FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = presets.id AND u.banned = 0) WHERE id IN (SELECT DISTINCT c.preset_id FROM comments c JOIN users u ON u.id = c.user_id WHERE u.login = ? COLLATE NOCASE)",
+    ).bind(ctx.params.login),
+    bumpCountsVersionStatement(ctx.env),
+  ]);
   return noContent();
 }

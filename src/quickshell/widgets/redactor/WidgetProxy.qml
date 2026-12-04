@@ -31,9 +31,15 @@ Item {
             redactorMode.topZ += 1;
             widgetProxy.currentZ = redactorMode.topZ;
         }
+        if (preview.source == "" || preview.status === Loader.Ready || preview.status === Loader.Error) {
+            widgetProxy.markPreviewSettled();
+        }
     }
 
     Component.onDestruction: {
+        if (redactorMode && redactorMode.shownProxy === widgetProxy) {
+            redactorMode.shownProxy = null;
+        }
         preview.active = false;
         preview.source = "";
     }
@@ -54,6 +60,39 @@ Item {
     property real wOpacity: model.wOpacity !== undefined ? model.wOpacity : 1.0
     property var wProps: model.wProps || ({})
     property int wIndex: index
+    readonly property real wWidth: model.wWidth
+    readonly property real wHeight: model.wHeight
+    readonly property bool dragging: baseSelectMa.pressed || resizing
+    readonly property real defaultWidth: getDefaultSize(preview.item).w
+    readonly property bool previewReady: preview.status === Loader.Ready
+    property bool previewSettled: false
+
+    function startResize() {
+        widgetProxy.resizing = true;
+        widgetProxy.bringToFront();
+        widgetProxy.resizeStartW = model.wWidth;
+        widgetProxy.resizeStartH = model.wHeight;
+        widgetProxy.resizeStartX = model.wX;
+        widgetProxy.resizeStartY = model.wY;
+    }
+
+    function finishResize() {
+        widgetProxy.resizing = false;
+        widgetProxy.finalizeSync();
+    }
+
+    function markPreviewSettled() {
+        if (previewSettled) return;
+        previewSettled = true;
+        if (redactorMode && typeof redactorMode.notifyProxyPreviewSettled === "function") {
+            redactorMode.notifyProxyPreviewSettled();
+        }
+    }
+
+    function setOpacity(op) {
+        model.wOpacity = op;
+        widgetProxy.triggerSync();
+    }
 
     property bool isSelected: redactorMode.selectedId === widgetProxy.wId
     property bool hasUnsyncedChanges: false
@@ -134,7 +173,7 @@ Item {
     }
 
     function getDefaultSize(loaderItem) {
-        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType);
+        let defSize = WidgetRegistry.defaultSize(widgetProxy.wType, widgetProxy.wVariant);
         let defW = defSize.w;
         let defH = defSize.h;
         if (loaderItem && loaderItem.minAspect !== undefined && loaderItem.maxAspect !== undefined && loaderItem.minAspect === loaderItem.maxAspect && loaderItem.minAspect > 0) {
@@ -153,6 +192,9 @@ Item {
     function applyVariant(variantId) {
         if (widgetProxy.wVariant === variantId) return;
         let nextSize = CanvasGeometry.applyVariantAspect(model.wWidth, model.wHeight, widgetProxy.wVariant, variantId, savedAspects);
+        if (!nextSize && (WidgetRegistry.hasVariantSize(widgetProxy.wType, variantId) || WidgetRegistry.hasVariantSize(widgetProxy.wType, widgetProxy.wVariant))) {
+            nextSize = WidgetRegistry.defaultSize(widgetProxy.wType, variantId);
+        }
         model.wVariant = variantId;
         if (nextSize) {
             model.wWidth = nextSize.w;
@@ -226,6 +268,7 @@ Item {
         property real startWidgetY
 
         onPressed: (mouse) => {
+            redactorMode.revealPreviewsNow(true);
             redactorMode.selectedId = widgetProxy.wId;
             redactorMode.host.targetSelectedWidgetId = widgetProxy.wId;
             widgetProxy.bringToFront();
@@ -276,8 +319,15 @@ Item {
         Loader {
             id: preview
             anchors.fill: parent
-            opacity: widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity
+            asynchronous: true
+            readonly property real targetOpacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : (widgetProxy.isSelected ? Math.max(0.35, widgetProxy.wOpacity) : widgetProxy.wOpacity)
+            opacity: redactorMode.previewsRevealed ? targetOpacity : 0.001
             source: WidgetRegistry.faceFile(widgetProxy.wType, widgetProxy.wVariant)
+            onStatusChanged: {
+                if (status === Loader.Ready || status === Loader.Error) {
+                    widgetProxy.markPreviewSettled();
+                }
+            }
             onLoaded: {
                 if (item) {
                     try {
@@ -287,6 +337,9 @@ Item {
                         }
                         if (item.imagePath !== undefined) {
                             item.imagePath = Qt.binding(() => widgetProxy.wImagePath);
+                        }
+                        if (item.surfaceOpacity !== undefined) {
+                            item.surfaceOpacity = Qt.binding(() => widgetProxy.wOpacity);
                         }
                     } catch (e) {}
 
@@ -313,95 +366,5 @@ Item {
                 }
             }
         }
-
-        SelectionFrame {
-            id: selectionFrame
-            z: 30
-            anchors.fill: parent
-            anchors.margins: -widgetProxy.selectionGap
-            active: widgetProxy.isSelected
-            handlesEnabled: preview.status === Loader.Ready
-            aspectLocked: widgetProxy.isAspectLocked
-            rot90: widgetProxy.isRotated90
-            unit: Scaler.s(1)
-            coordinateItem: redactorMode.workspaceArea
-
-            onResizeStarted: (ex, ey) => {
-                widgetProxy.resizing = true;
-                widgetProxy.bringToFront();
-                widgetProxy.resizeStartW = model.wWidth;
-                widgetProxy.resizeStartH = model.wHeight;
-                widgetProxy.resizeStartX = model.wX;
-                widgetProxy.resizeStartY = model.wY;
-            }
-
-            onResizeMoved: (ex, ey, dx, dy, modifiers) => {
-                widgetProxy.applyResize(ex, ey, dx, dy, modifiers);
-            }
-
-            onResizeFinished: {
-                widgetProxy.resizing = false;
-                widgetProxy.finalizeSync();
-            }
-        }
-    }
-
-    WallpaperBlur {
-        id: chromeBackdrop
-        standalone: true
-        opacity: 0
-        x: bottomChrome.x
-        y: bottomChrome.y
-        width: bottomChrome.width
-        height: bottomChrome.height
-        radius: 0
-    }
-
-    EditorChrome {
-        id: bottomChrome
-        active: widgetProxy.isSelected && !redactorMode.toolbar.panelOpen
-        dragging: baseSelectMa.pressed || widgetProxy.resizing
-        relativeToTarget: true
-        targetX: widgetProxy.x
-        targetY: widgetProxy.y
-        targetWidth: widgetProxy.width
-        targetHeight: widgetProxy.height
-        boundsWidth: redactorMode.safeWidth
-        boundsHeight: redactorMode.safeHeight
-        limitY: (redactorMode.toolbar.opacity > 0.1 && !redactorMode.toolbarObscured) ? redactorMode.toolbar.y : redactorMode.safeHeight
-        selectionGap: widgetProxy.selectionGap
-        glassBackdropItem: chromeBackdrop
-
-        itemWidth: model.wWidth
-        itemHeight: model.wHeight
-        defaultWidth: widgetProxy.getDefaultSize(preview.item).w
-        itemOpacity: widgetProxy.wOpacity
-        showScale: true
-        showRotate: true
-        showReset: true
-        showDelete: true
-        showBottomRow: true
-
-        topSettings: WidgetRegistry.additionalSettings(widgetProxy.wType, "top", widgetProxy.wVariant)
-        bottomSettings: WidgetRegistry.additionalSettings(widgetProxy.wType, "bottom", widgetProxy.wVariant)
-        variants: WidgetRegistry.variantList(widgetProxy.wType)
-        currentVariant: widgetProxy.wVariant
-        targetItem: preview.item
-        targetData: widgetProxy.wProps
-        typeData: WidgetRegistry.types[widgetProxy.wType]
-        hostOwner: redactorMode
-        settingsRevision: redactorMode.propsRevision
-
-        onRotateClicked: widgetProxy.rotateWidget()
-        onResetClicked: widgetProxy.resetWidgetSize()
-        onDeleteClicked: redactorMode.removeWidget(widgetProxy.wId)
-        onVariantSelected: (variantId) => widgetProxy.applyVariant(variantId)
-        onOpacityMoved: (op) => {
-            model.wOpacity = op;
-            widgetProxy.triggerSync();
-        }
-        onOpacityFinished: widgetProxy.finalizeSync()
-        onSettingPropertyEdited: (propName, val) => redactorMode.setWidgetProperty(propName, val, widgetProxy.wId)
-        onSettingActionTriggered: (actionName) => redactorMode.handleAdditionalAction(actionName, widgetProxy.wIndex, widgetProxy.wId, widgetProxy)
     }
 }

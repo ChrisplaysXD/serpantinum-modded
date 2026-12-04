@@ -5,10 +5,11 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.preset_sharing", "Preset sharing fixes: shared presets now keep all their settings, bar styles and widgets"),
-        I18n.t("whatsnew.notes.preset_scaling", "Preset widgets adapt to your screen size and aspect ratio"),
-        I18n.t("whatsnew.notes.preset_images", "Image widgets in presets now come with their pictures"),
-        I18n.t("whatsnew.notes.preset_widgets", "Notes, user and GitHub widgets can now be shared in presets")
+        I18n.t("whatsnew.notes.wellbeing_widget", "Wellbeing desktop widget with default, compact, circle and week variants"),
+        I18n.t("whatsnew.notes.weather_widget", "Material weather face and a restyled full weather widget"),
+        I18n.t("whatsnew.notes.christmas", "Christmas decorations on the calendar, uptime and cover music faces"),
+        I18n.t("whatsnew.notes.lockscreen_editor", "Lock screen editor: duplicate, background-only opacity and arrow key nudging"),
+        I18n.t("whatsnew.notes.preset_fonts", "Community presets now include their font when Serpantinum doesn't bundle it")
     ]
 
     implicitHeight: notesColumn.implicitHeight

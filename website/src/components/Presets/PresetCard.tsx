@@ -15,6 +15,14 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
     <article className={styles.card}>
       <Link to={`/presets/view?id=${preset.id}`} className={styles.cardMedia} style={{backgroundImage: placeholder}}>
         <img src={preset.previewUrl} alt={preset.name} loading="lazy" className={styles.cardImage} />
+        {preset.video && (
+          <span className={styles.liveBadge}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13l10.5-6.5z" />
+            </svg>
+            Live
+          </span>
+        )}
       </Link>
       <div className={styles.cardBody}>
         <Link to={`/presets/view?id=${preset.id}`} className={styles.cardTitle}>
@@ -38,6 +46,12 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
               </svg>
               {formatCount(preset.likes)}
             </span>
+            <span title="Comments">
+              <svg viewBox="0 0 24 24" className={styles.statIcon} aria-hidden="true">
+                <path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+              </svg>
+              {formatCount(preset.comments ?? 0)}
+            </span>
           </span>
         </div>
         {preset.tags.length > 0 && (
@@ -49,11 +63,6 @@ export default function PresetCard({preset, onAuthor}: Props): ReactNode {
             ))}
           </div>
         )}
-        {preset.authorMore ? (
-          <button type="button" className={styles.moreChip} onClick={() => onAuthor(preset.author.login)}>
-            +{preset.authorMore} more by {preset.author.login}
-          </button>
-        ) : null}
       </div>
     </article>
   );

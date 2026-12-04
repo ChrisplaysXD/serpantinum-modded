@@ -3,34 +3,71 @@ import { ApiError, GitHubError } from "./errors";
 import type { Ctx } from "./http";
 import { json } from "./http";
 import { parseJpeg } from "./jpeg";
-import { accentOf, findDuplicate, normalizePalette, paletteColors } from "./palette";
-import type { ExistingPreset, Palette } from "./palette";
+import { accentOf, normalizePalette, paletteColors } from "./palette";
+import type { Palette } from "./palette";
 import { bumpListVersionStatement, detailOf } from "./presets";
 import type { PresetRow } from "./presets";
 import { isValidTag, MAX_TAGS } from "./tags";
-import { checkAccountAge, checkUploadQuota, MAX_LIVE, MAX_PER_DAY } from "./quota";
-import { sanitize, sanitizeWidgets } from "./safety";
-import { storageFor } from "./storage";
-import { randomId, sha256Hex } from "./util";
+import {
+  checkAccountAge,
+  checkImageQuota,
+  checkUploadQuota,
+  checkVideoQuota,
+  MAX_LIVE,
+  MAX_LIVE_VIDEO,
+  MAX_PER_DAY,
+  MAX_VIDEO_BYTES_PER_DAY,
+  MAX_VIDEOS_PER_DAY,
+  usageOf,
+} from "./quota";
+import type { Usage } from "./quota";
+import { type Lockscreen, sanitize, sanitizeLockscreen, sanitizeWidgets } from "./safety";
+import { LOCK_PREVIEW_FILES, OVERLAY_FILE, storageFor } from "./storage";
+import { canonicalJson, randomId, sha256Hex } from "./util";
 import { allowedOrigins } from "./http";
+import { videoFormat } from "./video";
 
 export const MAX_PREVIEW_BYTES = 600 * 1024;
 export const MAX_WALLPAPER_BYTES = 10 * 1024 * 1024;
 export const MAX_PRESET_BYTES = 256 * 1024;
-export const MAX_IMAGES = 6;
+export const MAX_IMAGES = 10;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const MAX_OVERLAY_BYTES = 1536 * 1024;
+export const MAX_FONT_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 2048;
-const IMAGE_NAME = /^image-[0-5]$/;
-const MAX_REQUEST_BYTES = MAX_WALLPAPER_BYTES + MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + 64 * 1024;
-
-interface Blob {
-  size: number;
-  arrayBuffer(): Promise<ArrayBuffer>;
-}
+const IMAGE_NAME = /^image-[0-9]$/;
+const MAX_REQUEST_BYTES =
+  MAX_WALLPAPER_BYTES + MAX_VIDEO_BYTES + MAX_OVERLAY_BYTES + (1 + LOCK_PREVIEW_FILES.length) * MAX_PREVIEW_BYTES + MAX_PRESET_BYTES + MAX_IMAGES * MAX_IMAGE_BYTES + MAX_FONT_BYTES + 64 * 1024;
 
 function asBlob(value: unknown): Blob | null {
-  if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value) return value as Blob;
+  if (value && typeof value === "object" && "arrayBuffer" in value && "size" in value && "slice" in value) return value as Blob;
   return null;
+}
+
+export async function checkVideo(blob: Blob): Promise<string> {
+  if (blob.size > MAX_VIDEO_BYTES) {
+    throw new ApiError(413, "too_large", `Video wallpapers can be at most ${MAX_VIDEO_BYTES / 1024 / 1024} MB.`);
+  }
+  const format = videoFormat(new Uint8Array(await blob.slice(0, 64).arrayBuffer()));
+  if (!format) throw new ApiError(422, "invalid_video", "Video wallpapers must be MP4, MOV, WebM or MKV.");
+  return format;
+}
+
+export function checkOverlay(bytes: Uint8Array, maxWidth: number, maxHeight: number): void {
+  if (bytes.length > MAX_OVERLAY_BYTES) throw new ApiError(413, "too_large", "Overlay is too large.");
+  const info = parsePng(bytes);
+  if (!info) throw new ApiError(422, "invalid_image", "Overlay must be a PNG.");
+  if (info.width > maxWidth || info.height > maxHeight) throw new ApiError(422, "invalid_image", "Overlay dimensions are too large.");
+}
+
+export function checkFont(bytes: Uint8Array): "ttf" | "otf" | "ttc" {
+  if (bytes.length > MAX_FONT_BYTES) throw new ApiError(413, "too_large", `Fonts can be at most ${MAX_FONT_BYTES / 1024 / 1024} MB.`);
+  const tag = bytes.length >= 12 ? String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) : "";
+  if (tag === "OTTO") return "otf";
+  if (tag === "ttcf") return "ttc";
+  if (tag === "\u0000\u0001\u0000\u0000" || tag === "true") return "ttf";
+  throw new ApiError(422, "invalid_font", "The font must be a TrueType or OpenType file.");
 }
 
 function invalid(message: string): ApiError {
@@ -68,6 +105,7 @@ export interface ParsedPreset {
   settings: Record<string, unknown>;
   widgets: Record<string, unknown>[];
   canvas: { width: number; height: number };
+  lockscreen: Lockscreen | null;
   images: string[];
 }
 
@@ -107,13 +145,16 @@ export function parsePresetText(text: string): ParsedPreset {
   if (!palette) throw invalid("Palette must contain the 22 colors as #rrggbb.");
   const shellVersion = typeof data.shellVersion === "string" ? data.shellVersion.slice(0, 40) : "";
   const widgets = withImageRefs(sanitizeWidgets(data.widgets));
+  const lockscreen = sanitizeLockscreen(data.lockscreen);
+  const lockImages = lockscreen ? [...lockscreen.screen, ...lockscreen.items].map((item) => String(item.iimage)).filter((name) => name !== "") : [];
   return {
     shellVersion,
     palette,
     settings: sanitize(data.settings),
     widgets,
     canvas: canvasSize(data),
-    images: [...new Set(widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)))],
+    lockscreen,
+    images: [...new Set([...widgets.filter((w) => w.type === "image").map((w) => String(w.wImage)), ...lockImages])],
   };
 }
 
@@ -153,29 +194,41 @@ export function checkWidgetImage(bytes: Uint8Array): { width: number; height: nu
   return { width: info.width, height: info.height, ext: jpeg ? "jpg" : "png" };
 }
 
+function quotaError(code: string, usage: Usage, video: boolean): ApiError {
+  if (code === "quota_live") {
+    return new ApiError(
+      403,
+      code,
+      video ? `You reached the limit of ${MAX_LIVE_VIDEO} shared video presets.` : `You reached the limit of ${MAX_LIVE} shared presets.`,
+    );
+  }
+  if (code === "quota_daily") return new ApiError(429, code, `You reached the limit of ${MAX_PER_DAY} image presets per day.`);
+  if (usage.videosToday >= MAX_VIDEOS_PER_DAY) {
+    return new ApiError(429, "quota_video", `You can upload ${MAX_VIDEOS_PER_DAY} video presets per day.`);
+  }
+  const left = Math.max(0, MAX_VIDEO_BYTES_PER_DAY - usage.videoBytesToday);
+  return new ApiError(
+    429,
+    "quota_video",
+    `You can upload ${MAX_VIDEO_BYTES_PER_DAY / 1024 / 1024} MB of video per day. ${Math.floor(left / 1024 / 1024)} MB left today.`,
+  );
+}
+
 export async function uploadPreset(ctx: Ctx): Promise<Response> {
   const user = await requireActive(ctx);
   const now = Date.now();
   const age = checkAccountAge(user.github_created, now);
   if (age) throw new ApiError(403, age, "Your GitHub account must be at least 30 days old to share presets.");
 
-  const live = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM presets WHERE author_id = ?")
-    .bind(user.id)
-    .first<{ n: number }>();
-  const today = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM uploads WHERE user_id = ? AND created > ?")
-    .bind(user.id, now - 24 * 60 * 60 * 1000)
-    .first<{ n: number }>();
-  const quota = checkUploadQuota(live?.n ?? 0, today?.n ?? 0);
-  if (quota) {
-    throw new ApiError(
-      quota === "quota_live" ? 403 : 429,
-      quota,
-      quota === "quota_live" ? `You reached the limit of ${MAX_LIVE} shared presets.` : `You reached the limit of ${MAX_PER_DAY} uploads per day.`,
-    );
-  }
+  const usage = await usageOf(ctx.env.DB, user.id, now);
+  const quota = checkUploadQuota(usage);
+  if (quota) throw quotaError(quota, usage, false);
 
   const declared = Number(ctx.req.headers.get("Content-Length") ?? "0");
   if (declared > MAX_REQUEST_BYTES) throw new ApiError(413, "too_large", "Upload is too large.");
+  const declaredVideo = declared - (MAX_REQUEST_BYTES - MAX_VIDEO_BYTES);
+  const earlyVideoQuota = declaredVideo > 0 ? checkVideoQuota(usage, declaredVideo) : null;
+  if (earlyVideoQuota) throw quotaError(earlyVideoQuota, usage, true);
 
   let form: FormData;
   try {
@@ -195,7 +248,35 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   if (wallpaperBlob.size > MAX_WALLPAPER_BYTES) throw new ApiError(413, "too_large", "Wallpaper is too large.");
   const preview = new Uint8Array(await previewBlob.arrayBuffer());
   const wallpaper = new Uint8Array(await wallpaperBlob.arrayBuffer());
-  checkImage(preview, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Preview");
+  const previewInfo = checkImage(preview, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Preview");
+
+  const videoBlob = asBlob(form.get("video"));
+  let video: { file: string; data: Blob; sha256: string } | undefined;
+  let overlay: Uint8Array | null = null;
+  if (videoBlob) {
+    const format = await checkVideo(videoBlob);
+    const videoShaField = form.get("videoSha256");
+    const videoSha256 = typeof videoShaField === "string" ? videoShaField.trim().toLowerCase() : "";
+    if (!/^[0-9a-f]{64}$/.test(videoSha256)) throw invalid("videoSha256 must be a hex SHA-256.");
+    video = { file: `video.${format}`, data: videoBlob, sha256: videoSha256 };
+    const overlayBlob = asBlob(form.get("overlay"));
+    if (overlayBlob) {
+      if (overlayBlob.size > MAX_OVERLAY_BYTES) throw new ApiError(413, "too_large", "Overlay is too large.");
+      overlay = new Uint8Array(await overlayBlob.arrayBuffer());
+      checkOverlay(overlay, previewInfo.width, previewInfo.height);
+    }
+  }
+  const lockPreviews: { file: string; data: Uint8Array }[] = [];
+  if (parsed.lockscreen) {
+    for (const [index, file] of LOCK_PREVIEW_FILES.entries()) {
+      const blob = asBlob(form.get(`lockPreview${index}`));
+      if (!blob) break;
+      if (blob.size > MAX_PREVIEW_BYTES) throw new ApiError(413, "too_large", "Lockscreen preview is too large.");
+      const data = new Uint8Array(await blob.arrayBuffer());
+      checkImage(data, { maxBytes: MAX_PREVIEW_BYTES, maxWidth: 1920, maxHeight: 1200 }, "Lockscreen preview");
+      lockPreviews.push({ file, data });
+    }
+  }
   const wallpaperInfo = checkImage(wallpaper, { maxBytes: MAX_WALLPAPER_BYTES, maxWidth: 3840, maxHeight: 3840 }, "Wallpaper");
 
   const images: { name: string; file: string; data: Uint8Array; sha256: string; width: number; height: number }[] = [];
@@ -207,31 +288,39 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     const info = checkWidgetImage(data);
     images.push({ name, file: `${name}.${info.ext}`, data, sha256: await sha256Hex(data), width: info.width, height: info.height });
   }
+  const fontFamily = (parsed.settings.theme as Record<string, unknown> | undefined)?.fontFamily;
+  const fontBlob = typeof fontFamily === "string" && fontFamily !== "" ? asBlob(form.get("font")) : null;
+  let font: { file: string; data: Uint8Array; sha256: string } | null = null;
+  if (fontBlob) {
+    if (fontBlob.size > MAX_FONT_BYTES) throw new ApiError(413, "too_large", `Fonts can be at most ${MAX_FONT_BYTES / 1024 / 1024} MB.`);
+    const data = new Uint8Array(await fontBlob.arrayBuffer());
+    font = { file: `font.${checkFont(data)}`, data, sha256: await sha256Hex(data) };
+  }
   const imageNames = new Set(images.map((image) => image.name));
   const widgets = parsed.widgets.filter((w) => w.type !== "image" || imageNames.has(String(w.wImage)));
+  const hasImage = (item: Record<string, unknown>) => item.iimage === "" || imageNames.has(String(item.iimage));
+  const lockscreen = parsed.lockscreen
+    ? { ...parsed.lockscreen, screen: parsed.lockscreen.screen.filter(hasImage), items: parsed.lockscreen.items.filter(hasImage) }
+    : null;
 
   const shaField = form.get("wallpaperSha256");
   const wallpaperSha256 = typeof shaField === "string" ? shaField.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{64}$/.test(wallpaperSha256)) throw invalid("wallpaperSha256 must be a hex SHA-256.");
 
-  const candidates = await ctx.env.DB.prepare(
-    "SELECT author_id, wallpaper_sha256, palette_json FROM presets WHERE author_id = ? OR wallpaper_sha256 = ?",
-  )
-    .bind(user.id, wallpaperSha256)
-    .all<{ author_id: number; wallpaper_sha256: string; palette_json: string }>();
-  const existing: ExistingPreset[] = candidates.results.map((r) => ({
-    authorId: r.author_id,
-    wallpaperSha256: r.wallpaper_sha256,
-    palette: JSON.parse(r.palette_json),
-  }));
-  const duplicate = findDuplicate({ authorId: user.id, wallpaperSha256, palette: parsed.palette }, existing);
-  if (duplicate) {
-    throw new ApiError(
-      409,
-      duplicate,
-      duplicate === "duplicate_own" ? "You already shared a very similar preset." : "This preset is a copy of an existing one.",
-    );
-  }
+  const widgetsSha256 = await sha256Hex(
+    canonicalJson({
+      widgets,
+      images: Object.fromEntries(images.map((image) => [image.name, image.sha256])),
+      ...(lockscreen ? { lockscreen } : {}),
+    }),
+  );
+  const duplicate = await (video
+    ? ctx.env.DB.prepare("SELECT 1 FROM presets WHERE video_sha256 = ? AND widgets_sha256 = ? LIMIT 1").bind(video.sha256, widgetsSha256)
+    : ctx.env.DB.prepare("SELECT 1 FROM presets WHERE wallpaper_sha256 = ? AND widgets_sha256 = ? LIMIT 1").bind(wallpaperSha256, widgetsSha256)
+  ).first();
+  if (duplicate) throw new ApiError(409, "duplicate", "A preset with this wallpaper and these widgets already exists.");
+  const presetQuota = video ? checkVideoQuota(usage, video.data.size) : checkImageQuota(usage);
+  if (presetQuota) throw quotaError(presetQuota, usage, !!video);
 
   const id = randomId(10);
   const storage = storageFor(ctx.env, ctx.url);
@@ -250,6 +339,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
     settings: parsed.settings,
     widgets,
     canvas: parsed.canvas,
+    ...(lockscreen ? { lockscreen } : {}),
     images: Object.fromEntries(
       images.map((image) => [
         image.name,
@@ -269,6 +359,8 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       width: wallpaperInfo.width,
       height: wallpaperInfo.height,
     },
+    ...(video ? { video: { file: video.file, url: storage.assetUrl(id, video.file), sha256: video.sha256 } } : {}),
+    ...(font ? { font: { file: font.file, url: storage.assetUrl(id, font.file), sha256: font.sha256 } } : {}),
   };
 
   try {
@@ -279,7 +371,13 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
       preview,
       wallpaper,
       wallpaperSha256,
-      images: images.map((image) => ({ file: image.file, data: image.data })),
+      images: [
+        ...images.map((image) => ({ file: image.file, data: image.data })),
+        ...(overlay ? [{ file: OVERLAY_FILE, data: overlay }] : []),
+        ...lockPreviews,
+        ...(font ? [{ file: font.file, data: font.data }] : []),
+      ],
+      video,
     });
   } catch (error) {
     if (error instanceof GitHubError) {
@@ -292,7 +390,7 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
   try {
     await ctx.env.DB.batch([
       ctx.env.DB.prepare(
-        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO presets(id, author_id, name, name_lower, description, tags, created, palette_json, accent_json, wallpaper_sha256, wallpaper_url, wallpaper_w, wallpaper_h, preview_url, preset_url, shell_version, colors, widgets_sha256, video_url, video_sha256, overlay_url, lock_preview_urls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       ).bind(
         id,
         user.id,
@@ -311,8 +409,13 @@ export async function uploadPreset(ctx: Ctx): Promise<Response> {
         urls.presetUrl,
         parsed.shellVersion,
         JSON.stringify(paletteColors(parsed.palette)),
+        widgetsSha256,
+        video ? storage.assetUrl(id, video.file) : null,
+        video ? video.sha256 : null,
+        overlay ? storage.assetUrl(id, OVERLAY_FILE) : null,
+        lockPreviews.length > 0 ? JSON.stringify(lockPreviews.map((image) => storage.assetUrl(id, image.file))) : null,
       ),
-      ctx.env.DB.prepare("INSERT INTO uploads(user_id, created) VALUES (?, ?)").bind(user.id, now),
+      ctx.env.DB.prepare("INSERT INTO uploads(user_id, created, video_bytes) VALUES (?, ?, ?)").bind(user.id, now, videoBlob ? videoBlob.size : 0),
       bumpListVersionStatement(ctx.env),
     ]);
   } catch (error) {
