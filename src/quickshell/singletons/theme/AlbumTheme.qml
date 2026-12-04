@@ -12,9 +12,9 @@ Item {
 
     readonly property bool hasAlbumArt: root.themeSource === "album"
         && typeof MprisController !== "undefined"
-        && MprisController.isMusicService
-        && MprisController.artUrl !== undefined
-        && MprisController.artUrl !== ""
+        && MprisController.isThemeSourceUsable
+        && MprisController.themeArtUrl !== undefined
+        && MprisController.themeArtUrl !== ""
 
     Timer {
         id: debounceTimer
@@ -23,8 +23,8 @@ Item {
     }
 
     function effectiveSource() {
-        if (root.hasAlbumArt && MprisController.artUrl !== undefined && MprisController.artUrl !== "") {
-            return MprisController.artUrl;
+        if (root.hasAlbumArt && MprisController.themeArtUrl !== undefined && MprisController.themeArtUrl !== "") {
+            return MprisController.themeArtUrl;
         }
 
         let themeConfig = Config.getSetting("theme", {});
@@ -74,12 +74,12 @@ Item {
 
     Connections {
         target: typeof MprisController !== "undefined" ? MprisController : null
-        function onArtUrlChanged() {
+        function onThemeArtUrlChanged() {
             if (root.themeSource === "album" && root.isMatugenThemeActive()) {
                 debounceTimer.restart();
             }
         }
-        function onIsMusicServiceChanged() {
+        function onIsThemeSourceUsableChanged() {
             if (root.themeSource === "album" && root.isMatugenThemeActive()) {
                 debounceTimer.restart();
             }

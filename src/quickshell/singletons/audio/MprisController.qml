@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../../"
+import "../../media/playerPriority.js" as PlayerPriority
 
 Singleton {
     id: root
@@ -15,6 +16,19 @@ Singleton {
             states.push(players[i].isPlaying);
             states.push(players[i].canControl);
             states.push(players[i].dbusName);
+        }
+        return states;
+    }
+
+    readonly property var _themeSourceWatch: {
+        let players = Mpris.players.values;
+        let states = [];
+        for (let i = 0; i < players.length; i++) {
+            states.push(players[i].trackTitle);
+            states.push(players[i].trackArtUrl);
+            states.push(players[i].identity);
+            states.push(players[i].desktopEntry);
+            states.push(players[i].playbackState);
         }
         return states;
     }
@@ -35,6 +49,32 @@ Singleton {
             if (controllable) return controllable;
             return players.length > 0 ? players[0] : null;
         } catch (e) {
+            return null;
+        }
+    }
+
+    readonly property var themeSourcePlayer: {
+        let _ = _playerWatch;
+        let __ = _themeSourceWatch;
+        try {
+            let players = Mpris.players.values.filter(p => p);
+            let candidates = [];
+            for (let i = 0; i < players.length; i++) {
+                let p = players[i];
+                candidates.push({
+                    desktopEntry: p.desktopEntry || "",
+                    identity: p.identity || "",
+                    dbusName: p.dbusName || "",
+                    isPlaying: !!p.isPlaying,
+                    hasTrack: (p.trackTitle || "") !== "",
+                    hasArt: (p.trackArtUrl || "") !== "",
+                    player: p
+                });
+            }
+            let winner = PlayerPriority.selectThemeSource(candidates);
+            return winner ? winner.player : null;
+        } catch (e) {
+            console.warn("[Mpris] theme source selection failed:", e);
             return null;
         }
     }
@@ -145,7 +185,7 @@ Singleton {
     readonly property bool isMusicService: {
         if (!activePlayer) return false;
 
-        let bus = (activePlayer.busName || "").toLowerCase();
+        let bus = (activePlayer.dbusName || "").toLowerCase();
         let ident = (activePlayer.identity || "").toLowerCase();
         let art = (root.currentArtUrl || "").toLowerCase();
         let trackUrl = "";
@@ -220,6 +260,39 @@ Singleton {
     property string deviceName: "Speaker"
     property bool fetchPending: false
     property string fetchArtUrl: ""
+
+    property string themeArtUrl: ""
+    property int themeArtWidth: 0
+    property bool themeSourceIsBrowser: false
+    readonly property bool isThemeSourceUsable: themeArtUrl !== "" && PlayerPriority.isUsableArt(themeArtWidth, themeSourceIsBrowser)
+    property string themeSourceName: ""
+    property int themeSourceTier: -1
+    property bool themeFetchPending: false
+    property string themeFetchArtUrl: ""
+    property string _themeLogState: ""
+
+    readonly property string themeSourcePlayerId: themeSourcePlayer ? (themeSourcePlayer.dbusName || themeSourcePlayer.identity || "") : ""
+    readonly property string themeSourceTitle: themeSourcePlayer ? String(themeSourcePlayer.trackTitle || "") : ""
+    readonly property string themeSourceArtist: themeSourcePlayer ? String(themeSourcePlayer.trackArtist || "") : ""
+    readonly property string themeSourceArtUrl: {
+        let p = themeSourcePlayer;
+        if (!p) return "";
+        if (p.trackArtUrl && p.trackArtUrl !== "") return p.trackArtUrl;
+        if (p.metadata) {
+            let m = p.metadata;
+            if (m["mpris:artUrl"]) return m["mpris:artUrl"];
+            if (m["artUrl"]) return m["artUrl"];
+            if (m["xesam:url"] && typeof m["xesam:url"] === "string" && (m["xesam:url"].startsWith("http") || m["xesam:url"].startsWith("file://"))) {
+                if (m["xesam:url"].match(/\.(jpg|jpeg|png|webp)$/i)) return m["xesam:url"];
+            }
+        }
+        return "";
+    }
+
+    onThemeSourcePlayerChanged: {
+        root.updateThemeSourceMeta();
+        root.queueThemeFetch();
+    }
 
     onActivePlayerChanged: {
         if (root.activePlayer && root.activePlayer.isPlaying) {
@@ -362,5 +435,125 @@ Singleton {
 
     function forceArtRefresh() {
         root.fetchArt();
+    }
+
+    Timer {
+        id: themeFetchDebounceTimer
+        interval: 60
+        repeat: false
+        onTriggered: root.fetchThemeArt()
+    }
+
+    Connections {
+        target: root.themeSourcePlayer
+        function onPostTrackChanged() {
+            root.queueThemeFetch();
+        }
+        function onTrackArtUrlChanged() {
+            root.queueThemeFetch();
+        }
+        function onTrackTitleChanged() {
+            root.queueThemeFetch();
+        }
+        function onMetadataChanged() {
+            root.queueThemeFetch();
+        }
+        function onPlaybackStateChanged() {
+            root.queueThemeFetch();
+        }
+    }
+
+    Process {
+        id: themeArtFetchProc
+        command: [
+            "bash",
+            Caching.qsDir + "/media/art_fetch.sh",
+            root.themeSourcePlayerId,
+            root.themeFetchArtUrl.startsWith("data:") ? "data:stdin" : root.themeFetchArtUrl,
+            root.themeSourceTitle,
+            root.themeSourceArtist
+        ]
+        onStarted: {
+            if (stdinEnabled && root.themeFetchArtUrl.startsWith("data:")) write(root.themeFetchArtUrl + "\n");
+        }
+        onExited: {
+            if (root.themeFetchPending) {
+                root.themeFetchPending = false;
+                root.startThemeArtFetch();
+            }
+        }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let txt = this.text.trim();
+                if (txt === "") return;
+                try {
+                    let d = JSON.parse(txt);
+                    if (d.playerId !== root.themeSourcePlayerId || d.title !== root.themeSourceTitle || d.artist !== root.themeSourceArtist) {
+                        return;
+                    }
+                    root.updateThemeSourceMeta();
+                    if (d.isPlaceholder === false && d.artUrl) {
+                        root.themeArtUrl = d.artUrl;
+                        root.themeArtWidth = d.artWidth || 0;
+                    } else {
+                        root.themeArtUrl = "";
+                        root.themeArtWidth = 0;
+                    }
+                    root.logThemeSource();
+                } catch(e) {}
+            }
+        }
+    }
+
+    function queueThemeFetch() {
+        themeFetchDebounceTimer.restart();
+    }
+
+    function fetchThemeArt() {
+        if (!root.themeSourcePlayer) {
+            root.themeArtUrl = "";
+            root.themeArtWidth = 0;
+            root.themeSourceIsBrowser = false;
+            root.themeSourceName = "";
+            root.themeSourceTier = -1;
+            root.logThemeSource();
+            return;
+        }
+        if (themeArtFetchProc.running) {
+            root.themeFetchPending = true;
+            return;
+        }
+        root.themeFetchPending = false;
+        root.startThemeArtFetch();
+    }
+
+    function startThemeArtFetch() {
+        root.themeFetchArtUrl = root.themeSourceArtUrl;
+        themeArtFetchProc.stdinEnabled = root.themeFetchArtUrl.startsWith("data:");
+        themeArtFetchProc.running = true;
+    }
+
+    function updateThemeSourceMeta() {
+        let p = root.themeSourcePlayer;
+        if (!p) {
+            root.themeSourceName = "";
+            root.themeSourceTier = -1;
+            root.themeSourceIsBrowser = false;
+            return;
+        }
+        let info = PlayerPriority.classify(p.desktopEntry || "", p.identity || "", p.dbusName || "");
+        root.themeSourceName = p.identity || p.desktopEntry || "";
+        root.themeSourceTier = info.tier;
+        root.themeSourceIsBrowser = info.isBrowser;
+    }
+
+    function logThemeSource() {
+        let tierName = root.themeSourceTier === PlayerPriority.TIER_MUSIC ? "music"
+            : root.themeSourceTier === PlayerPriority.TIER_BROWSER ? "browser"
+            : root.themeSourceTier === PlayerPriority.TIER_OTHER ? "other" : "none";
+        let state = root.themeSourceName + "|" + root.themeSourceTier + "|" + root.themeArtWidth + "|" + root.isThemeSourceUsable;
+        if (state === root._themeLogState) return;
+        root._themeLogState = state;
+        console.log("[Mpris] theme source: " + (root.themeSourceName || "none") + " (" + tierName + ") art " + root.themeArtWidth + "px usable=" + root.isThemeSourceUsable);
     }
 }
