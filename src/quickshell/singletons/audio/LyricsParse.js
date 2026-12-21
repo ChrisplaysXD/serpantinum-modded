@@ -443,8 +443,11 @@ function hasAlphanumeric(text) {
 function qualityTier(lines) {
     if (!Array.isArray(lines) || lines.length === 0) return TIER_PLAIN;
     var hasTokens = false;
-    var hasChar = false;
+    var hasCharLine = false;
     var hasTimed = false;
+    var totalEligible = 0;
+    var totalWords = 0;
+    var totalLen = 0;
     for (var i = 0; i < lines.length; i++) {
         var l = lines[i];
         if (!l || typeof l !== "object") continue;
@@ -457,7 +460,7 @@ function qualityTier(lines) {
             var trimmed = text.trim();
             var wordCount = trimmed === "" ? 0 : trimmed.split(/\s+/).length;
             var eligible = [];
-            var totalLen = 0;
+            var lineLen = 0;
             for (var j = 0; j < words.length; j++) {
                 var w = words[j];
                 if (!w || typeof w !== "object") continue;
@@ -467,11 +470,21 @@ function qualityTier(lines) {
                 if (/^['"‘’“”]/.test(wtrim)) continue;
                 if (!hasAlphanumeric(wtrim)) continue;
                 eligible.push(wtrim);
-                totalLen += wtrim.length;
+                lineLen += wtrim.length;
             }
-            var meanLen = eligible.length > 0 ? totalLen / eligible.length : 0;
-            if (eligible.length > wordCount && meanLen <= 6) hasChar = true;
+            var lineMeanLen = eligible.length > 0 ? lineLen / eligible.length : 0;
+            if (eligible.length > wordCount && lineMeanLen <= 6) hasCharLine = true;
+            totalEligible += eligible.length;
+            totalWords += wordCount;
+            totalLen += lineLen;
         }
+    }
+    var hasChar;
+    if (totalWords >= 4) {
+        var meanLen = totalEligible > 0 ? totalLen / totalEligible : 0;
+        hasChar = totalEligible / totalWords >= 1.5 && meanLen <= 6;
+    } else {
+        hasChar = hasCharLine;
     }
     if (hasChar) return TIER_CHARACTER;
     if (hasTokens) return TIER_WORD;

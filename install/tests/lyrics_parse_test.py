@@ -142,7 +142,7 @@ class LyricsParseTests(unittest.TestCase):
         self.assertEqual(times, sorted(times))
         for w in lines[0]["words"]:
             self.assertGreaterEqual(w["endTime"], w["time"])
-        self.assertEqual(call("qualityTier", lines), 0)
+        self.assertEqual(call("qualityTier", lines), 1)
 
     def test_lrcred_ttml(self):
         lines = call("parseTtml", LRCRED_TTML)
@@ -337,6 +337,42 @@ class LyricsParseTests(unittest.TestCase):
             {"time": 1.6, "endTime": 1.9, "text": "day"},
             {"time": 1.9, "endTime": 2.0, "text": ","},
         ]}]
+        self.assertEqual(call("qualityTier", lines), 0)
+
+    def test_quality_tier_occasional_split_is_word(self):
+        lines = []
+        for i in range(5):
+            lines.append({"time": i, "text": "hello world", "words": [
+                {"time": i, "endTime": i + 0.5, "text": "hello"},
+                {"time": i + 0.5, "endTime": i + 1, "text": "world"},
+            ]})
+        lines.append({"time": 5, "text": "hello world", "words": [
+            {"time": 5, "endTime": 5.3, "text": "hel"},
+            {"time": 5.3, "endTime": 5.6, "text": "lo"},
+            {"time": 5.6, "endTime": 6, "text": "world"},
+        ]})
+        self.assertEqual(call("qualityTier", lines), 1)
+
+    def test_quality_tier_systematic_syllable_split(self):
+        lines = []
+        for i in range(6):
+            lines.append({"time": i, "text": "Yesterday", "words": [
+                {"time": i, "endTime": i + 0.3, "text": "Yes"},
+                {"time": i + 0.3, "endTime": i + 0.6, "text": "ter"},
+                {"time": i + 0.6, "endTime": i + 1, "text": "day"},
+            ]})
+        self.assertEqual(call("qualityTier", lines), 0)
+
+    def test_quality_tier_tiny_sample_split(self):
+        lines = [
+            {"time": 1, "text": "hello", "words": [
+                {"time": 1, "endTime": 2, "text": "hello"},
+            ]},
+            {"time": 2, "text": "hello", "words": [
+                {"time": 2, "endTime": 2.5, "text": "hel"},
+                {"time": 2.5, "endTime": 3, "text": "lo"},
+            ]},
+        ]
         self.assertEqual(call("qualityTier", lines), 0)
 
     def test_parse_timestamp(self):
