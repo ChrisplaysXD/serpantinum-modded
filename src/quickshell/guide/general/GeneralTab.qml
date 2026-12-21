@@ -72,12 +72,12 @@ GuideTab {
     }
 
     function setGeneralSetting(key, value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         generalCfg.set(key, value);
     }
 
     function setGeneralSettingDebounced(key, value) {
-        if (typeof Config !== "undefined" && !Config.dataReady) return;
+        if (!Config.dataReady) return;
         generalCfg.setDebounced(key, value, 100);
     }
 
@@ -103,6 +103,9 @@ GuideTab {
             onImageSelected: function(filePath, fileName) {
                 generalTabRoot.setGeneralSetting("avatarPath", filePath);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) imagePickerLoader.active = false;
+            })
         }
     }
 
@@ -111,6 +114,9 @@ GuideTab {
         active: false
         sourceComponent: LocationInfo {
             rootObj: generalTabRoot.rootObj
+            onClosed: Qt.callLater(function() {
+                if (!opened) locationPopupLoader.active = false;
+            })
         }
     }
 

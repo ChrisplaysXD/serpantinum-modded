@@ -126,9 +126,126 @@ class TestCrashGuardSessionCheck(unittest.TestCase):
 
     def test_crash_guard_waits_for_logout_signals_and_checks_session(self):
         body = DAEMON.read_text(encoding="utf-8")
-        guard = body[body.index('crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"'):]
+        guard = body[body.index("QS_EXIT=$?"):]
         self.assertLess(guard.index("wait $!"), guard.index("rollback --reason start_failed"))
-        self.assertIn('[ "$STOP_REQUESTED" = false ] && session_is_alive', guard)
+        self.assertLess(guard.index("! session_is_alive"), guard.index("rollback --reason start_failed"))
+        self.assertLess(guard.index("stopped_by_signal"), guard.index("rollback --reason start_failed"))
+
+    def test_clean_stop_marker_only_for_counted_unconfirmed_early_stops(self):
+        body = DAEMON.read_text(encoding="utf-8")
+        src = "".join(
+            re.search(rf"^    {name}\(\) \{{\n.*?^    \}}\n", body, re.S | re.M).group(0)
+            for name in ("within_crash_window", "mark_clean_stop")
+        )
+        cases = (
+            ("true", "0", True, True),
+            ("true", "", True, True),
+            ("true", "31", True, False),
+            ("false", "0", True, False),
+            ("true", "0", False, False),
+        )
+        for counted, age, has_activation, expected in cases:
+            with self.subTest(counted=counted, age=age, has_activation=has_activation):
+                with tempfile.TemporaryDirectory() as tmp:
+                    if has_activation:
+                        (Path(tmp) / "activation.json").write_text("{}", encoding="utf-8")
+                    began = f"$(( $(date +%s) - {age} ))" if age else ""
+                    script = (
+                        f'{src}START_COUNTED={counted}\nCRASH_WINDOW=30\nUPDATE_STATE_DIR="$1"\n'
+                        f'QS_START_TIME={began}\nmark_clean_stop\n'
+                    )
+                    subprocess.run(["bash", "-c", script, "_", tmp], check=True)
+                    self.assertEqual((Path(tmp) / "clean_stop").exists(), expected)
+
+
+class TestDaemonSingleInstance(unittest.TestCase):
+    def helpers_src(self) -> str:
+        body = DAEMON.read_text(encoding="utf-8")
+        parts = []
+        for name in ("is_alive", "is_daemon", "lock_holder"):
+            match = re.search(rf"^{name}\(\) \{{\n.*?^\}}\n", body, re.S | re.M)
+            self.assertIsNotNone(match, name)
+            parts.append(match.group(0))
+        return "".join(parts)
+
+    def run_helpers(self, script: str, lock: Path) -> str:
+        proc = subprocess.run(
+            ["bash", "-c", self.helpers_src() + script, "_", str(lock)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc.stdout.strip()
+
+    def test_lock_holder_finds_the_daemon_holding_the_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "serpantinumd.lock"
+            fake_daemon = Path(tmp) / "serpantinumd"
+            fake_daemon.write_text('exec 9>"$1"\nflock -n 9 || exit 1\nwhile :; do sleep 0.1; done\n', encoding="utf-8")
+            holder = subprocess.Popen(["bash", str(fake_daemon), str(lock)])
+            opener = None
+            try:
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline and self.run_helpers('lock_holder "$1"', lock) != str(holder.pid):
+                    time.sleep(0.05)
+                opener = subprocess.Popen(["bash", "-c", 'exec 9>"$1"; exec sleep 30', "_", str(lock)])
+                time.sleep(0.2)
+                self.assertEqual(self.run_helpers('lock_holder "$1"', lock), str(holder.pid))
+                self.assertEqual(self.run_helpers(f"is_daemon {holder.pid} && echo yes || echo no", lock), "yes")
+                self.assertEqual(self.run_helpers(f"is_daemon {opener.pid} && echo yes || echo no", lock), "no")
+            finally:
+                holder.kill()
+                holder.wait()
+                if opener is not None:
+                    opener.kill()
+                    opener.wait()
+            self.assertEqual(self.run_helpers('lock_holder "$1"', lock), "")
+
+    def test_lock_file_is_never_deleted_while_a_daemon_may_hold_it(self):
+        for script in (DAEMON, REPO / "bin" / "serpantinum"):
+            self.assertNotRegex(script.read_text(encoding="utf-8"), r'rm -f "[^"]*(serpantinumd\.lock|DAEMON_LOCK_FILE)', script.name)
+
+
+class TestFirstLaunchOnUsedInstalls(unittest.TestCase):
+    def run_helper(self, home: Path, action: str) -> str:
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "XDG_RUNTIME_DIR": str(home / "run")}
+        script = REPO / "src" / "scripts" / "first_launch.sh"
+        return subprocess.run(["bash", str(script), action], env=env, capture_output=True, text=True).stdout.strip()
+
+    def first_start(self, existing: tuple) -> tuple[Path, Path, str]:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = Path(tmp.name)
+        state = home / ".local" / "state" / "serpantinum"
+        state.mkdir(parents=True)
+        for name in existing:
+            (state / name).touch()
+        self.run_helper(home, "--skip-if-already-used")
+        self.assertTrue((state / "first-launch-checked").exists())
+        return home, state, self.run_helper(home, "--check").split("|")[0]
+
+    def test_used_install_without_the_done_marker_is_skipped(self):
+        for marker in ("niri-overview-migrated", "easyeffects-migrated", "cliphist-migrated"):
+            with self.subTest(marker=marker):
+                self.assertEqual(self.first_start((marker,))[2], "SKIP")
+
+    def test_fresh_install_still_gets_the_first_launch(self):
+        self.assertEqual(self.first_start(())[2], "FIRST")
+        self.assertEqual(self.first_start(("cliphist-migrated", "first-launch-checked"))[2], "FIRST")
+
+    def test_first_launch_can_still_be_replayed_after_the_check(self):
+        home, state, result = self.first_start(("cliphist-migrated",))
+        self.assertEqual(result, "SKIP")
+        self.run_helper(home, "--reset")
+        self.run_helper(home, "--skip-if-already-used")
+        self.assertEqual(self.run_helper(home, "--check").split("|")[0], "FIRST")
+
+    def test_installer_marks_the_check_done_when_it_requests_a_first_launch(self):
+        for name in ("install.sh", "modules/step_runner.sh"):
+            body = (REPO / "install" / name).read_text(encoding="utf-8")
+            block = body[body.index("/first_launch.done"):]
+            self.assertIn("serpantinum/first-launch-checked", block[: block.index("fi\n")], name)
 
 
 class TestWhatsNewCheck(unittest.TestCase):

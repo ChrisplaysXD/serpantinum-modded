@@ -8,9 +8,46 @@ import "modules"
 
 BarModulesSettings {
     id: barModulesRoot
-    deferredStages: 12
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
+    property string crawlingModule: ""
+    property int _crawlIdx: 0
+
+    function crawlStep() {
+        while (_crawlIdx < moduleOrder.length) {
+            let id = moduleOrder[_crawlIdx++];
+            if (id === selectedModule) continue;
+            crawlingModule = id;
+            return true;
+        }
+        crawlingModule = "";
+        _crawlIdx = 0;
+        return false;
+    }
+
+    function resolveModuleForSetting(settingId, section) {
+        if (settingId) {
+            let sid = String(settingId);
+            if (sid === "bar_menu_items" || sid === "bar_menu_style" || sid === "bar_left_accent") return "left";
+            if (sid.indexOf("bar_") === 0) {
+                let rest = sid.slice(4);
+                for (let i = 0; i < moduleOrder.length; i++) {
+                    let mid = moduleOrder[i];
+                    if (rest.indexOf(mid + "_") === 0) return mid;
+                }
+            }
+        }
+        if (section) {
+            let sec = String(section);
+            for (let i = 0; i < moduleOrder.length; i++) {
+                let mid = moduleOrder[i];
+                let info = BarModuleRegistry.types[mid];
+                if (info && info.name === sec) return mid;
+            }
+        }
+        return "";
+    }
+
+    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -19,10 +56,37 @@ BarModulesSettings {
     property bool selectionRestored: false
 
     function selectModule(id) {
-        if (selectedModule === id) return;
+        if (selectedModule === id) {
+            modulesFlick.contentY = 0;
+            return;
+        }
         selectedModule = id;
         modulesFlick.contentY = 0;
         selectedModuleFile.setText(id + "\n");
+    }
+
+    function applyPendingTarget() {
+        if (!rootObj || !rootObj.pendingTabTarget) return false;
+        const target = String(rootObj.pendingTabTarget);
+        if (moduleOrder.indexOf(target) !== -1) {
+            rootObj.pendingTabTarget = "";
+            selectModule(target);
+            return true;
+        }
+        return false;
+    }
+
+    Connections {
+        target: barModulesRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onTabTargetTokenChanged() { barModulesRoot.applyPendingTarget(); }
+        function onHighlightTokenChanged() {
+            if (!barModulesRoot.rootObj || !barModulesRoot.rootObj.highlightedSettingId) return;
+            let mid = barModulesRoot.resolveModuleForSetting(barModulesRoot.rootObj.highlightedSettingId, barModulesRoot.rootObj.highlightedSettingSection);
+            if (mid !== "" && mid !== barModulesRoot.selectedModule) {
+                barModulesRoot.selectModule(mid);
+            }
+        }
     }
 
     function handleHorizontalKey(dir) {
@@ -33,6 +97,28 @@ BarModulesSettings {
         return true;
     }
 
+    function openDockAppPicker() {
+        barDockAppPickerLoader.active = true;
+        if (barDockAppPickerLoader.item) barDockAppPickerLoader.item.openAppsPicker();
+    }
+
+    onVisibleChanged: {
+        if (!visible && barDockAppPickerLoader.item && barDockAppPickerLoader.item.opened) {
+            barDockAppPickerLoader.item.close();
+        }
+    }
+
+    Loader {
+        id: barDockAppPickerLoader
+        active: false
+        sourceComponent: BarDockAppPicker {
+            tab: barModulesRoot
+            onClosed: Qt.callLater(function() {
+                if (!opened) barDockAppPickerLoader.active = false;
+            })
+        }
+    }
+
     FileView {
         id: selectedModuleFile
         path: Caching.getCacheDir("guide") + "/bar_module.txt"
@@ -41,8 +127,10 @@ BarModulesSettings {
     }
 
     Component.onCompleted: {
-        const id = selectedModuleFile.text().trim();
-        if (moduleOrder.indexOf(id) !== -1) selectedModule = id;
+        if (!applyPendingTarget()) {
+            const id = selectedModuleFile.text().trim();
+            if (moduleOrder.indexOf(id) !== -1) selectedModule = id;
+        }
         selectionRestored = true;
     }
 
@@ -71,7 +159,7 @@ BarModulesSettings {
 
         Layout.fillWidth: true
         visible: isOpen
-        active: isOpen || barModulesRoot.deferredStage >= stage
+        active: isOpen || barModulesRoot.crawlingModule === moduleId
     }
 
     Rectangle {
@@ -134,6 +222,21 @@ BarModulesSettings {
 
         ModuleSlot { moduleId: "left"; sourceComponent: BarMenuCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "workspaces"; stage: 1; sourceComponent: BarWorkspacesCard { tab: barModulesRoot } }
+        ModuleSlot {
+            moduleId: "focus"
+            stage: 1
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "focus"
+                title: I18n.t("guide.bar.modules.focus", "Focus")
+                styleSettingId: "bar_focus_style"
+                styleKeywords: "focus window title active style look default prism shader"
+                styleIcon: "󰈈"
+                styleTitle: I18n.t("guide.bar.focus.style.title", "Focus style")
+                styleDescription: I18n.t("guide.bar.focus.style.desc", "Choose the visual appearance of the active window module")
+            }
+        }
+        ModuleSlot { moduleId: "dock"; stage: 13; sourceComponent: BarDockCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "timedate"; stage: 2; sourceComponent: BarTimeDateCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "vis"; stage: 3; sourceComponent: BarVisualizerCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "sysmon"; stage: 4; sourceComponent: BarSysmonCard { tab: barModulesRoot } }

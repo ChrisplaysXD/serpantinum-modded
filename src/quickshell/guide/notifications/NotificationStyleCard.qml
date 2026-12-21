@@ -15,7 +15,11 @@ Rectangle {
     onOnScreenChanged: loadPreview()
 
     function loadPreview() {
-        if (!onScreen || preview.status !== Loader.Null) return;
+        if (!onScreen) {
+            if (preview.status !== Loader.Null) preview.source = "";
+            return;
+        }
+        if (preview.status !== Loader.Null) return;
         preview.setSource(Qt.resolvedUrl("../../notifications/types/" + faceFile), {
             root: rootObj,
             cardStyle: variant.id,
@@ -64,8 +68,16 @@ Rectangle {
         radius: parent.radius
         color: "#ffffff"
         opacity: styleCard.flashOpacity
-        visible: !glass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !glass.active && styleCard.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: styleCard
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {
@@ -118,9 +130,7 @@ Rectangle {
             popAnim.start();
             styleCard.flashOpacity = 0.15;
             flashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/clickbutton/click.wav");
-            }
+            Sounds.playSfx("reusables/clickbutton/click.wav");
             styleCard.picked(styleCard.variant.id);
         }
     }

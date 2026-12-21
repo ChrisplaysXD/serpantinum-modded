@@ -155,7 +155,12 @@ def cmd_stage(args: argparse.Namespace) -> int:
         )
     current_ver, _ = read_current_version_and_manifest(paths)
     try:
-        raw = fetch_bytes(manifest_url(), engine_version=current_ver or "0.0.0")
+        raw = fetch_bytes(
+            manifest_url(),
+            engine_version=current_ver or "0.0.0",
+            cache_path=paths.manifest_cache_file,
+            meta_path=paths.manifest_cache_meta_file,
+        )
     except NetworkError as exc:
         from stage import _write_error
         running_tree = resolve_running_tree(paths)
@@ -199,7 +204,7 @@ def cmd_confirm(args: argparse.Namespace) -> int:
 def cmd_rollback(args: argparse.Namespace) -> int:
     paths = UpdatePaths.resolve(base=args.base, state_dir=args.state, tree_root=args.tree_root)
     logger = UpdateLogger(paths.log_file, paths.log_rotated_file)
-    return rollback(paths, reason=args.reason, logger=logger)
+    return rollback(paths, reason=args.reason, logger=logger, exit_code=args.exit_code)
 
 
 def cmd_apply(args: argparse.Namespace) -> int:
@@ -307,6 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rollback.add_argument("--state", default=argparse.SUPPRESS)
     p_rollback.add_argument("--tree-root", default=argparse.SUPPRESS)
     p_rollback.add_argument("--reason", default="manual")
+    p_rollback.add_argument("--exit-code", type=int, default=None)
     p_rollback.set_defaults(func=cmd_rollback)
 
     p_apply = sub.add_parser("apply")

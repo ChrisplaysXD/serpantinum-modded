@@ -9,7 +9,7 @@ Item {
     id: root
 
     readonly property string name: {
-        const desktop = (typeof SystemInfo !== "undefined" && SystemInfo.desktopEnv) ? SystemInfo.desktopEnv.toLowerCase() : "";
+        const desktop = SystemInfo.desktopEnv ? SystemInfo.desktopEnv.toLowerCase() : "";
         if (Quickshell.env("NIRI_SOCKET") || desktop.indexOf("niri") !== -1) return "niri";
         if (Quickshell.env("MANGO_INSTANCE_SIGNATURE") || desktop.indexOf("mango") !== -1) return "mango";
         if (Quickshell.env("UMBRIEL_SOCKET") || desktop.indexOf("umbriel") !== -1) return "umbriel";
@@ -25,9 +25,46 @@ Item {
 
     property int workspacesRevision: 0
     property int _fullscreenRevision: 0
+    property bool _wsBumpQueued: false
+    property bool _fsBumpQueued: false
+
+    function _bumpWorkspaces() {
+        if (root._wsBumpQueued) return;
+        root._wsBumpQueued = true;
+        Qt.callLater(root._flushWorkspacesBump);
+    }
+
+    function _flushWorkspacesBump() {
+        root._wsBumpQueued = false;
+        root.workspacesRevision++;
+    }
+
+    function _bumpFullscreen() {
+        if (root._fsBumpQueued) return;
+        root._fsBumpQueued = true;
+        Qt.callLater(root._flushFullscreenBump);
+    }
+
+    function _flushFullscreenBump() {
+        root._fsBumpQueued = false;
+        root._fullscreenRevision++;
+    }
     property bool _ready: false
 
-    Component.onCompleted: _ready = true
+    Component.onCompleted: {
+        _ready = true;
+        _syncActiveToplevelTarget();
+    }
+
+    Component.onDestruction: {
+        activeToplevelConn.target = null;
+    }
+
+    function _syncActiveToplevelTarget() {
+        let raw = root._ready ? ToplevelManager.activeToplevel : null;
+        let t = (raw !== undefined && raw !== null) ? raw : null;
+        if (activeToplevelConn.target !== t) activeToplevelConn.target = t;
+    }
 
     function _stateSingleton() {
         if (root.name === "niri") return NiriState;
@@ -53,10 +90,6 @@ Item {
 
     function _sanitizeName(screenName) {
         return String(screenName || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
-    }
-
-    function _shellQuote(val) {
-        return "'" + String(val || "").replace(/'/g, "'\\''") + "'";
     }
 
     function subscribe() {
@@ -121,6 +154,13 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "mango" && MangoState.focusedOutput) {
+                let s = screenByName(MangoState.focusedOutput);
+                if (s) return s;
+            }
+        } catch (e) {}
+
+        try {
             if (root.name === "niri") {
                 let wsMap = NiriState.workspacesMap || {};
                 for (let id in wsMap) {
@@ -134,18 +174,10 @@ Item {
         } catch (e) {}
 
         try {
-            if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
+            if (ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
             }
-        } catch (e) {}
-
-        try {
-            if (Quickshell.cursorScreen) return Quickshell.cursorScreen;
-        } catch (e) {}
-
-        try {
-            if (Quickshell.primaryScreen) return Quickshell.primaryScreen;
         } catch (e) {}
 
         let screens = _screensList();
@@ -192,25 +224,23 @@ Item {
         let targetName = (target && target.name) ? String(target.name) : (typeof screen === "string" ? String(screen).trim() : "");
 
         try {
-            if (typeof ToplevelManager !== "undefined") {
-                let active = ToplevelManager.activeToplevel;
-                if (active && active.fullscreen) {
-                    if (active.screens && active.screens.length > 0) {
-                        if (!target && targetName === "") return true;
-                        for (let i = 0; i < active.screens.length; i++) {
-                            let s = active.screens[i];
-                            if (s === target || (targetName !== "" && s && s.name === targetName)) {
-                                return true;
-                            }
-                        }
-                    } else {
-                        if (!target && targetName === "") return true;
-                        let allScreens = _screensList();
-                        if (allScreens.length <= 1) return true;
-                        let foc = focusedScreen();
-                        if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+            let active = ToplevelManager.activeToplevel;
+            if (active && active.fullscreen) {
+                if (active.screens && active.screens.length > 0) {
+                    if (!target && targetName === "") return true;
+                    for (let i = 0; i < active.screens.length; i++) {
+                        let s = active.screens[i];
+                        if (s === target || (targetName !== "" && s && s.name === targetName)) {
                             return true;
                         }
+                    }
+                } else {
+                    if (!target && targetName === "") return true;
+                    let allScreens = _screensList();
+                    if (allScreens.length <= 1) return true;
+                    let foc = focusedScreen();
+                    if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+                        return true;
                     }
                 }
             }
@@ -354,7 +384,7 @@ Item {
         } else if (root.name === "mango") {
             Quickshell.execDetached(["mmsg", "dispatch", "view," + wsId]);
         } else if (root.name === "umbriel") {
-            UmbrielState.dispatch("workspace-switch", outputName ? [String(wsId), "--output", outputName] : [String(wsId)]);
+            UmbrielState.focusWorkspace(wsId, outputName);
         } else if (root.name === "hyprland") {
             if (typeof Hyprland !== "undefined") {
                 if (Hyprland.usingLua !== false) {
@@ -363,7 +393,7 @@ Item {
                     Hyprland.dispatch("workspace " + wsId);
                 }
             } else {
-                Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null)\" = ok ] || hyprctl dispatch workspace " + wsId]);
+                Quickshell.execDetached(["bash", "-c", "[ \"$(hyprctl dispatch \"$1\" 2>/dev/null)\" = ok ] || hyprctl dispatch workspace \"$2\"", "_", "hl.dsp.focus({ workspace = " + wsId + " })", String(wsId)]);
             }
         }
     }
@@ -428,20 +458,24 @@ Item {
         return "echo '[]'";
     }
 
+    function _hyprMonitorCommand(luaCmd, keyword) {
+        return ["bash", "-c", "hyprctl eval \"$1\" 2>/dev/null || hyprctl keyword monitor \"$2\"", "_", luaCmd, keyword];
+    }
+
     function outputEnableCommand(name, enabled, modeStr, scaleVal) {
-        if (!name) return "";
+        if (!name) return [];
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + (enabled ? " on" : " off");
+            return ["niri", "msg", "output", name, enabled ? "on" : "off"];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + (enabled ? " enable" : " disable");
+            return ["swaymsg", "output", name, enabled ? "enable" : "disable"];
         }
         if (root.name === "mango") {
-            return "mmsg dispatch " + _shellQuote((enabled ? "wakeup_monitor," : "sleep_monitor,") + name);
+            return ["mmsg", "dispatch", (enabled ? "wakeup_monitor," : "sleep_monitor,") + name];
         }
         if (root.name === "umbriel") {
             let act = enabled ? "output-enable" : "output-disable";
-            return "umbriel msg " + act + " " + _shellQuote(name) + " 2>/dev/null || umbriel msg " + _shellQuote(act + ":" + name);
+            return ["bash", "-c", "umbriel msg \"$1\" \"$2\" 2>/dev/null || umbriel msg \"$1:$2\"", "_", act, name];
         }
         if (root.name === "hyprland") {
             let safeName = String(name).replace(/"/g, '\\"');
@@ -450,34 +484,34 @@ Item {
                 let sc = (scaleVal !== undefined && scaleVal !== null) ? Number(scaleVal) : 1.0;
                 let safeMode = String(mode).replace(/"/g, '\\"');
                 let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "auto", scale = ' + sc.toString() + ', disabled = false })';
-                return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc.toString());
+                return _hyprMonitorCommand(luaCmd, name + "," + mode + ",auto," + sc.toString());
             }
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", disabled = true })';
-            return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + ",disable");
+            return _hyprMonitorCommand(luaCmd, name + ",disable");
         }
-        return "";
+        return [];
     }
 
     function outputScaleCommand(name, scale, modeStr) {
-        if (!name || !scale) return "";
+        if (!name || !scale) return [];
         let sc = String(scale);
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["niri", "msg", "output", name, "scale", sc];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["swaymsg", "output", name, "scale", sc];
         }
         if (root.name === "umbriel") {
-            return "umbriel config set " + _shellQuote('output."' + name + '".scale') + " " + _shellQuote(sc);
+            return ["umbriel", "config", "set", 'output."' + name + '".scale', sc];
         }
         if (root.name === "hyprland") {
             let mode = modeStr || "preferred";
             let safeName = String(name).replace(/"/g, '\\"');
             let safeMode = String(mode).replace(/"/g, '\\"');
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "auto", scale = ' + sc + ' })';
-            return "hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null || hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc);
+            return _hyprMonitorCommand(luaCmd, name + "," + mode + ",auto," + sc);
         }
-        return "";
+        return [];
     }
 
     function switchKeyboardLayout() {
@@ -533,45 +567,49 @@ Item {
 
     Connections {
         target: (root._ready && root.name === "hyprland" && typeof Hyprland !== "undefined") ? Hyprland : null
-        function onFocusedWorkspaceChanged() { root.workspacesRevision++; root._fullscreenRevision++; }
-        function onFocusedMonitorChanged() { root.workspacesRevision++; root._fullscreenRevision++; }
-        function onActiveToplevelChanged() { root._fullscreenRevision++; }
+        function onFocusedWorkspaceChanged() { root._bumpWorkspaces(); root._bumpFullscreen(); }
+        function onFocusedMonitorChanged() { root._bumpWorkspaces(); root._bumpFullscreen(); }
+        function onActiveToplevelChanged() { root._bumpFullscreen(); }
         function onRawEvent(event) {
             if (!event || !event.name) return;
             let n = event.name;
             if (n === "workspace" || n === "workspacev2" || n === "createworkspace" || n === "destroyworkspace" || n === "moveworkspace" || n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "focusedmon" || n === "activespecial") {
-                root.workspacesRevision++;
+                root._bumpWorkspaces();
             }
             if (n === "fullscreen" || n === "activewindow" || n === "activewindowv2" || n === "workspace" || n === "workspacev2" || n === "focusedmon") {
-                root._fullscreenRevision++;
+                root._bumpFullscreen();
             }
         }
     }
 
     Connections {
         target: (root._ready && root.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.workspaces) ? Hyprland.workspaces : null
-        function onValuesChanged() { root.workspacesRevision++; }
+        function onValuesChanged() { root._bumpWorkspaces(); }
     }
 
     Connections {
         target: (root._ready && root.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.monitors) ? Hyprland.monitors : null
-        function onValuesChanged() { root.workspacesRevision++; root._fullscreenRevision++; }
+        function onValuesChanged() { root._bumpWorkspaces(); root._bumpFullscreen(); }
     }
 
     Connections {
         target: (root._ready && root.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.toplevels) ? Hyprland.toplevels : null
-        function onValuesChanged() { root.workspacesRevision++; root._fullscreenRevision++; }
+        function onValuesChanged() { root._bumpWorkspaces(); root._bumpFullscreen(); }
     }
 
     Connections {
-        target: (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager : null
-        function onActiveToplevelChanged() { root._fullscreenRevision++; }
+        target: root._ready ? ToplevelManager : null
+        function onActiveToplevelChanged() {
+            root._syncActiveToplevelTarget();
+            root._bumpFullscreen();
+        }
     }
 
     Connections {
-        target: (root._ready && typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel) ? ToplevelManager.activeToplevel : null
+        id: activeToplevelConn
+        target: null
         ignoreUnknownSignals: true
-        function onFullscreenChanged() { root._fullscreenRevision++; }
-        function onScreensChanged() { root._fullscreenRevision++; }
+        function onFullscreenChanged() { root._bumpFullscreen(); }
+        function onScreensChanged() { root._bumpFullscreen(); }
     }
 }

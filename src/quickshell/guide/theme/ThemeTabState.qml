@@ -69,6 +69,14 @@ GuideTab {
 
     function loadAvailableFonts() {
         if (availableFonts.length > 0) return;
+        if (PresetCache.fonts && PresetCache.fonts.length > 0) {
+            let cached = PresetCache.fonts;
+            if (themeTabRoot.currentFontFamily && cached.indexOf(themeTabRoot.currentFontFamily) === -1) {
+                cached = cached.concat([themeTabRoot.currentFontFamily]);
+            }
+            themeTabRoot.availableFonts = cached;
+            return;
+        }
         let curated = themeTabRoot.curatedFonts;
         let dedupedCurated = [];
         let seen = new Set();
@@ -103,8 +111,9 @@ GuideTab {
         }
         rest.sort(function(a, b) { return a.localeCompare(b); });
         let combined = dedupedCurated.concat(rest);
+        PresetCache.fonts = combined;
         if (themeTabRoot.currentFontFamily && combined.indexOf(themeTabRoot.currentFontFamily) === -1) {
-            combined.push(themeTabRoot.currentFontFamily);
+            combined = combined.concat([themeTabRoot.currentFontFamily]);
         }
         themeTabRoot.availableFonts = combined;
     }
@@ -149,27 +158,7 @@ GuideTab {
         return result;
     }
 
-    readonly property int presetTotal: Math.max(filteredUserPresets.length, filteredSystemPresets.length)
-    property int revealedCount: 0
-
-    function restartReveal() {
-        themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, 12);
-        if (themeTabRoot.revealedCount < themeTabRoot.presetTotal) revealTimer.restart();
-        else revealTimer.stop();
-    }
-
-    onFilteredUserPresetsChanged: restartReveal()
-    onFilteredSystemPresetsChanged: restartReveal()
-
-    FrameAnimation {
-        id: revealTimer
-        onTriggered: {
-            themeTabRoot.revealedCount = Math.min(themeTabRoot.presetTotal, themeTabRoot.revealedCount + 8);
-            if (themeTabRoot.revealedCount >= themeTabRoot.presetTotal) revealTimer.stop();
-        }
-    }
-
-    readonly property var matugenColors: (typeof ThemeBackend !== "undefined" && ThemeBackend.matugenColors) ? ThemeBackend.matugenColors : ({})
+    readonly property var matugenColors: ThemeBackend.matugenColors ? ThemeBackend.matugenColors : ({})
     readonly property color prevMatugenBase: (matugenColors && matugenColors.base) ? matugenColors.base : ThemeBackend.base
     readonly property color prevMatugenText: (matugenColors && matugenColors.text) ? matugenColors.text : ThemeBackend.text
     readonly property color prevMatugenBlue: (matugenColors && matugenColors.blue) ? matugenColors.blue : ThemeBackend.blue
@@ -291,7 +280,7 @@ GuideTab {
                         PresetCache.systemPresets = themeTabRoot.systemPresets;
                         PresetCache.userPresets = usr;
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("ThemeTabState: parsing presets failed", e); }
             }
         }
     }
@@ -343,9 +332,7 @@ GuideTab {
         let userPath = Caching.stateDir + "/themes";
         let sanitizeName = themeName.replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
         let filePath = userPath + "/" + sanitizeName + ".json";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-        let cmd = "rm -f \"" + escapeBash(filePath) + "\"";
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        Quickshell.execDetached(["rm", "-f", filePath]);
 
         themeTabRoot.userPresets = themeTabRoot.userPresets.filter(t => t.name !== themeName);
         PresetCache.userPresets = themeTabRoot.userPresets;
@@ -358,9 +345,7 @@ GuideTab {
 
     function setBorderRadius(val) {
         themeCfg.set("borderRadius", val);
-        if (typeof ThemeBackend !== "undefined") {
-            ThemeBackend.reloadColors();
-        }
+        ThemeBackend.reloadColors();
     }
 
     function setBorderRadiusDebounced(val) {
@@ -479,29 +464,25 @@ GuideTab {
         AppTheming.requestColorSchemeSync();
 
         if (isMatugen) {
-            if (typeof ThemeBackend !== "undefined") {
-                let applied = (typeof ThemeBackend.applyMatugenColors === "function") && ThemeBackend.applyMatugenColors();
-                if (!applied && themeTabRoot.matugenColors && Object.keys(themeTabRoot.matugenColors).length > 0) {
-                    ThemeBackend.applyColorObject(themeTabRoot.matugenColors.colors || themeTabRoot.matugenColors);
-                }
+            let applied = (typeof ThemeBackend.applyMatugenColors === "function") && ThemeBackend.applyMatugenColors();
+            if (!applied && themeTabRoot.matugenColors && Object.keys(themeTabRoot.matugenColors).length > 0) {
+                ThemeBackend.applyColorObject(themeTabRoot.matugenColors.colors || themeTabRoot.matugenColors);
             }
 
             if (typeof AlbumTheme !== "undefined" && typeof AlbumTheme.applyThemeSource === "function") {
                 AlbumTheme.applyThemeSource();
-            } else if (typeof ThemeBackend !== "undefined" && typeof ThemeBackend.applyThemeSource === "function") {
-                ThemeBackend.applyThemeSource();
             } else if (themeTabRoot.currentWallpaperPath && themeTabRoot.currentWallpaperPath !== "") {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                if (typeof Matugen.generate === "function") {
                     Matugen.generate(themeTabRoot.currentWallpaperPath, themeTabRoot.currentMode, themeSettings.schemeType);
                 }
-            } else if (typeof ThemeBackend !== "undefined") {
+            } else {
                 ThemeBackend.reloadColors();
             }
         } else {
-            if (typeof ThemeBackend !== "undefined" && typeof ThemeBackend.applyColorObject === "function") {
+            if (typeof ThemeBackend.applyColorObject === "function") {
                 ThemeBackend.applyColorObject(modelData.colors);
             }
-            if (typeof Matugen !== "undefined" && typeof Matugen.generateFromStatic === "function") {
+            if (typeof Matugen.generateFromStatic === "function") {
                 Matugen.generateFromStatic(modelData.colors, themeTabRoot.currentMode);
             }
         }
@@ -569,12 +550,10 @@ GuideTab {
         }
 
         let userFontsPath = Caching.stateDir + "/fonts";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-
         let script = 
-            "D=\"" + escapeBash(userFontsPath) + "\"; " +
-            "B=\"" + escapeBash(fileName) + "\"; " +
-            "S=\"" + escapeBash(filePath) + "\"; " +
+            "D=\"$1\"; " +
+            "B=\"$2\"; " +
+            "S=\"$3\"; " +
             "mkdir -p \"$D\"; " +
             "if [ ! -f \"$D/$B\" ]; then cp \"$S\" \"$D/$B\"; fi; " +
             "F=\"$D/$B\"; " +
@@ -587,7 +566,7 @@ GuideTab {
                 "echo \"$FAM|$F\"; " +
             "fi;";
 
-        fontInstallProcess.command = ["bash", "-c", script];
+        fontInstallProcess.command = ["bash", "-c", script, "_", userFontsPath, fileName, filePath];
         fontInstallProcess.running = true;
     }
 
@@ -606,6 +585,9 @@ GuideTab {
                     themeTabRoot.installFont(filePath, fileName);
                 }
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) fontPickerLoader.active = false;
+            })
         }
     }
 }

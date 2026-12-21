@@ -125,8 +125,16 @@ Rectangle {
         radius: ThemeBackend.borderRadius
         color: "#ffffff"
         opacity: presetCard.flashOpacity
-        visible: !presetGlass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !presetGlass.active && presetCard.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: presetCard
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {
@@ -144,9 +152,7 @@ Rectangle {
             popAnim.start();
             presetCard.flashOpacity = 0.15;
             flashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/clickbutton/click.wav");
-            }
+            Sounds.playSfx("reusables/clickbutton/click.wav");
             presetCard.tab.requestApply(presetCard.modelData);
         }
     }
@@ -211,10 +217,10 @@ Rectangle {
                 width: presetCard.widgetsLayer ? presetCard.widgetsLayer.w : 0
                 height: presetCard.widgetsLayer ? presetCard.widgetsLayer.h : 0
                 source: presetCard.layerSource(presetCard.widgetsLayer)
+                sourceSize: Qt.size(Math.max(64, Math.ceil(previewBox.width * Screen.devicePixelRatio)), Math.max(64, Math.ceil(previewBox.height * Screen.devicePixelRatio)))
                 fillMode: Image.Stretch
                 asynchronous: true
                 smooth: true
-                mipmap: true
             }
 
             Repeater {
@@ -226,10 +232,10 @@ Rectangle {
                     width: modelData.w
                     height: modelData.h
                     source: presetCard.layerSource(modelData)
+                    sourceSize: Qt.size(Math.max(64, Math.ceil(previewBox.width * Screen.devicePixelRatio)), Math.max(64, Math.ceil(previewBox.height * Screen.devicePixelRatio)))
                     fillMode: Image.Stretch
                     asynchronous: true
                     smooth: true
-                    mipmap: true
                 }
             }
         }

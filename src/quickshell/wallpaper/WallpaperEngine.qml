@@ -205,7 +205,7 @@ ShellRoot {
                             barWindow.originalFileName = "";
                             barWindow.stopA();
                             barWindow.stopB();
-                            Quickshell.execDetached(["bash", "-c", "rm -f '" + barWindow.wpStatePath + "' '" + barWindow.wpStatePath + "_name'"]);
+                            Quickshell.execDetached(["rm", "-f", barWindow.wpStatePath, barWindow.wpStatePath + "_name"]);
                         }
                     }
                 }
@@ -224,9 +224,14 @@ ShellRoot {
                             let savedName = parts[1] ? parts[1].trim() : "";
                             if (savedPath !== "") {
                                 barWindow.originalFileName = savedName;
-                                barWindow._loadNew(savedPath, false);
-                                if (barWindow.isVideo(savedPath)) {
+                                let savedIsVideo = barWindow.isVideo(savedPath);
+                                let nextSlot = barWindow.activeLayer === 1 ? 0 : 1;
+                                barWindow._loadNew(savedPath, false, savedIsVideo);
+                                if (savedIsVideo) {
+                                    if (nextSlot === 0) barWindow.snapReadyA = false;
+                                    else barWindow.snapReadyB = false;
                                     videoSnapshotProcess.targetPath = savedPath;
+                                    videoSnapshotProcess.targetLayerSlot = nextSlot;
                                     videoSnapshotProcess.running = false;
                                     videoSnapshotProcess.running = true;
                                 }
@@ -290,17 +295,31 @@ ShellRoot {
                     id: videoSnapshotProcess
                     running: false
                     property string targetPath: ""
+                    property int targetLayerSlot: -1
+                    readonly property string targetLayerSnapshotPath: targetLayerSlot === 0
+                        ? barWindow.layerSnapshotPathA
+                        : (targetLayerSlot === 1 ? barWindow.layerSnapshotPathB : "")
                     command: [
                         "bash", "-c",
-                        "ffmpeg -y -hide_banner -loglevel error -ss 00:00:01 -i \"$1\" -frames:v 1 -q:v 2 \"$2\" 2>/dev/null || ffmpeg -y -hide_banner -loglevel error -i \"$1\" -frames:v 1 -q:v 2 \"$2\" 2>/dev/null; cp -f \"$2\" \"$3\" 2>/dev/null || true",
+                        "tmp=\"$3.tmp.$$\"; (ffmpeg -y -hide_banner -loglevel error -ss 00:00:01 -i \"$1\" -frames:v 1 -q:v 2 -f image2 \"$tmp\" 2>/dev/null || ffmpeg -y -hide_banner -loglevel error -i \"$1\" -frames:v 1 -q:v 2 -f image2 \"$tmp\" 2>/dev/null) && mv -f \"$tmp\" \"$3\" && (ln -f \"$3\" \"$2\" 2>/dev/null || cp -f \"$3\" \"$2\") && if [ -n \"$4\" ]; then ln -f \"$3\" \"$4\" 2>/dev/null || cp -f \"$3\" \"$4\"; fi",
                         "_",
                         targetPath,
                         barWindow.wpSnapshotPath,
-                        barWindow.wpMonitorSnapshotPath
+                        barWindow.wpMonitorSnapshotPath,
+                        targetLayerSnapshotPath
                     ]
                     onExited: exitCode => {
-                        if (exitCode === 0 && typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
-                            Matugen.generate(barWindow.wpSnapshotPath);
+                        if (exitCode === 0) {
+                            if (videoSnapshotProcess.targetLayerSlot === 0 && barWindow.pathA === videoSnapshotProcess.targetPath) {
+                                barWindow.snapReadyA = true;
+                                barWindow.snapRevA++;
+                            } else if (videoSnapshotProcess.targetLayerSlot === 1 && barWindow.pathB === videoSnapshotProcess.targetPath) {
+                                barWindow.snapReadyB = true;
+                                barWindow.snapRevB++;
+                            }
+                            if (typeof Matugen.generate === "function") {
+                                Matugen.generate(barWindow.wpSnapshotPath, "", "", videoSnapshotProcess.targetPath);
+                            }
                         }
                     }
                 }
@@ -389,7 +408,7 @@ ShellRoot {
                 }
 
                 function interruptWith(path, ttype) {
-                    if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
+                    if (DesktopMenuController.isMenuShuffle) {
                         let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
                         if (isTargetScreen) {
                             ttype = { type: 2, originX: DesktopMenuController.menuOriginX, originY: DesktopMenuController.menuOriginY };
@@ -403,13 +422,13 @@ ShellRoot {
                     captureWait.restart();
                 }
 
-                function _loadNew(path, force) {
+                function _loadNew(path, force, skipLayerSnapshot) {
                     if (!path) return;
                     if (!force && path === barWindow.currentWallpaperPath) return;
 
                     let cleanPath = String(path).trim();
                     let vid = barWindow.isVideo(cleanPath);
-                    if (vid) barWindow.snapshotLayer(barWindow.activeLayer === 1 ? 0 : 1, cleanPath);
+                    if (vid && !skipLayerSnapshot) barWindow.snapshotLayer(barWindow.activeLayer === 1 ? 0 : 1, cleanPath);
 
                     let slash = cleanPath.lastIndexOf("/");
                     let filename = cleanPath.substring(slash + 1);
@@ -497,7 +516,7 @@ ShellRoot {
                         chosenType = ttype;
                     }
 
-                    if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
+                    if (DesktopMenuController.isMenuShuffle) {
                         let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
                         if (isTargetScreen) {
                             fromMenu = true;
@@ -526,9 +545,7 @@ ShellRoot {
                         barWindow.transitionOriginY = 0.15 + Math.random() * 0.70;
                     }
 
-                    if (typeof DesktopMenuController !== "undefined") {
-                        DesktopMenuController.isMenuShuffle = false;
-                    }
+                    DesktopMenuController.isMenuShuffle = false;
 
                     let cleanPath = String(path).trim();
                     let slash = cleanPath.lastIndexOf("/");
@@ -539,22 +556,26 @@ ShellRoot {
                     let monSnapshotPath = barWindow.wpMonitorSnapshotPath;
                     Quickshell.execDetached(["bash", "-c",
                         "mkdir -p \"$1\" && rm -rf \"$1\"/copy_* && printf '%s' \"$2\" > \"$3\" && printf '%s' \"$4\" > \"${3}_name\" && [ -f \"$2\" ]" +
-                        " && if [ \"$8\" != 1 ]; then cp -f \"$2\" \"$5\" && cp -f \"$2\" \"$6\"; fi" +
+                        " && if [ \"$8\" != 1 ]; then tmp=\"$6.tmp.$$\"; cp -f \"$2\" \"$tmp\" && mv -f \"$tmp\" \"$6\" && (ln -f \"$6\" \"$5\" 2>/dev/null || cp -f \"$6\" \"$5\"); fi" +
                         " && ( HIST=\"$7\"; if [ -f \"$HIST\" ]; then grep -v -F -x -- \"$4\" \"$HIST\" > \"$HIST.tmp\" 2>/dev/null || true; printf '%s\\n' \"$4\" | cat - \"$HIST.tmp\" > \"$HIST\"; rm -f \"$HIST.tmp\"; else printf '%s\\n' \"$4\" > \"$HIST\"; fi )",
                         "_", wpCacheDir, cleanPath, wpStatePath, origName, snapshotPath, monSnapshotPath, histFile, vid ? "1" : "0"
                     ]);
 
+                    let nextSlot = barWindow.activeLayer === 1 ? 0 : 1;
                     if (vid) {
+                        if (nextSlot === 0) barWindow.snapReadyA = false;
+                        else barWindow.snapReadyB = false;
                         videoSnapshotProcess.targetPath = cleanPath;
+                        videoSnapshotProcess.targetLayerSlot = nextSlot;
                         videoSnapshotProcess.running = false;
                         videoSnapshotProcess.running = true;
                     } else {
-                        if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                        if (typeof Matugen.generate === "function") {
                             Matugen.generate(cleanPath);
                         }
                     }
 
-                    barWindow._loadNew(cleanPath, true);
+                    barWindow._loadNew(cleanPath, true, vid);
                 }
 
                 function handleDrop(drop) {
@@ -670,7 +691,7 @@ ShellRoot {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             visible: !barWindow.isVideoA && barWindow.pathA !== ""
-                            cache: true
+                            cache: false
                             sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
                             sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
                         }
@@ -752,7 +773,7 @@ ShellRoot {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             visible: !barWindow.isVideoB && barWindow.pathB !== ""
-                            cache: true
+                            cache: false
                             sourceSize.width: parent.width > 0 ? Math.ceil(parent.width * (Screen.devicePixelRatio || 1)) : 0
                             sourceSize.height: parent.height > 0 ? Math.ceil(parent.height * (Screen.devicePixelRatio || 1)) : 0
                         }

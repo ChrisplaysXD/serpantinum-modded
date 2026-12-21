@@ -149,7 +149,7 @@ GuideTab {
 
     function getWallpaperSource(monName) {
         let p = "";
-        if (typeof Wallpaper !== "undefined" && Wallpaper.screenWallpaperPaths) {
+        if (Wallpaper.screenWallpaperPaths) {
             if (Wallpaper.screenWallpaperPaths[monName]) {
                 p = Wallpaper.screenWallpaperPaths[monName];
             } else {
@@ -167,7 +167,7 @@ GuideTab {
             let lp = p.toLowerCase();
             isVid = lp.endsWith(".mp4") || lp.endsWith(".mkv") || lp.endsWith(".mov") || lp.endsWith(".webm");
         }
-        let cacheDir = (typeof Caching !== "undefined" && typeof Caching.getCacheDir === "function")
+        let cacheDir = (typeof Caching.getCacheDir === "function")
             ? Caching.getCacheDir("wallpaper") : "";
         if (isVid || !p) {
             let monSnap = cacheDir ? (cacheDir + "/current_wallpaper_" + monName + ".png") : "";
@@ -182,7 +182,7 @@ GuideTab {
     }
 
     function resolveDimension(val, screenDim, defVal) {
-        if (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.resolveDimension === "function") {
+        if (typeof WidgetRegistry.resolveDimension === "function") {
             return WidgetRegistry.resolveDimension(val, screenDim, defVal);
         }
         if (typeof val === "string" && val.indexOf("%") !== -1) {
@@ -193,7 +193,7 @@ GuideTab {
     }
 
     function resolvePosition(cfg, sw, sh, w, h) {
-        if (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.resolvePosition === "function") {
+        if (typeof WidgetRegistry.resolvePosition === "function") {
             return WidgetRegistry.resolvePosition(cfg, sw, sh, w, h);
         }
         let isStretchW = !!(cfg.stretchWidth || cfg.wStretchWidth);
@@ -233,17 +233,15 @@ GuideTab {
     function getFaceUrl(type, variant) {
         if (!type) return "";
         let vKey = variant || "";
-        if (typeof WidgetRegistry !== "undefined") {
-            if (typeof WidgetRegistry.faceFile === "function") {
-                let f = WidgetRegistry.faceFile(type, vKey);
-                if (f && f !== "") return f;
-            }
-            if (WidgetRegistry.types && WidgetRegistry.types[type]) {
-                let t = WidgetRegistry.types[type];
-                let v = (vKey && t.variants && t.variants[vKey]) ? t.variants[vKey] : (t.variants ? t.variants[t.defaultVariant] : null);
-                if (v && v.file) {
-                    return Qt.resolvedUrl("../../widgets/" + v.file);
-                }
+        if (typeof WidgetRegistry.faceFile === "function") {
+            let f = WidgetRegistry.faceFile(type, vKey);
+            if (f && f !== "") return f;
+        }
+        if (WidgetRegistry.types && WidgetRegistry.types[type]) {
+            let t = WidgetRegistry.types[type];
+            let v = (vKey && t.variants && t.variants[vKey]) ? t.variants[vKey] : (t.variants ? t.variants[t.defaultVariant] : null);
+            if (v && v.file) {
+                return Qt.resolvedUrl("../../widgets/" + v.file);
             }
         }
         let cap = type.charAt(0).toUpperCase() + type.slice(1);
@@ -318,16 +316,9 @@ GuideTab {
     }
 
     Timer {
-        interval: 1500
+        interval: 2500
         repeat: true
         running: displayWidgetsRoot.visible && displayWidgetsRoot.monitorsList.length > 0 && !readWidgetsProcess.running
-        onTriggered: displayWidgetsRoot.reloadAllWidgetFiles()
-    }
-
-    Timer {
-        id: reloadTimer
-        interval: 350
-        repeat: false
         onTriggered: displayWidgetsRoot.reloadAllWidgetFiles()
     }
 
@@ -355,10 +346,10 @@ GuideTab {
         for (let i = 0; i < len; i++) {
             let w = widgetsList[i];
             let type = w.type || w.wType || "time";
-            let defSize = (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+            let defSize = (typeof WidgetRegistry.defaultSize === "function")
                 ? WidgetRegistry.defaultSize(type)
                 : { w: 250, h: 120 };
-            let defVariant = (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultVariant === "function")
+            let defVariant = (typeof WidgetRegistry.defaultVariant === "function")
                 ? WidgetRegistry.defaultVariant(type)
                 : "default";
 
@@ -441,9 +432,7 @@ GuideTab {
         let userPath = Caching.stateDir + "/widgets/presets";
         let sanitizeName = String(presetName).replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
         let filePath = userPath + "/" + sanitizeName + ".json";
-        let escapeBash = function(str) { return String(str).replace(/(["\\$`])/g, '\\$1'); };
-        let cmd = "rm -f \"" + escapeBash(filePath) + "\"";
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        Quickshell.execDetached(["rm", "-f", filePath]);
 
         displayWidgetsRoot.lastPresetsJson = "";
         displayWidgetsRoot.applyUserPresetsList(displayWidgetsRoot.userPresets.filter(p => p.name !== presetName && p.id !== presetName && p.name !== sanitizeName && p.id !== sanitizeName));
@@ -573,12 +562,7 @@ GuideTab {
             monitorNames = displayWidgetsRoot.monitorsList.map(m => m.name);
             displayWidgetsRoot.widgetsReadKey = JSON.stringify(monitorNames);
 
-            let script = "";
-            for (let i = 0; i < paths.length; i++) {
-                script += "echo '___WSPLIT___'; cat '" + paths[i] + "' 2>/dev/null || echo '[]'; ";
-            }
-
-            command = ["bash", "-c", script];
+            command = ["bash", "-c", "for f in \"$@\"; do echo '___WSPLIT___'; cat \"$f\" 2>/dev/null || echo '[]'; done", "_"].concat(paths);
             running = true;
         }
 
@@ -623,7 +607,6 @@ GuideTab {
     }
 
     Component.onCompleted: {
-        reloadPresets();
         if (visible) {
             reloadMonitors();
             reloadAllWidgetFiles();
@@ -632,10 +615,9 @@ GuideTab {
 
     onVisibleChanged: {
         if (visible) {
-            reloadPresets();
             reloadMonitors();
-        } else {
-            savePresetPopup.close();
+        } else if (savePresetPopupLoader.item) {
+            savePresetPopupLoader.item.close();
         }
     }
 
@@ -717,7 +699,7 @@ GuideTab {
     }
 
     Connections {
-        target: typeof Wallpaper !== "undefined" ? Wallpaper : null
+        target: Wallpaper
         function onWallpaperChanged(screenName, path, transition) {
             displayWidgetsRoot.wallpaperRevision++;
         }
@@ -735,13 +717,24 @@ GuideTab {
         }
     }
 
-    property alias savePresetPopup: savePresetPopup
+    function openSavePreset(monName, widgetsList) {
+        savePresetPopupLoader.active = true;
+        if (savePresetPopupLoader.item) {
+            savePresetPopupLoader.item.openForMonitor(monName, widgetsList);
+        }
+    }
 
-    SavePresetPopup {
-        id: savePresetPopup
-        rootObj: displayWidgetsRoot.rootObj
-        onSaveRequested: function(presetName, monName, widgetsList) {
-            displayWidgetsRoot.saveCustomPreset(presetName, monName, widgetsList);
+    Loader {
+        id: savePresetPopupLoader
+        active: false
+        sourceComponent: SavePresetPopup {
+            rootObj: displayWidgetsRoot.rootObj
+            onSaveRequested: function(presetName, monName, widgetsList) {
+                displayWidgetsRoot.saveCustomPreset(presetName, monName, widgetsList);
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) savePresetPopupLoader.active = false;
+            })
         }
     }
 }

@@ -141,6 +141,10 @@ class UpdatePaths:
         return self.update_state_dir / "activation.json"
 
     @property
+    def clean_stop_file(self) -> Path:
+        return self.update_state_dir / "clean_stop"
+
+    @property
     def migrations_applied_file(self) -> Path:
         return self.update_state_dir / "migrations.applied"
 
@@ -171,6 +175,14 @@ class UpdatePaths:
     @property
     def last_notified_file(self) -> Path:
         return self.update_state_dir / "last_notified"
+
+    @property
+    def manifest_cache_file(self) -> Path:
+        return self.update_state_dir / "manifest.cache.json"
+
+    @property
+    def manifest_cache_meta_file(self) -> Path:
+        return self.update_state_dir / "manifest.cache.meta.json"
 
     @property
     def update_cache_dir(self) -> Path:

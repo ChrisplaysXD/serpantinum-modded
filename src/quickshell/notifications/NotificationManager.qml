@@ -1,7 +1,9 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
+import "../"
 
 Item {
     id: root
@@ -12,6 +14,7 @@ Item {
     property bool sysPanelOpen: false
     property real lastNotifTime: 0
     property bool _isBatchUpdating: false
+    readonly property int maxHistory: 150
 
     ListModel { id: historyModel }
     ListModel { id: popupsModel }
@@ -33,7 +36,8 @@ Item {
         { id: "weather", file: "Weather.qml", minTimeoutMs: 0, appNames: ["weather"], imagePattern: /weather-kind-/ },
         { id: "battery", file: "Battery.qml", minTimeoutMs: 10000, appNames: [], imagePattern: /battery-kind-/ },
         { id: "screenshot", file: "Screenshot.qml", minTimeoutMs: 0, appNames: ["screenshot", "screen recorder"], imagePattern: null },
-        { id: "update", file: "Update.qml", minTimeoutMs: 0, appNames: ["update", "updater", "serpantinum updater"], imagePattern: null }
+        { id: "update", file: "Update.qml", minTimeoutMs: 0, appNames: ["update", "updater", "serpantinum updater"], imagePattern: null },
+        { id: "bluetooth", file: "Bluetooth.qml", minTimeoutMs: 0, appNames: ["bluetooth"], imagePattern: null }
     ]
 
     function resolveType(notif, basePrefix) {
@@ -187,7 +191,6 @@ Item {
                 "actionsJson": nData.actionsJson,
                 "hasActions": nData.hasActions,
                 "uid": nData.uid,
-                "notif": nData.notif,
                 "timestamp": ts,
                 "urgency": nData.urgency,
                 "read": nData.read
@@ -261,6 +264,16 @@ Item {
         }
     }
 
+    function trimHistory() {
+        while (historyModel.count > root.maxHistory) {
+            let uid = historyModel.get(historyModel.count - 1).uid;
+            let n = root.liveNotifs[uid];
+            delete root.liveNotifs[uid];
+            historyModel.remove(historyModel.count - 1, 1);
+            if (n) n.expire();
+        }
+    }
+
     function clearNotifications(): void {
         root._isBatchUpdating = true;
         for (let key in root.liveNotifs) {
@@ -328,6 +341,28 @@ Item {
         rebuildGroups();
     }
 
+    function invokeAction(n, identifier) {
+        if (!n || !n.actions) return;
+        let id = String(identifier || "");
+        for (let i = 0; i < n.actions.length; i++) {
+            if (n.actions[i].identifier === id) {
+                n.actions[i].invoke();
+                break;
+            }
+        }
+        if (id.startsWith("open-folder:")) {
+            let dir = "";
+            try {
+                dir = decodeURIComponent(id.substring(12));
+            } catch (e) { console.warn("NotificationManager: decoding folder path failed", e); }
+            if (dir !== "") {
+                AppMatcher.execDetached(["bash", "-c", "if command -v ski >/dev/null 2>&1; then exec ski \"$1\"; else exec xdg-open \"$1\"; fi", "_", dir + "/"]);
+            }
+        } else if (id.startsWith("open-settings:")) {
+            Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/settings.sh", "open", id.substring(14)]);
+        }
+    }
+
     function removePopup(uid) {
         if (!popupsModel || popupsModel.count === 0) return;
         for (let i = popupsModel.count - 1; i >= 0; i--) {
@@ -340,7 +375,7 @@ Item {
                     if (Array.isArray(uList) && uList.indexOf(uid) !== -1) {
                         matches = true;
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("NotificationManager: parsing grouped notification ids failed", e); }
             }
             if (matches) {
                 if (i < popupsModel.count) {
@@ -349,6 +384,11 @@ Item {
                 break;
             }
         }
+    }
+
+    Process {
+        running: true
+        command: ["serpantinum-core", "notifications", "claim", String(Quickshell.processId)]
     }
 
     NotificationServer {
@@ -418,7 +458,11 @@ Item {
                 "read":        false
             };
 
+            root._isBatchUpdating = true;
             historyModel.insert(0, notifData);
+            root.trimHistory();
+            root._isBatchUpdating = false;
+            root.rebuildGroups();
 
             if (!root.isStartup && !root.sysPanelOpen) {
                 let newPopup = {

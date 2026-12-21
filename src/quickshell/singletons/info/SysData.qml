@@ -44,6 +44,16 @@ RefCountedService {
         root.netPrimed = false;
     }
 
+    function formatGb(gb) {
+        const units = "GTPEZY";
+        let i = 0;
+        while (gb >= 1023.95 && i < units.length - 1) {
+            gb /= 1024;
+            i++;
+        }
+        return gb.toFixed(1) + units[i];
+    }
+
     function pushHistory(list, value) {
         let next = list.length >= root.historySize ? list.slice(1) : list.slice();
         next.push(isNaN(value) ? 0 : Number(value));
@@ -128,7 +138,7 @@ RefCountedService {
                 command: track.legacy
                     ? ["serpantinum-core", "watch", "sysinfo", "--interval", String(track.interval)]
                     : ["serpantinum-core", "watch", "history", "--interval", String(track.interval), "--count", String(root.historySize)]
-                onMessage: json => track.pushObject(JSON.parse(json))
+                messageHandler: function(data) { track.pushObject(data); }
                 onExited: {
                     if (track.legacy || track.answered) return;
                     track.legacy = true;
@@ -188,7 +198,7 @@ RefCountedService {
         id: streamProc
         active: root.active && !root._restartingStream
         command: ["serpantinum-core", "watch", "sysinfo", "--interval", String(root.streamInterval)]
-        onMessage: json => root.applyUsageObject(JSON.parse(json), true)
+        messageHandler: function(data) { root.applyUsageObject(data, true); }
     }
 
     Process {

@@ -64,7 +64,7 @@ PopoutMenuWindow {
         }
     }
 
-    readonly property var dockSettings: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.dock) ? Config.rawSettings.dock : ({})
+    readonly property var dockSettings: (Config.rawSettings && Config.rawSettings.dock) ? Config.rawSettings.dock : ({})
 
     readonly property real cornerRadius: ThemeBackend.borderRadius !== undefined && ThemeBackend.borderRadius !== null
         ? ThemeBackend.borderRadius
@@ -73,7 +73,7 @@ PopoutMenuWindow {
     readonly property real itemRadius: Math.max(s(8), boxRadius - s(4))
     readonly property real windowItemRadius: Math.max(s(7), boxRadius - s(4))
 
-    readonly property real menuOffset: s(16) + (dockSettings.floating ? s(8) : 0)
+    readonly property real menuOffset: DockAppMenuController.source === "bardock" ? s(10) : (s(16) + (dockSettings.floating ? s(8) : 0))
     readonly property real dockButtonSize: DockAppMenuController.buttonSize > 0 ? DockAppMenuController.buttonSize : (dockSettings.elementSize ? s(dockSettings.elementSize) : s(44))
 
     readonly property real computedTargetX: {
@@ -135,25 +135,24 @@ PopoutMenuWindow {
         }
     }
 
+    AttachedSurface {
+        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+        rects: [{ x: contentCol.x, y: contentCol.y, w: contentCol.width, h: contentCol.height, r: [dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius, dockAppMenuWindow.boxRadius] }]
+    }
+
     ColumnLayout {
         id: contentCol
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: dockAppMenuWindow.s(4)
+        spacing: 0
 
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: dockAppMenuWindow.s(32) + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             Item {
                 anchors.fill: parent
@@ -171,10 +170,8 @@ PopoutMenuWindow {
                     textColor: ThemeBackend.text
                     onClicked: {
                         if (dockAppMenuWindow.hasWindows) {
-                            if (typeof WindowTracker !== "undefined") {
-                                WindowTracker.focusWindow(dockAppMenuWindow.windowsList[0]);
-                            }
-                        } else if (typeof DesktopEntries !== "undefined" && DockAppMenuController.desktopId) {
+                            WindowTracker.focusWindow(dockAppMenuWindow.windowsList[0]);
+                        } else if (DockAppMenuController.desktopId) {
                             let entry = DesktopEntries.byId(DockAppMenuController.desktopId) || DesktopEntries.byId(String(DockAppMenuController.desktopId).replace(/\.desktop$/, ""));
                             if (entry) AppMatcher.launch(entry);
                         }
@@ -221,15 +218,9 @@ PopoutMenuWindow {
             visible: dockAppMenuWindow.hasWindows
             Layout.fillWidth: true
             Layout.preferredHeight: windowsCol.implicitHeight + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             ColumnLayout {
                 id: windowsCol
@@ -268,9 +259,7 @@ PopoutMenuWindow {
                             bgOpacity: ThemeBackend.elementOpacity
                             textColor: modelData.focused ? ThemeBackend.crust : ThemeBackend.text
                             onClicked: {
-                                if (typeof WindowTracker !== "undefined") {
-                                    WindowTracker.focusWindow(modelData);
-                                }
+                                WindowTracker.focusWindow(modelData);
                                 DockAppMenuController.hide();
                             }
                         }
@@ -283,7 +272,7 @@ PopoutMenuWindow {
                                 NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                             }
 
-                            CloseButton {
+                            DeleteButton {
                                 x: parent.width - width
                                 width: dockAppMenuWindow.s(30)
                                 height: dockAppMenuWindow.s(30)
@@ -298,9 +287,7 @@ PopoutMenuWindow {
                                     NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
                                 }
                                 onClicked: {
-                                    if (typeof WindowTracker !== "undefined") {
-                                        WindowTracker.close(modelData);
-                                    }
+                                    WindowTracker.close(modelData);
                                     DockAppMenuController.hide();
                                 }
                             }
@@ -313,15 +300,9 @@ PopoutMenuWindow {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: actionsCol.implicitHeight + dockAppMenuWindow.s(8)
-            color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
+            color: "transparent"
             radius: dockAppMenuWindow.boxRadius
             clip: true
-
-            WallpaperBlur {
-                z: -1
-                anchors.fill: parent
-                radius: parent.radius
-            }
 
             ColumnLayout {
                 id: actionsCol
@@ -345,7 +326,7 @@ PopoutMenuWindow {
                     bgOpacity: ThemeBackend.elementOpacity
                     textColor: ThemeBackend.text
                     onClicked: {
-                        if (typeof DesktopEntries !== "undefined" && DockAppMenuController.desktopId) {
+                        if (DockAppMenuController.desktopId) {
                             let entry = DesktopEntries.byId(DockAppMenuController.desktopId) || DesktopEntries.byId(String(DockAppMenuController.desktopId).replace(/\.desktop$/, ""));
                             if (entry) AppMatcher.launch(entry);
                         }

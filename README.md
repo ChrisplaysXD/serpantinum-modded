@@ -1,12 +1,24 @@
-<div align="center">
-  <a href="https://ko-fi.com/ilyamiro">
-    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" />
-  </a>
-</div>
+<p align="center">
+  <a href="https://ko-fi.com/ilyamiro"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" width="223" height="30" /></a>
+</p>
 
 <div align="center">
   <img src="docs/assets/banner.png" alt="Serpantinum" width="850" />
 </div>
+
+<br />
+
+<p align="center">
+  <a href="https://trendshift.io/repositories/24767"><img src="https://trendshift.io/api/badge/trendshift/repositories/24767/monthly?language=QML" alt="ilyamiro/serpantinum | Trendshift" width="250" height="53" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ilyamiro/serpantinum/stargazers"><img src="https://badgen.net/github/stars/ilyamiro/serpantinum?icon=github" alt="GitHub stars" /></a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/releases/latest"><img src="https://badgen.net/github/release/ilyamiro/serpantinum?icon=github" alt="Latest release" /></a>
+  &nbsp;
+  <a href="https://github.com/ilyamiro/serpantinum/blob/master/LICENSE.md"><img src="https://badgen.net/github/license/ilyamiro/serpantinum" alt="License" /></a>
+</p>
 
 ## Previews
 
@@ -59,7 +71,7 @@ See the [NixOS installation guide](https://serpantinum.dev/installation/nixos) f
 
 ## Audio engine
 
-The equalizer, balance, mono, channel swap, dynamic range modes and the dynamic EQ run on [serpantinum-audio](https://github.com/ilyamiro/serpantinum-audio), a small PipeWire processor that replaces EasyEffects. The installer and the packages install it, and on the first start after updating, Serpantinum hands your audio over from EasyEffects. See the [audio engine guide](https://serpantinum.dev/audio).
+The equalizer, balance, mono, channel swap, dynamic range modes and the dynamic EQ run on [serpantinum-audio](https://github.com/ilyamiro/serpantinum-audio), a small PipeWire processor that replaces EasyEffects. The installer and the packages install it. See the [audio engine guide](https://serpantinum.dev/audio).
 
 ---
 

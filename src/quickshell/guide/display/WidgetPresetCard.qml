@@ -50,8 +50,16 @@ Rectangle {
         radius: ThemeBackend.borderRadius
         color: "#ffffff"
         opacity: presetCard.flashOpacity
-        visible: !presetGlass.active
-        PropertyAnimation on opacity { id: flashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+        visible: !presetGlass.active && presetCard.flashOpacity > 0.001
+    }
+
+    NumberAnimation {
+        id: flashAnim
+        target: presetCard
+        property: "flashOpacity"
+        to: 0
+        duration: 400
+        easing.type: Easing.OutExpo
     }
 
     SequentialAnimation {
@@ -69,9 +77,7 @@ Rectangle {
             popAnim.start();
             presetCard.flashOpacity = 0.15;
             flashAnim.start();
-            if (typeof Sounds !== "undefined") {
-                Sounds.playSfx("reusables/clickbutton/click.wav");
-            }
+            Sounds.playSfx("reusables/clickbutton/click.wav");
             presetCard.tab.applyWidgetPreset(presetCard.monName, presetCard.modelData);
         }
     }

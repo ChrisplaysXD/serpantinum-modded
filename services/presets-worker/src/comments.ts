@@ -4,7 +4,7 @@ import { ApiError } from "./errors";
 import type { ErrorCode } from "./errors";
 import type { Ctx } from "./http";
 import { json, noContent } from "./http";
-import { bumpCountsVersionStatement, visibleRow } from "./presets";
+import { assertVisible, bumpCountsVersionStatement, evictDetailCache, loadRow, visibleRow } from "./presets";
 import { checkAccountAge } from "./quota";
 
 export const COMMENT_MAX_LENGTH = 200;
@@ -47,23 +47,29 @@ function commentOf(row: CommentRow) {
 export const LIST_COMMENTS_SQL =
   "SELECT c.id, c.body, c.created, u.login, u.avatar FROM comments c JOIN users u ON u.id = c.user_id WHERE c.preset_id = ? AND c.id < ? AND u.banned = 0 ORDER BY c.id DESC LIMIT ?";
 
+export async function commentPage(env: Env, presetId: string, cursor: number): Promise<{ comments: ReturnType<typeof commentOf>[]; next: number | null }> {
+  const result = await env.DB.prepare(LIST_COMMENTS_SQL).bind(presetId, cursor, COMMENT_PAGE_SIZE + 1).all<CommentRow>();
+  const page = result.results.slice(0, COMMENT_PAGE_SIZE);
+  const next = result.results.length > COMMENT_PAGE_SIZE ? page[page.length - 1].id : null;
+  return { comments: page.map(commentOf), next };
+}
+
 export async function listComments(ctx: Ctx): Promise<Response> {
-  const user = await authenticate(ctx);
-  const preset = await visibleRow(ctx.env, ctx.params.id, user);
+  const [user, row] = await Promise.all([authenticate(ctx), loadRow(ctx.env, ctx.params.id)]);
+  const preset = assertVisible(row, user);
   const before = Number(ctx.url.searchParams.get("before"));
   const cursor = Number.isSafeInteger(before) && before > 0 ? before : Number.MAX_SAFE_INTEGER;
-  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+  const publicCache = !preset.hidden && !ctx.req.headers.get("Authorization");
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": publicCache ? "public, max-age=30, stale-while-revalidate=120" : "private, no-store",
+    Vary: "Authorization",
+  };
   const key = new Request(`https://comment-cache.invalid/v1/presets/${preset.id}/comments?v=${preset.comment_version}&before=${cursor}`);
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { headers });
-  const result = await ctx.env.DB.prepare(LIST_COMMENTS_SQL)
-    .bind(preset.id, cursor, COMMENT_PAGE_SIZE + 1)
-    .all<CommentRow>();
-  const rows = result.results;
-  const page = rows.slice(0, COMMENT_PAGE_SIZE);
-  const next = rows.length > COMMENT_PAGE_SIZE ? page[page.length - 1].id : null;
-  const body = JSON.stringify({ comments: page.map(commentOf), next });
+  const body = JSON.stringify(await commentPage(ctx.env, preset.id, cursor));
   ctx.ec.waitUntil(cache.put(key, new Response(body, { headers: { ...headers, "Cache-Control": `public, max-age=${CACHE_TTL}` } })));
   return new Response(body, { headers });
 }
@@ -115,6 +121,7 @@ export async function postComment(ctx: Ctx): Promise<Response> {
     bumpComments(ctx.env, ctx.params.id, 1),
     bumpCountsVersionStatement(ctx.env),
   ]);
+  evictDetailCache(ctx, ctx.params.id);
   return json(commentOf({ id: inserted.results[0]?.id ?? 0, body, created: now, login: user.login, avatar: user.avatar }), 201);
 }
 
@@ -135,5 +142,6 @@ export async function deleteComment(ctx: Ctx): Promise<Response> {
     bumpComments(ctx.env, ctx.params.id, comment.banned ? 0 : -1),
     bumpCountsVersionStatement(ctx.env),
   ]);
+  evictDetailCache(ctx, ctx.params.id);
   return noContent();
 }

@@ -392,7 +392,7 @@ GuideTab {
         for (let i = 0; widgets && i < widgets.length; i++) {
             let w = widgets[i];
             let typeStr = w.type || w.wType || "time";
-            let defSize = (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+            let defSize = (typeof WidgetRegistry.defaultSize === "function")
                 ? WidgetRegistry.defaultSize(typeStr)
                 : ({ w: 250, h: 120 });
             let isStretchW = !!(w.stretchWidth || w.wStretchWidth);
@@ -672,7 +672,8 @@ GuideTab {
         let name = String(preset.name || preset.id).replace(/[^A-Za-z0-9_\- ]/g, "").trim().replace(/ +/g, "_") || preset.id;
         let home = Quickshell.env("HOME") || "";
         let dir = Quickshell.env("XDG_DOWNLOAD_DIR") || (home + "/Downloads");
-        exportPicker.openSave(dir, name + ".json");
+        exportPickerLoader.active = true;
+        if (exportPickerLoader.item) exportPickerLoader.item.openSave(dir, name + ".json");
     }
 
     function sharePreset(preset) {
@@ -724,12 +725,13 @@ GuideTab {
         if (skipConfirm) {
             applyPreset(preset);
         } else {
-            confirmPopup.openFor(preset);
+            confirmPopupLoader.active = true;
+            if (confirmPopupLoader.item) confirmPopupLoader.item.openFor(preset);
         }
     }
 
     function applyPreset(preset) {
-        if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
+        if (preset) preset = (preset.isSystem ? systemPresets : presets).find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
         abortAllCaptures();
         let settings = preset.isSystem ? CommunityPresets.mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
@@ -808,7 +810,7 @@ GuideTab {
                     }));
                     presetsTabRoot.applySystemPresetsList(list);
                     PresetsCache.systemPresets = list;
-                } catch (e) {}
+                } catch (e) { console.warn("GeneralPresetsTab: parsing system presets failed", e); }
             }
         }
     }
@@ -831,7 +833,7 @@ GuideTab {
                         PresetsCache.presets = list;
                         PresetsCache.raw = out;
                         pruneCaches(list);
-                    } catch (e) {}
+                    } catch (e) { console.warn("GeneralPresetsTab: parsing presets failed", e); }
                 }
             }
             let ps = run.postSave;
@@ -882,22 +884,29 @@ GuideTab {
             reloadPresets();
             reloadSystemPresets();
         } else {
-            savePresetPopup.close();
-            confirmPopup.close();
-            exportPicker.close();
+            if (savePresetPopupLoader.item) savePresetPopupLoader.item.close();
+            if (confirmPopupLoader.item) confirmPopupLoader.item.close();
+            if (exportPickerLoader.item) exportPickerLoader.item.close();
+            if (importPickerLoader.item) importPickerLoader.item.close();
             copySettingsBtn.reset();
         }
     }
 
-    ApplyPresetConfirmPopup {
-        id: confirmPopup
-        rootObj: presetsTabRoot.rootObj
-        onConfirmed: function(preset, dontShowAgain) {
-            if (dontShowAgain) {
-                presetsTabRoot.skipConfirm = true;
-                Quickshell.execDetached(["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '1\\n' > \"$1\"", "_", presetsTabRoot.skipConfirmPath]);
+    Loader {
+        id: confirmPopupLoader
+        active: false
+        sourceComponent: ApplyPresetConfirmPopup {
+            rootObj: presetsTabRoot.rootObj
+            onConfirmed: function(preset, dontShowAgain) {
+                if (dontShowAgain) {
+                    presetsTabRoot.skipConfirm = true;
+                    Quickshell.execDetached(["bash", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '1\\n' > \"$1\"", "_", presetsTabRoot.skipConfirmPath]);
+                }
+                presetsTabRoot.applyPreset(preset);
             }
-            presetsTabRoot.applyPreset(preset);
+            onClosed: Qt.callLater(function() {
+                if (!opened) confirmPopupLoader.active = false;
+            })
         }
     }
 
@@ -920,17 +929,23 @@ GuideTab {
         running: false
     }
 
-    FilePicker {
-        id: exportPicker
-        rootObj: presetsTabRoot.rootObj
-        titleText: I18n.t("guide.general.presets.export.dialog", "Export preset")
-        doneButtonText: I18n.t("guide.general.presets.export.button", "Export")
-        nameFilters: ["*.json"]
-        onFileSelected: function(filePath, fileName) {
-            if (!presetsTabRoot.exportTarget) return;
-            let dest = /\.json$/i.test(filePath) ? filePath : filePath + ".json";
-            exportProc.command = ["bash", "-c", "jq \"$2\" \"$1\" > \"$3\"", "_", presetsTabRoot.presetDir(presetsTabRoot.exportTarget) + "/" + presetsTabRoot.exportTarget.id + ".json", presetsTabRoot.stripPresetFilter, dest];
-            exportProc.running = true;
+    Loader {
+        id: exportPickerLoader
+        active: false
+        sourceComponent: FilePicker {
+            rootObj: presetsTabRoot.rootObj
+            titleText: I18n.t("guide.general.presets.export.dialog", "Export preset")
+            doneButtonText: I18n.t("guide.general.presets.export.button", "Export")
+            nameFilters: ["*.json"]
+            onFileSelected: function(filePath, fileName) {
+                if (!presetsTabRoot.exportTarget) return;
+                let dest = /\.json$/i.test(filePath) ? filePath : filePath + ".json";
+                exportProc.command = ["bash", "-c", "jq \"$2\" \"$1\" > \"$3\"", "_", presetsTabRoot.presetDir(presetsTabRoot.exportTarget) + "/" + presetsTabRoot.exportTarget.id + ".json", presetsTabRoot.stripPresetFilter, dest];
+                exportProc.running = true;
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) exportPickerLoader.active = false;
+            })
         }
     }
 
@@ -939,23 +954,35 @@ GuideTab {
         onExited: presetsTabRoot.reloadPresets()
     }
 
-    FilePicker {
-        id: importPicker
-        rootObj: presetsTabRoot.rootObj
-        titleText: I18n.t("guide.general.presets.import.picker", "Select preset file")
-        nameFilters: ["*.json"]
-        onFileSelected: function(filePath, fileName) {
-            let path = String(filePath).replace(/^file:\/\//, "");
-            importProc.command = ["bash", "-c", "mkdir -p \"$2\" && jq -e \"$3\" \"$1\" > \"$2/.import.tmp\" && mv -f \"$2/.import.tmp\" \"$2/$(basename \"$1\")\"", "_", path, presetsTabRoot.presetsDir, presetsTabRoot.stripPresetFilter];
-            importProc.running = true;
+    Loader {
+        id: importPickerLoader
+        active: false
+        sourceComponent: FilePicker {
+            rootObj: presetsTabRoot.rootObj
+            titleText: I18n.t("guide.general.presets.import.picker", "Select preset file")
+            nameFilters: ["*.json"]
+            onFileSelected: function(filePath, fileName) {
+                let path = String(filePath).replace(/^file:\/\//, "");
+                importProc.command = ["bash", "-c", "mkdir -p \"$2\" && jq -e \"$3\" \"$1\" > \"$2/.import.tmp\" && mv -f \"$2/.import.tmp\" \"$2/$(basename \"$1\")\"", "_", path, presetsTabRoot.presetsDir, presetsTabRoot.stripPresetFilter];
+                importProc.running = true;
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) importPickerLoader.active = false;
+            })
         }
     }
 
-    SaveSettingsPresetPopup {
-        id: savePresetPopup
-        rootObj: presetsTabRoot.rootObj
-        onSaveRequested: function(presetName) {
-            presetsTabRoot.savePreset(presetName);
+    Loader {
+        id: savePresetPopupLoader
+        active: false
+        sourceComponent: SaveSettingsPresetPopup {
+            rootObj: presetsTabRoot.rootObj
+            onSaveRequested: function(presetName) {
+                presetsTabRoot.savePreset(presetName);
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) savePresetPopupLoader.active = false;
+            })
         }
     }
 
@@ -983,7 +1010,8 @@ GuideTab {
                 textFontSize: rootObj.s(12)
                 onTriggered: {
                     presetsTabRoot.reloadPresets();
-                    savePresetPopup.openPopup();
+                    savePresetPopupLoader.active = true;
+                    if (savePresetPopupLoader.item) savePresetPopupLoader.item.openPopup();
                 }
             }
         }
@@ -1007,7 +1035,10 @@ GuideTab {
                 horizontalPadding: rootObj.s(14)
                 iconFontSize: rootObj.s(15)
                 textFontSize: rootObj.s(12)
-                onTriggered: importPicker.openWithOptionalPath("")
+                onTriggered: {
+                    importPickerLoader.active = true;
+                    if (importPickerLoader.item) importPickerLoader.item.openWithOptionalPath("");
+                }
             }
         }
 
@@ -1067,13 +1098,12 @@ GuideTab {
                 }
 
                 function triggerCopy() {
+                    Config.flushWrite();
                     Quickshell.execDetached(["bash", "-c", "wl-copy < \"$1\"", "_", Config.settingsJsonPath]);
                     copyBtnPopAnim.restart();
                     flashOpacity = 0.18;
                     copyBtnFlashAnim.restart();
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx("reusables/clickbutton/click.wav");
-                    }
+                    Sounds.playSfx("reusables/clickbutton/click.wav");
                     copySequence.restart();
                 }
 
@@ -1264,8 +1294,16 @@ GuideTab {
                         radius: ThemeBackend.borderRadius
                         color: "#ffffff"
                         opacity: copySettingsBtn.flashOpacity
-                        visible: !copyBtnGlass.active
-                        PropertyAnimation on opacity { id: copyBtnFlashAnim; to: 0; duration: 400; easing.type: Easing.OutExpo }
+                        visible: !copyBtnGlass.active && copySettingsBtn.flashOpacity > 0.001
+                    }
+
+                    NumberAnimation {
+                        id: copyBtnFlashAnim
+                        target: copySettingsBtn
+                        property: "flashOpacity"
+                        to: 0
+                        duration: 400
+                        easing.type: Easing.OutExpo
                     }
                 }
 

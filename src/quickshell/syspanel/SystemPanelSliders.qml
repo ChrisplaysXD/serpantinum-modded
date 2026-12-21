@@ -73,7 +73,7 @@ Rectangle {
 
                 Loader {
                     anchors.fill: parent
-                    active: Festive.decorations
+                    active: Festive.decorations && slidersBox.panel.visible
                     sourceComponent: Component {
                         SystemPanelControlGlow {
                             panel: slidersBox.panel
@@ -128,7 +128,7 @@ Rectangle {
 
                 Loader {
                     anchors.fill: parent
-                    active: Festive.decorations
+                    active: Festive.decorations && slidersBox.panel.visible
                     sourceComponent: Component {
                         SystemPanelSliderChristmasDecor {
                             panel: slidersBox.panel
@@ -145,6 +145,7 @@ Rectangle {
         }
 
         RowLayout {
+            visible: Brightness.available
             Layout.fillWidth: true
             spacing: panel.s(10)
 
@@ -169,7 +170,7 @@ Rectangle {
 
                 Loader {
                     anchors.fill: parent
-                    active: Festive.decorations
+                    active: Festive.decorations && slidersBox.panel.visible
                     sourceComponent: Component {
                         SystemPanelControlGlow {
                             panel: slidersBox.panel
@@ -222,7 +223,7 @@ Rectangle {
 
                 Loader {
                     anchors.fill: parent
-                    active: Festive.decorations
+                    active: Festive.decorations && slidersBox.panel.visible
                     sourceComponent: Component {
                         SystemPanelSliderChristmasDecor {
                             panel: slidersBox.panel

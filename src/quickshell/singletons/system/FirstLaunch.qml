@@ -8,7 +8,7 @@ Item {
     id: root
 
     readonly property string serpantinumDir: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        if (Caching.serpantinumDir) {
             return Caching.serpantinumDir;
         }
         return "";
@@ -30,7 +30,12 @@ Item {
         interval: 350
         repeat: false
         onTriggered: {
-            initProcess.running = true;
+            if (doneMarkerView.path !== "") {
+                doneMarkerView.reload();
+                doneMarkerView.text();
+            } else {
+                initProcess.running = true;
+            }
         }
     }
 
@@ -84,10 +89,10 @@ Item {
 
         if (wp.length > 0) {
             try {
-                if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                if (typeof Matugen.generate === "function") {
                     Matugen.generate(wp, "", "");
                 }
-            } catch (e) {}
+            } catch (e) { console.warn("FirstLaunch: generating colors failed", e); }
 
             Wallpaper.setWallpaper("all", wp, "fade");
             launchStageTimer.interval = 900;
@@ -123,6 +128,15 @@ Item {
             Quickshell.execDetached(["bash", root.helperScript, "--open-guide"]);
             root.firstLaunchFinished();
         }
+    }
+
+    FileView {
+        id: doneMarkerView
+        path: Caching.stateDir ? (Caching.stateDir + "/first_launch.done") : ""
+        preload: false
+        printErrors: false
+        onLoaded: root.firstLaunchSkipped()
+        onLoadFailed: initProcess.running = true
     }
 
     Process {

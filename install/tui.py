@@ -33,7 +33,7 @@ def _load_logo_pixel_module():
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
-    except Exception:
+    except (ImportError, OSError, SyntaxError):
         return None
 
 
@@ -50,6 +50,8 @@ ANSI_RE = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~]|
 WP_PROGRESS_RE = re.compile(r"(\d+)%\s*\((\d+)/(\d+)\)")
 MISSING_COUNT_RE = re.compile(r"\b(\d+)\s+missing\b", re.IGNORECASE)
 INSTALLING_PKG_RE = re.compile(r"(?:^::\s*|Installing\s+)([a-zA-Z0-9_.+-]+)")
+PACMAN_TXN_LINE_RE = re.compile(r"^\(\s*\d+/\d+\)\s+(.*)$")
+PACMAN_DL_TOTAL_RE = re.compile(r"\(\s*\d+/\d+\)\s+[\d.,]+\s+[KMGT]?i?B\s.*?(\d{1,3})%\s*$")
 SUDO_PROMPT_MARKER = "[serpantinum-sudo] "
 PROMPT_RE = re.compile(r"(?:\[[yYnN]/[yYnN]\]|\(y/n\)|password[^:]*:\s*|import[^?]*\?\s*|proceed[^?]*\?\s*|:\s*$|\?\s*$)", re.IGNORECASE)
 
@@ -451,7 +453,7 @@ class I18n:
                 saved = data.get("general", {}).get("language")
                 if isinstance(saved, str) and saved and os.path.isfile(os.path.join(self.i18n_dir, f"{saved}.json")):
                     return saved
-            except Exception:
+            except (OSError, ValueError, AttributeError):
                 pass
         locale = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
         low = locale.lower()
@@ -471,7 +473,7 @@ class I18n:
         try:
             with open(path, "r", encoding="utf-8") as fh:
                 return json.load(fh)
-        except Exception:
+        except (OSError, ValueError):
             return {}
 
     def _lookup(self, store, key):
@@ -522,7 +524,7 @@ class Terminal:
                     self.cell_w = max(4, xpixel // cols)
                     self.cell_h = max(8, ypixel // rows)
                 return
-        except Exception:
+        except (OSError, struct.error):
             pass
         size = shutil.get_terminal_size((80, 24))
         self.cols = size.columns
@@ -552,7 +554,7 @@ class Terminal:
                 reply.extend(chunk)
                 if b"\x1b[" in reply and reply.endswith(b"c"):
                     break
-        except Exception:
+        except (OSError, ValueError):
             pass
 
         text = reply.decode("ascii", errors="ignore")
@@ -603,30 +605,30 @@ class Terminal:
                 self.write(LOGO_PIXEL_MOD.build_kitty_clear_seq())
                 self._last_kitty_placement = None
             self.write("\x1b[?2026l\x1b[0m\x1b[?25h\x1b[?1049l")
-        except Exception:
+        except (OSError, ValueError):
             pass
         if self.orig_attrs is not None:
             try:
                 termios.tcsetattr(self.in_fd, termios.TCSADRAIN, self.orig_attrs)
-            except Exception:
+            except (termios.error, OSError):
                 pass
             self.orig_attrs = None
         if self._prev_winch is not None:
             try:
                 signal.signal(signal.SIGWINCH, self._prev_winch)
-            except Exception:
+            except (ValueError, TypeError, OSError):
                 pass
             self._prev_winch = None
         if self.owns_in:
             try:
                 os.close(self.in_fd)
-            except Exception:
+            except OSError:
                 pass
             self.owns_in = False
         if self.owns_out:
             try:
                 os.close(self.out_fd)
-            except Exception:
+            except OSError:
                 pass
             self.owns_out = False
 
@@ -857,7 +859,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
                 val = fh.read().strip()
                 if val:
                     target_version = val
-        except Exception:
+        except (OSError, ValueError):
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
     simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
@@ -2360,6 +2362,34 @@ class InstallerTUI:
     def _stop_sudo_keepalive(self):
         self.sudo_keepalive_stop.set()
 
+    def _stop_prefetch(self):
+        stage_dir = getattr(self, "stage_libexec_dir", "")
+        if not stage_dir:
+            return
+        pids_file = os.path.join(stage_dir, "prefetch", "pids")
+        if os.path.isfile(pids_file):
+            try:
+                with open(pids_file, "r", encoding="utf-8") as fh:
+                    for raw in fh:
+                        raw = raw.strip()
+                        if not raw.isdigit():
+                            continue
+                        pid = int(raw)
+                        try:
+                            os.killpg(pid, signal.SIGTERM)
+                        except OSError:
+                            try:
+                                os.kill(pid, signal.SIGTERM)
+                            except OSError:
+                                pass
+            except OSError:
+                pass
+            try:
+                os.remove(pids_file)
+            except OSError:
+                pass
+        shutil.rmtree(os.path.join(stage_dir, "prefetch"), ignore_errors=True)
+
     def verify_sudo_password(self):
         if self.state.preview:
             self.auth_busy = True
@@ -2459,7 +2489,7 @@ class InstallerTUI:
             try:
                 with open(self.install_log_file, "a", encoding="utf-8") as fh:
                     fh.write(clean + "\n")
-            except Exception:
+            except OSError:
                 pass
 
     def _parse_step_progress(self, step, line, tracker):
@@ -2478,8 +2508,12 @@ class InstallerTUI:
             if mc:
                 tracker["total"] = max(1, int(mc.group(1)))
                 tracker["done"] = 0
+                tracker.pop("fetched", None)
+                tracker["installed"] = set()
                 step.sub_ratio = 0.05
                 step.sub_text = f"0/{tracker['total']}"
+                return
+            if self._track_pacman_package(step, clean, tracker):
                 return
             if "Installing " in clean or clean.startswith(":: "):
                 pm = INSTALLING_PKG_RE.search(clean)
@@ -2494,9 +2528,36 @@ class InstallerTUI:
                 tot = tracker.get("total", 0)
                 if tot > 0:
                     tracker["done"] = min(tot, tracker.get("done", 0) + 1)
-                    step.sub_ratio = min(0.95, tracker["done"] / tot)
+                    step.sub_ratio = max(step.sub_ratio, min(0.95, tracker["done"] / tot))
                     cur_pkg = tracker.get("current", "")
                     step.sub_text = f"{cur_pkg} ({tracker['done']}/{tot})" if cur_pkg else f"{tracker['done']}/{tot}"
+
+    def _track_pacman_package(self, step, clean, tracker):
+        tot = tracker.get("total", 0)
+        if tot <= 0:
+            return False
+        dl = PACMAN_DL_TOTAL_RE.search(clean)
+        if dl:
+            tracker["fetched"] = max(tracker.get("fetched", 0.0), min(100, int(dl.group(1))) / 100)
+        else:
+            txn = PACMAN_TXN_LINE_RE.match(clean)
+            if not txn:
+                return False
+            name = next((tok for tok in txn.group(1).split() if self.state.package_installed.get(tok) is False), None)
+            if name is None:
+                return False
+            tracker.setdefault("installed", set()).add(name)
+            tracker["current"] = name
+        installed = len(tracker.get("installed", ()))
+        if "fetched" in tracker:
+            ratio = 0.05 + 0.45 * tracker["fetched"] + 0.45 * installed / tot
+        else:
+            ratio = 0.05 + 0.9 * installed / tot
+        step.sub_ratio = max(step.sub_ratio, min(0.95, ratio))
+        cur = tracker.get("current", "")
+        count = f"({max(installed, tracker.get('done', 0))}/{tot})"
+        step.sub_text = f"{cur} {count}" if cur else count
+        return True
 
     def _handle_progress_key(self, key, master_fd=None):
         if key is None:
@@ -2574,7 +2635,7 @@ class InstallerTUI:
         try:
             winsize = struct.pack("HHHH", max(24, self.term.rows), max(80, self.term.cols), 0, 0)
             fcntl.ioctl(slave_fd, termios.TIOCSWINSZ, winsize)
-        except Exception:
+        except OSError:
             pass
 
         proc = subprocess.Popen(
@@ -2740,6 +2801,7 @@ class InstallerTUI:
 
         self.run_total_duration = time.monotonic() - self.run_started_at
         self._stop_sudo_keepalive()
+        self._stop_prefetch()
         self.sudo_password = ""
 
         if not self.state.preview and self.failed_pkgs_file and os.path.isfile(self.failed_pkgs_file):
@@ -2747,7 +2809,7 @@ class InstallerTUI:
                 with open(self.failed_pkgs_file, "r", encoding="utf-8") as fh:
                     self.state.failed_pkgs = [ln.strip() for ln in fh if ln.strip()]
                 os.remove(self.failed_pkgs_file)
-            except Exception:
+            except (OSError, ValueError):
                 pass
 
         if aborted:
@@ -3063,6 +3125,9 @@ class InstallerTUI:
         return True
 
     def run(self):
+        prev_handlers = {}
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            prev_handlers[sig] = signal.signal(sig, _exit_on_signal)
         self.term.enter()
         try:
             running = True
@@ -3097,8 +3162,15 @@ class InstallerTUI:
                     running = self.handle_complete_key(key)
         finally:
             self._stop_sudo_keepalive()
+            self._stop_prefetch()
+            for sig, handler in prev_handlers.items():
+                signal.signal(sig, handler)
             self.term.leave()
         return self.state.action_result
+
+
+def _exit_on_signal(signum, frame):
+    raise SystemExit(128 + signum)
 
 
 def parse_args(argv):
@@ -3141,7 +3213,7 @@ def main(argv=None):
         try:
             with open(args.result, "w", encoding="utf-8") as fh:
                 json.dump(payload, fh)
-        except Exception:
+        except (OSError, TypeError, ValueError):
             pass
 
     if action == "aborted":

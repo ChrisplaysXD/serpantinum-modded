@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "Mises à jour automatiques",
         "desc": "Télécharger les mises à jour en arrière-plan et les installer au redémarrage du shell"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Agent d'association Bluetooth",
+        "desc": "Afficher des notifications pour confirmer les demandes d'association et codes Bluetooth"
       }
     },
     "display": {
@@ -536,7 +540,10 @@
             "morph": "Formes expressives évolutives",
             "trace": "Nœuds reliés avec impulsion mobile",
             "christmas": "Guirlande d'ampoules de Noël lumineuses",
-            "christmas_2": "Cadeaux emballés qui s'ouvrent sur l'espace de travail actif"
+            "christmas_2": "Cadeaux emballés qui s'ouvrent sur l'espace de travail actif",
+            "pills": "Indicateurs en pastilles minimalistes",
+            "numbers": "Indices numérotés",
+            "pacman": "Points d'arcade animés"
           },
           "name": "Espaces de travail"
         },
@@ -560,7 +567,11 @@
               "pill": "Pilule",
               "christmas": "Noël"
             },
-            "christmas": "Horloge festive avec houx et chute de neige"
+            "christmas": "Horloge festive avec houx et chute de neige",
+            "classic": "Heure et date empilées, épurées",
+            "material": "Chiffres d'accent en gras et en diagonale",
+            "badge": "Cartes segmentées en forme de capsule",
+            "pill": "Pastille d'heure colorée et compacte"
           }
         },
         "info": "Enregistrement / minuteur",
@@ -568,7 +579,8 @@
         "clock": "Horloge",
         "notifications": "Notifications",
         "usage": "Utilisation du système",
-        "microphone": "Microphone"
+        "microphone": "Microphone",
+        "dock": "Dock"
       },
       "position": {
         "title": "Position de la barre",
@@ -976,6 +988,29 @@
           "title": "Afficher le pourcentage",
           "desc": "Afficher le pourcentage du volume du microphone"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applications",
+          "desc": "Ajouter, supprimer ou réorganiser les applications affichées dans le dock de la barre",
+          "empty": "Aucune application configurée pour le dock de la barre"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "Style de fenêtre active",
+          "desc": "Choisissez l'apparence visuelle du module de fenêtre active",
+          "name": {
+            "default": "Par défaut",
+            "prism": "Prisme"
+          },
+          "default": "Bouton icône étoile avec le titre de la fenêtre active",
+          "prism": "Capsule en verre dichroïque à caustiques spectrales et onde de réfraction"
+        }
+      },
+      "height": {
+        "title": "Hauteur de la barre",
+        "desc": "Définir la hauteur de la barre en pourcentage"
       }
     },
     "theme": {
@@ -1100,7 +1135,8 @@
           "classic": "Classique",
           "grid": "Grille",
           "gallery": "Galerie"
-        }
+        },
+        "none": "Aucun fond d'écran sélectionné"
       },
       "element_opacity": {
         "title": "Opacité des éléments",
@@ -1172,6 +1208,7 @@
     },
     "file_picker": {
       "title": "Choisir une image",
+      "video_title": "Choisir une vidéo",
       "input_placeholder": "Rechercher...",
       "not_found": "Aucun fichier trouvé",
       "no_file_selected": "Aucun fichier sélectionné",
@@ -1180,6 +1217,7 @@
         "home": "Dossier personnel",
         "downloads": "Téléchargements",
         "pictures": "Images",
+        "videos": "Vidéos",
         "music": "Musique",
         "documents": "Documents"
       },
@@ -1236,7 +1274,8 @@
         "pink": "Rose",
         "flamingo": "Flamant",
         "rosewater": "Eau de rose"
-      }
+      },
+      "edit_title": "Modifier le thème personnalisé"
     },
     "wellbeing": {
       "desktop": "Bureau",
@@ -1396,7 +1435,8 @@
         "shuffle": "Mélanger les applications",
         "empty": "Aucune application configurée pour le dock",
         "enter_edit": "Modifier",
-        "exit_edit": "Quitter le mode édition"
+        "exit_edit": "Quitter le mode édition",
+        "desc": "Configurer et organiser les applications affichées dans le dock"
       },
       "picker": {
         "search": "Rechercher des applications...",
@@ -1676,7 +1716,11 @@
     "search_hint": "Saisissez pour rechercher avec {provider}",
     "tab_windows": "Fenêtres",
     "placeholder_windows": "Rechercher les fenêtres ouvertes...",
-    "window_workspace": "Espace de travail {ws}"
+    "window_workspace": "Espace de travail {ws}",
+    "calc_result": "Résultat du calcul (Entrée pour copier)",
+    "command_hint": "Saisissez une commande à exécuter",
+    "command_run": "Exécuter la commande : {cmd}",
+    "no_emojis_found": "Aucun emoji trouvé"
   },
   "calendar": {
     "loading": "Chargement...",
@@ -1850,6 +1894,20 @@
       "unpair": "Dissocier",
       "scan": "Analyser",
       "sign_in": "Se connecter"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Associer {name} ?",
+        "confirm_body": "Confirmer que le code {code} correspond à celui affiché sur {name}",
+        "authorize_body": "Autoriser {name} à s'associer à cet ordinateur ?",
+        "service_title": "Autoriser {name} à se connecter ?",
+        "service_body": "{name} souhaite accéder à un service Bluetooth",
+        "display_title": "Associer {name}",
+        "type_code": "Saisir {code} sur {name}",
+        "pin_unsupported": "{name} nécessite un code PIN. Associez-le avec bluetoothctl",
+        "accept": "Accepter",
+        "reject": "Refuser"
+      }
     }
   },
   "notifications": {
@@ -2109,7 +2167,8 @@
       "green": "Vert",
       "blue": "Bleu",
       "purple": "Violet",
-      "pink": "Rose"
+      "pink": "Rose",
+      "history": "Historique"
     }
   },
   "weather": {
@@ -2211,6 +2270,7 @@
       "music": "Musique",
       "weather": "Météo",
       "image": "Image",
+      "video": "Vidéo",
       "visualizer": "Visualiseur",
       "user": "Utilisateur",
       "usage": "Utilisation",
@@ -2289,7 +2349,8 @@
       "visualizerStyle": "Style du visualiseur",
       "updateRate": "Mises à jour par minute",
       "perMinute": "/min",
-      "showVisualizer": "Afficher le visualiseur"
+      "showVisualizer": "Afficher le visualiseur",
+      "muted": "Muet"
     },
     "align": {
       "left": "Gauche",
@@ -2356,25 +2417,6 @@
     "error_shell_qml_not_found": "Erreur : impossible de résoudre le chemin vers shell.qml dans {DIR}",
     "error_unknown_command": "Erreur : commande inconnue '{CMD}'.",
     "error_unknown_target": "Erreur : cible inconnue '{TARGET}'.",
-    "launch_help": {
-      "usage": "Utilisation : serpantinum launch <start> [arguments...]",
-      "description": "Lancer des composants autonomes directement en mode exécutable.",
-      "available_targets": "Cibles disponibles :",
-      "target_start": "Lancer l'interface de configuration initiale"
-    },
-    "msg_help": {
-      "usage": "Utilisation : serpantinum msg <commande|espace_de_travail> [arguments...]",
-      "description": "Envoyer directement des messages de disposition, d'espace de travail et de gestion des fenêtres.",
-      "available_commands": "Messages disponibles :",
-      "cmd_workspace": "Basculer vers l'espace de travail <num> (ajoutez 'move' pour déplacer la fenêtre active)",
-      "cmd_open": "Ouvrir un panneau d'interface géré (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "Basculer l'affichage d'un panneau d'interface géré",
-      "cmd_close": "Fermer toute surimpression active du shell"
-    },
-    "ipc_help": {
-      "usage": "Utilisation : serpantinum ipc call <cible> <méthode> [arguments...]",
-      "description": "Envoyer un appel IPC directement à l'instance quickshell en cours d'exécution."
-    },
     "scripts": {
       "exit": "Mettre fin à la session graphique et quitter le compositeur",
       "lock": "Activer l'écran de verrouillage",
@@ -2448,7 +2490,200 @@
       "status_log": "Journal : {path}",
       "repairing_links": "Réparation des liens de commandes de Serpantinum. Une autorisation administrateur peut être nécessaire.",
       "links_repaired": "Liens de commandes réparés.",
-      "repair_failed": "Impossible de réparer les liens de commandes."
+      "repair_failed": "Impossible de réparer les liens de commandes.",
+      "requirements_missing": "Serpantinum {version} a encore besoin de composants système qui n'ont pas pu être installés. Vérifiez les avertissements ci-dessus, puis relancez serpantinum update."
+    },
+    "timer_desc": "Démarrer, mettre en pause ou réinitialiser le minuteur",
+    "stopwatch_desc": "Démarrer, mettre en pause, enregistrer un tour ou réinitialiser le chronomètre",
+    "pomodoro_desc": "Démarrer, mettre en pause ou passer les phases pomodoro et modifier leur durée",
+    "error_invalid_duration": "Erreur : durée invalide : {VALUE}. Utilisez 25, 25m, 1h30m, 90s ou 05:00",
+    "error_stopwatch_not_running": "Erreur : le chronomètre n'est pas en marche",
+    "error_value_range": "Erreur : {VALUE} est hors limites, utilisez {MIN} à {MAX}",
+    "help": {
+      "arguments": "Arguments :",
+      "targets": "Cibles :",
+      "details": "Lancez 'serpantinum <command> --help' pour les détails d'une commande.",
+      "more": "Lancez 'serpantinum {CMD} --help' pour les détails.",
+      "start": "Démarrer ou reprendre",
+      "pause": "Mettre en pause",
+      "toggle": "Mettre en pause s'il tourne, sinon démarrer",
+      "verbose": "Afficher les informations de débogage",
+      "monitor": "Écran à utiliser",
+      "duration": "25 (minutes), 25m, 1h30m, 90s, 05:00 ou 1:30:00",
+      "notifications_clear": "Effacer toutes les notifications",
+      "launch": {
+        "start": "Lancer l'assistant de première configuration"
+      },
+      "settings": {
+        "open": "Ouvrir les paramètres, éventuellement sur un onglet et un sous-onglet",
+        "toggle": "Fermer les paramètres s'ils sont ouverts, sinon les ouvrir",
+        "close": "Fermer les paramètres"
+      },
+      "msg": {
+        "workspace": "Aller sur un espace de travail, ou y déplacer la fenêtre active avec move",
+        "number": "Raccourci pour workspace <num> [move]",
+        "open": "Ouvrir un panneau, éventuellement sur un sous-onglet",
+        "toggle": "Ouvrir un panneau, ou le fermer s'il est ouvert",
+        "close": "Fermer toute superposition ouverte",
+        "airplane": "Activer ou désactiver le mode avion (Wi-Fi et Bluetooth)",
+        "bar_autohide": "Activer ou désactiver le masquage automatique de la barre",
+        "t_launcher": "Lanceur d'applications",
+        "t_clipboard": "Historique du presse-papiers",
+        "t_network": "Gestionnaire réseau, éventuellement sur un onglet",
+        "t_volume": "Mélangeur audio et choix du périphérique",
+        "t_settings": "Paramètres, éventuellement sur un onglet",
+        "t_calendar": "Calendrier, horloge et agenda",
+        "t_music": "Commandes du lecteur multimédia",
+        "t_wallpaper": "Sélecteur de fonds d'écran",
+        "t_notifications": "Historique des notifications",
+        "t_system": "Moniteur système et commandes d'alimentation"
+      },
+      "ipc": {
+        "call": "Appeler une méthode d'une cible IPC du shell",
+        "show": "Lister les cibles IPC et leurs méthodes"
+      },
+      "config": {
+        "get": "Afficher un paramètre. Les clés imbriquées sont séparées par des points",
+        "set": "Modifier un paramètre. La valeur est lue comme JSON, sinon comme texte",
+        "dump": "Afficher tout le fichier de paramètres",
+        "path": "Afficher le chemin du fichier de paramètres",
+        "edit": "Ouvrir le fichier de paramètres dans $VISUAL ou $EDITOR"
+      },
+      "info": {
+        "notifications": "Ne pas déranger",
+        "idle": "État d'inactivité, caféine, inhibiteurs et délais des actions",
+        "dock": "Visibilité et masquage automatique du dock",
+        "sfx": "Si les sons de l'interface sont coupés",
+        "theme": "Préréglage actif, couleurs du fond d'écran, applications thémées et préréglages inclus",
+        "lang": "Langue active et langues disponibles",
+        "wallpaper": "Chemin du fond d'écran actuel",
+        "monitors": "Écrans actifs avec taille et fréquence de rafraîchissement",
+        "updates": "Version installée comparée à la dernière version",
+        "note": "Sans clé, tout le groupe est affiché en JSON."
+      },
+      "set": {
+        "dnd": "Ne pas déranger",
+        "caffeine": "Garder l'écran allumé",
+        "dock_enabled": "Afficher le dock",
+        "dock_autohide": "Masquer le dock jusqu'au survol",
+        "sfx_mute": "Couper les sons de l'interface",
+        "matugen": "Générer les couleurs à partir du fond d'écran",
+        "preset": "Appliquer un préréglage inclus et désactiver Matugen",
+        "app": "Recolorer une application avec la palette du shell",
+        "lang": "Changer la langue de l'interface",
+        "wallpaper_path": "Définir un fichier comme fond d'écran",
+        "wallpaper_pick": "Choisir un fond d'écran dans le dossier des fonds d'écran",
+        "wallpaper_playback": "Lire ou mettre en pause un fond d'écran vidéo",
+        "wallpaper_clear": "Retirer le fond d'écran",
+        "note_switch": "Les interrupteurs sans valeur basculent.",
+        "note_screen": "L'écran est un nom de moniteur. Sans lui, tous les écrans changent.",
+        "note_transition": "Transitions : fade (par défaut), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "Lancer une action d'inactivité maintenant",
+        "firstlaunch": "Lancer la première configuration, ou la réinitialiser pour qu'elle se relance",
+        "theme_reload": "Recharger les couleurs",
+        "theme_generate": "Générer des couleurs à partir d'une image. Le schéma est un schéma Matugen comme scheme-tonal-spot"
+      },
+      "timer": {
+        "start": "Démarrer ou reprendre. Avec une durée, lance un nouveau compte à rebours",
+        "reset": "Arrêter et revenir à la durée prédéfinie",
+        "set": "Arrêter et définir une nouvelle durée prédéfinie sans démarrer",
+        "status": "Afficher l'état en JSON, ou une clé : running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "Enregistrer un tour. Échoue si le chronomètre ne tourne pas",
+        "reset": "Arrêter et effacer le temps et les tours",
+        "status": "Afficher l'état en JSON, ou une clé : running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "Démarrer ou reprendre la phase en cours",
+        "skip": "Terminer la phase en cours et passer à la suivante",
+        "work": "Durée de concentration en minutes",
+        "short": "Durée de la pause courte en minutes",
+        "long": "Durée de la pause longue en minutes",
+        "sessions": "Sessions de concentration avant une pause longue",
+        "status": "Afficher l'état en JSON, ou une clé : running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "Verrouiller tout de suite, sans l'animation d'introduction",
+        "reauth": "Relancer la vérification du mot de passe et de l'empreinte sur l'écran de verrouillage"
+      },
+      "redactor": {
+        "open": "Ouvrir l'éditeur, éventuellement sur un écran avec un widget sélectionné"
+      },
+      "lock_redactor": {
+        "toggle": "Fermer l'éditeur s'il est ouvert, sinon l'ouvrir (par défaut)",
+        "open": "Ouvrir l'éditeur, éventuellement sur un écran",
+        "close": "Fermer l'éditeur"
+      },
+      "volume": {
+        "raise": "Augmenter le volume de sortie de 5%",
+        "lower": "Baisser le volume de sortie de 5%",
+        "mute": "Couper ou rétablir le son de sortie",
+        "mic_raise": "Augmenter le volume du micro de 5%",
+        "mic_lower": "Baisser le volume du micro de 5%",
+        "mic_mute": "Couper ou rétablir le micro"
+      },
+      "brightness": {
+        "get": "Afficher la luminosité en pourcentage (par défaut)",
+        "set": "Définir la luminosité en pourcentage",
+        "raise": "Augmenter la luminosité de 5%",
+        "lower": "Baisser la luminosité de 5%",
+        "backend": "Afficher le backend : backlight, ddc ou none"
+      },
+      "weather": {
+        "current_temp": "Afficher la température actuelle",
+        "current_icon": "Afficher l'icône de la météo actuelle",
+        "current_hex": "Afficher la couleur de la météo actuelle",
+        "temp": "Afficher la température maximale du jour",
+        "icon": "Afficher l'icône des prévisions du jour",
+        "hex": "Afficher la couleur des prévisions du jour",
+        "json": "Afficher les prévisions en JSON, en les actualisant si elles sont anciennes",
+        "getdata": "Télécharger de nouvelles prévisions",
+        "nav": "Afficher le jour suivant ou précédent des prévisions",
+        "view_listener": "Afficher le jour de prévision affiché maintenant et à chaque changement",
+        "unit": "Unité de température : °C, °F ou K",
+        "location": "Utiliser ces coordonnées au lieu de la position enregistrée"
+      },
+      "location": {
+        "refresh": "Rechercher à nouveau la position au lieu d'utiliser celle enregistrée"
+      },
+      "location_manual": {
+        "coords": "Enregistrer ces coordonnées, trouver le lieu et le fuseau horaire, et actualiser la météo"
+      },
+      "screenshot": {
+        "full": "Capturer tout de suite l'écran actif",
+        "edit": "Ouvrir la capture dans l'éditeur Satty",
+        "record": "Démarrer ou arrêter un enregistrement d'écran",
+        "scan_qr": "Chercher des codes QR dans la zone sélectionnée",
+        "ocr": "Copier le texte de la zone sélectionnée",
+        "color_picker": "Ouvrir la pipette",
+        "geometry": "Zone à capturer",
+        "backend": "Backend d'enregistrement",
+        "desk_vol": "Volume du son du bureau dans les enregistrements",
+        "desk_mute": "Couper le son du bureau dans les enregistrements",
+        "mic_vol": "Volume du micro dans les enregistrements",
+        "mic_mute": "Couper le micro dans les enregistrements",
+        "mic_dev": "Micro à enregistrer",
+        "copy_color": "Copier une couleur et l'afficher dans une notification",
+        "color_formats": "Autres formats de cette couleur à afficher dans la notification",
+        "quiet": "Copier la couleur sans notification",
+        "source": "Recadrer cette image déjà capturée au lieu de recapturer",
+        "crop": "Zone de l'image source à garder",
+        "logical_size": "Taille d'écran à laquelle se rapporte la zone de recadrage",
+        "note": "Sans option, la sélection de zone s'ouvre."
+      },
+      "gamma": {
+        "set": "Définir la température (1000-10000 K). Avec auto, c'est la température de nuit du programme jour et nuit",
+        "apply": "Modifier plusieurs sorties à la fois. L'action est une température, reset ou auto:<température de nuit>",
+        "reset": "Revenir à 6500 K et désactiver le programme",
+        "status": "Afficher running ou stopped",
+        "start": "Démarrer serpantinum-gamma s'il ne tourne pas",
+        "stop": "Arrêter serpantinum-gamma",
+        "note_output": "Sans sortie, toutes les sorties changent.",
+        "note_schedule": "Sans coordonnées, ou avec 0 0, le programme passe en nuit à 19:00 et en jour à 06:30."
+      }
     }
   },
   "daemon": {
@@ -2471,11 +2706,6 @@
       "status_running": "Le démon Serpantinum est en cours d'exécution (PID : {PID}).",
       "status_stopped": "Le démon Serpantinum n'est pas en cours d'exécution.",
       "unknown_arg": "Argument inconnu : {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects est toujours activé",
-      "body": "Serpantinum dispose désormais de son propre moteur audio, et EasyEffects peut interférer avec lui. Si vous utilisiez EasyEffects uniquement pour Serpantinum, empêchez-le de démarrer à l'ouverture de session."
     }
   },
   "installer": {
@@ -2654,7 +2884,8 @@
       "sddm_no_backend": "Ni Xorg ni un compositeur Wayland compatible pour l'écran de connexion (kwin_wayland/weston) n'ont été trouvés dans /usr/local/bin, /usr/bin ou /bin.",
       "sddm_skipped": "Configuration de SDDM ignorée : aucun serveur d'affichage ni compositeur d'écran de connexion utilisable trouvé. Le gestionnaire de connexion actuel reste inchangé.",
       "waiting_lock": "En attente de la fin d'une mise à jour en arrière-plan...",
-      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer."
+      "links_failed": "Impossible de créer les liens de commandes dans {dir}. Exécutez serpantinum update pour les réparer.",
+      "keyboard_options_lost": "Impossible de conserver ces options du clavier : {options}"
     },
     "audio": {
       "building": "Aucun moteur audio précompilé pour ce système, compilation depuis les sources...",
@@ -2729,6 +2960,9 @@
       "sudo_cancelled": "L'authentification administrateur a échoué ou a été annulée.",
       "lock_failed": "Impossible d'acquérir le verrou de mise à jour.",
       "system_done": "Étapes système de mise à jour terminées."
+    },
+    "service": {
+      "network_conflict": "Configuration de NetworkManager ignorée car un autre service réseau est déjà actif ou activé ({services})."
     }
   },
   "datetime": {
@@ -2884,17 +3118,29 @@
     "cancel": "Annuler"
   },
   "osd": {
-    "keyboard_layout": "Disposition du clavier"
+    "keyboard_layout": "Disposition du clavier",
+    "airplane_mode": "Mode avion",
+    "capslock": "Verr. maj.",
+    "numlock": "Verr. num.",
+    "on": "Activé",
+    "off": "Désactivé"
   },
   "whatsnew": {
     "title": "Nouveautés",
     "exit": "Quitter",
     "notes": {
-      "wellbeing_widget": "Widget de bureau Bien-être avec variantes par défaut, compacte, cercle et semaine",
-      "weather_widget": "Affichage météo Material et widget météo complet redessiné",
-      "christmas": "Décorations de Noël sur le calendrier, le temps de fonctionnement et le widget musique avec pochette",
-      "lockscreen_editor": "Éditeur d'écran de verrouillage : duplication, opacité du fond seul et déplacement aux flèches",
-      "preset_fonts": "Les préréglages de la communauté incluent désormais leur police quand Serpantinum ne la fournit pas"
+      "cli_timers": "Commandes minuteur, chronomètre et Pomodoro dans la CLI",
+      "cli_help": "--help traduit pour chaque commande serpantinum",
+      "bangla": "Traduction en bengali",
+      "fixes": "Corrections de bugs et améliorations des performances"
+    },
+    "christmas": {
+      "question": "Appliquer le préréglage de Noël ?",
+      "description": "Des couleurs festives, un fond d'écran enneigé et des décorations dans tout le shell. Vous pouvez revenir en arrière à tout moment dans les paramètres.",
+      "applied": "Joyeux Noël !",
+      "yes": "Oui, rendre festif",
+      "title": "Mise à jour de Noël",
+      "no": "Non merci"
     }
   }
 }

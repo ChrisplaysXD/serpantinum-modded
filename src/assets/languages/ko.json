@@ -393,6 +393,10 @@
       "auto_update": {
         "title": "자동 업데이트",
         "desc": "백그라운드에서 업데이트를 다운로드하고 셸이 재시작될 때 설치합니다"
+      },
+      "bluetooth_pairing_agent": {
+        "title": "Bluetooth 페어링 에이전트",
+        "desc": "Bluetooth 페어링 요청과 패스키를 확인하는 알림 표시"
       }
     },
     "display": {
@@ -536,7 +540,10 @@
             "morph": "표현력 있게 변형되는 도형",
             "trace": "펄스가 흐르는 연결된 노드",
             "christmas": "빛나는 크리스마스 전구 가랜드",
-            "christmas_2": "활성 작업 공간에서 열리는 포장된 선물"
+            "christmas_2": "활성 작업 공간에서 열리는 포장된 선물",
+            "pills": "미니멀한 알약 표시기",
+            "numbers": "번호가 매겨진 인덱스",
+            "pacman": "애니메이션 아케이드 점"
           },
           "name": "작업 공간"
         },
@@ -560,7 +567,11 @@
               "pill": "알약",
               "christmas": "크리스마스"
             },
-            "christmas": "호랑가시나무와 눈이 내리는 축제 시계"
+            "christmas": "호랑가시나무와 눈이 내리는 축제 시계",
+            "classic": "깔끔하게 쌓인 시간과 날짜",
+            "material": "대각선 굵은 강조 숫자",
+            "badge": "알약 모양의 분할 카드",
+            "pill": "간결한 컬러 시간 알약"
           }
         },
         "info": "녹화/타이머",
@@ -568,7 +579,8 @@
         "clock": "시계",
         "notifications": "알림",
         "usage": "시스템 사용량",
-        "microphone": "마이크"
+        "microphone": "마이크",
+        "dock": "도크"
       },
       "position": {
         "title": "바 위치",
@@ -976,6 +988,29 @@
           "title": "백분율 표시",
           "desc": "마이크 볼륨 백분율 표시"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "애플리케이션",
+          "desc": "바 도크에 표시되는 애플리케이션을 추가, 제거하거나 순서를 변경합니다",
+          "empty": "바 도크에 구성된 애플리케이션이 없습니다"
+        }
+      },
+      "focus": {
+        "style": {
+          "title": "포커스 스타일",
+          "desc": "활성 창 모듈의 시각적 스타일을 선택합니다",
+          "name": {
+            "default": "기본",
+            "prism": "프리즘"
+          },
+          "default": "별 아이콘 버튼과 활성 창 제목",
+          "prism": "스펙트럼 커스틱과 굴절 파동이 흐르는 다이크로익 유리 캡슐"
+        }
+      },
+      "height": {
+        "title": "바 높이",
+        "desc": "바의 높이를 백분율로 설정합니다"
       }
     },
     "theme": {
@@ -1100,7 +1135,8 @@
           "classic": "클래식",
           "grid": "그리드",
           "gallery": "갤러리"
-        }
+        },
+        "none": "선택된 배경화면 없음"
       },
       "element_opacity": {
         "title": "요소 불투명도",
@@ -1172,6 +1208,7 @@
     },
     "file_picker": {
       "title": "이미지 선택",
+      "video_title": "동영상 선택",
       "input_placeholder": "검색...",
       "not_found": "파일을 찾을 수 없습니다",
       "no_file_selected": "선택된 파일 없음",
@@ -1180,6 +1217,7 @@
         "home": "홈",
         "downloads": "다운로드",
         "pictures": "사진",
+        "videos": "동영상",
         "music": "음악",
         "documents": "문서"
       },
@@ -1236,7 +1274,8 @@
         "pink": "Pink",
         "flamingo": "Flamingo",
         "rosewater": "Rosewater"
-      }
+      },
+      "edit_title": "사용자 지정 테마 편집"
     },
     "wellbeing": {
       "desktop": "데스크톱",
@@ -1396,7 +1435,8 @@
         "shuffle": "앱 셔플",
         "empty": "독에 구성된 애플리케이션이 없습니다",
         "enter_edit": "편집 모드 시작",
-        "exit_edit": "편집 모드 종료"
+        "exit_edit": "편집 모드 종료",
+        "desc": "독에 표시되는 애플리케이션을 설정하고 정리합니다"
       },
       "picker": {
         "search": "앱 검색...",
@@ -1676,7 +1716,11 @@
     "search_hint": "입력하여 {provider}에서 검색",
     "tab_windows": "창",
     "placeholder_windows": "열린 창 검색...",
-    "window_workspace": "작업 공간 {ws}"
+    "window_workspace": "작업 공간 {ws}",
+    "calc_result": "계산 결과 (Enter를 눌러 복사)",
+    "command_hint": "실행할 명령어를 입력하세요",
+    "command_run": "명령어 실행: {cmd}",
+    "no_emojis_found": "이모지를 찾을 수 없습니다"
   },
   "calendar": {
     "loading": "불러오는 중...",
@@ -1850,6 +1894,20 @@
       "unpair": "페어링 해제",
       "scan": "검색",
       "sign_in": "로그인"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name}와(과) 페어링할까요?",
+        "confirm_body": "코드 {code}이(가) {name}에 표시된 코드와 일치하는지 확인하세요",
+        "authorize_body": "{name}이(가) 이 컴퓨터와 페어링하도록 허용할까요?",
+        "service_title": "{name}의 연결을 허용할까요?",
+        "service_body": "{name}이(가) Bluetooth 서비스에 접근하려 합니다",
+        "display_title": "{name}와(과) 페어링",
+        "type_code": "{name}에서 {code}을(를) 입력하세요",
+        "pin_unsupported": "{name}에는 PIN 코드가 필요합니다. bluetoothctl로 페어링하세요",
+        "accept": "수락",
+        "reject": "거부"
+      }
     }
   },
   "notifications": {
@@ -2109,7 +2167,8 @@
       "green": "초록",
       "blue": "파랑",
       "purple": "보라",
-      "pink": "분홍"
+      "pink": "분홍",
+      "history": "기록"
     }
   },
   "weather": {
@@ -2211,6 +2270,7 @@
       "music": "음악",
       "weather": "날씨",
       "image": "이미지",
+      "video": "동영상",
       "visualizer": "시각화 도구",
       "user": "사용자",
       "usage": "사용량",
@@ -2289,7 +2349,8 @@
       "visualizerStyle": "비주얼라이저 스타일",
       "updateRate": "분당 업데이트",
       "perMinute": "/분",
-      "showVisualizer": "비주얼라이저 표시"
+      "showVisualizer": "비주얼라이저 표시",
+      "muted": "음소거"
     },
     "align": {
       "left": "왼쪽",
@@ -2356,25 +2417,6 @@
     "error_shell_qml_not_found": "오류: {DIR}에서 shell.qml 경로를 찾을 수 없습니다",
     "error_unknown_command": "오류: 알 수 없는 명령 '{CMD}'.",
     "error_unknown_target": "오류: 알 수 없는 대상 '{TARGET}'.",
-    "launch_help": {
-      "usage": "사용법: serpantinum launch <start> [인자...]",
-      "description": "독립 실행 컴포넌트를 러너 모드로 바로 실행합니다.",
-      "available_targets": "사용 가능한 대상:",
-      "target_start": "초기 설정 인터페이스를 실행합니다"
-    },
-    "msg_help": {
-      "usage": "사용법: serpantinum msg <명령|작업공간> [인자...]",
-      "description": "레이아웃, 작업 공간, 창 관리 메시지를 직접 전송합니다.",
-      "available_commands": "사용 가능한 메시지:",
-      "cmd_workspace": "<num>번 작업 공간으로 전환합니다 ('move'를 덧붙이면 활성 창도 함께 이동)",
-      "cmd_open": "관리되는 UI 패널을 엽니다 (network, guide, wallpaper, applauncher)",
-      "cmd_toggle": "관리되는 UI 패널을 토글합니다",
-      "cmd_close": "활성화된 셸 오버레이를 닫습니다"
-    },
-    "ipc_help": {
-      "usage": "사용법: serpantinum ipc call <대상> <메서드> [인자...]",
-      "description": "실행 중인 quickshell 인스턴스에 IPC 호출을 직접 전송합니다."
-    },
     "scripts": {
       "exit": "그래픽 세션을 종료하고 컴포지터를 빠져나갑니다",
       "lock": "잠금 화면을 활성화합니다",
@@ -2448,7 +2490,200 @@
       "status_log": "로그: {path}",
       "repairing_links": "Serpantinum 명령 링크를 복구하는 중입니다. 관리자 권한이 필요할 수 있습니다.",
       "links_repaired": "명령 링크를 복구했습니다.",
-      "repair_failed": "명령 링크를 복구할 수 없습니다."
+      "repair_failed": "명령 링크를 복구할 수 없습니다.",
+      "requirements_missing": "Serpantinum {version}에 설치되지 않은 시스템 구성 요소가 아직 필요합니다. 위의 경고를 확인한 뒤 serpantinum update를 다시 실행하세요."
+    },
+    "timer_desc": "카운트다운 타이머 시작, 일시정지 또는 초기화",
+    "stopwatch_desc": "스톱워치 시작, 일시정지, 랩 기록 또는 초기화",
+    "pomodoro_desc": "뽀모도로 단계 시작, 일시정지 또는 건너뛰기 및 길이 변경",
+    "error_invalid_duration": "오류: 잘못된 시간: {VALUE}. 25, 25m, 1h30m, 90s 또는 05:00 형식을 사용하세요",
+    "error_stopwatch_not_running": "오류: 스톱워치가 실행 중이 아닙니다",
+    "error_value_range": "오류: {VALUE}이(가) 범위를 벗어났습니다. {MIN}~{MAX}를 사용하세요",
+    "help": {
+      "arguments": "인수:",
+      "targets": "대상:",
+      "details": "명령의 자세한 내용은 'serpantinum <command> --help'를 실행하세요.",
+      "more": "자세한 내용은 'serpantinum {CMD} --help'를 실행하세요.",
+      "start": "시작 또는 재개",
+      "pause": "일시 정지",
+      "toggle": "실행 중이면 일시 정지, 아니면 시작",
+      "verbose": "디버그 출력 표시",
+      "monitor": "사용할 모니터",
+      "duration": "25 (분), 25m, 1h30m, 90s, 05:00 또는 1:30:00",
+      "notifications_clear": "모든 알림 지우기",
+      "launch": {
+        "start": "초기 설정 마법사 실행"
+      },
+      "settings": {
+        "open": "설정 열기 (탭과 하위 탭 지정 가능)",
+        "toggle": "설정이 열려 있으면 닫고, 아니면 열기",
+        "close": "설정 닫기"
+      },
+      "msg": {
+        "workspace": "작업 공간으로 전환하거나 move로 활성 창을 그곳으로 이동",
+        "number": "workspace <num> [move]의 줄임",
+        "open": "패널 열기 (하위 탭 지정 가능)",
+        "toggle": "패널 열기, 열려 있으면 닫기",
+        "close": "열린 오버레이 닫기",
+        "airplane": "비행기 모드 전환 (Wi-Fi 및 Bluetooth)",
+        "bar_autohide": "바 자동 숨김 전환",
+        "t_launcher": "앱 실행기",
+        "t_clipboard": "클립보드 기록",
+        "t_network": "네트워크 관리자 (탭 지정 가능)",
+        "t_volume": "오디오 믹서와 장치 선택",
+        "t_settings": "설정 (탭 지정 가능)",
+        "t_calendar": "캘린더, 시계, 일정",
+        "t_music": "미디어 플레이어 제어",
+        "t_wallpaper": "배경화면 선택기",
+        "t_notifications": "알림 기록",
+        "t_system": "시스템 모니터와 전원 제어"
+      },
+      "ipc": {
+        "call": "셸 IPC 대상의 메서드 호출",
+        "show": "IPC 대상과 메서드 목록 표시"
+      },
+      "config": {
+        "get": "설정 출력. 중첩된 키는 점으로 구분",
+        "set": "설정 변경. 값은 JSON으로, 안 되면 텍스트로 읽음",
+        "dump": "설정 파일 전체 출력",
+        "path": "설정 파일 경로 출력",
+        "edit": "설정 파일을 $VISUAL 또는 $EDITOR로 열기"
+      },
+      "info": {
+        "notifications": "방해 금지",
+        "idle": "유휴 상태, 카페인, 억제 요인, 동작별 시간 제한",
+        "dock": "Dock 표시와 자동 숨김",
+        "sfx": "인터페이스 소리가 음소거되었는지",
+        "theme": "활성 프리셋, 배경화면 색상, 테마 적용 앱, 기본 제공 프리셋",
+        "lang": "현재 언어와 사용 가능한 언어",
+        "wallpaper": "현재 배경화면 경로",
+        "monitors": "크기와 주사율을 포함한 활성 모니터",
+        "updates": "설치된 버전과 최신 릴리스 비교",
+        "note": "키가 없으면 그룹 전체를 JSON으로 출력합니다."
+      },
+      "set": {
+        "dnd": "방해 금지",
+        "caffeine": "화면 꺼짐 방지",
+        "dock_enabled": "Dock 표시",
+        "dock_autohide": "마우스를 올릴 때까지 Dock 숨기기",
+        "sfx_mute": "인터페이스 소리 음소거",
+        "matugen": "배경화면에서 색상 생성",
+        "preset": "기본 제공 프리셋을 적용하고 Matugen 끄기",
+        "app": "셸 팔레트로 앱 색상 바꾸기",
+        "lang": "인터페이스 언어 변경",
+        "wallpaper_path": "파일을 배경화면으로 설정",
+        "wallpaper_pick": "배경화면 폴더에서 배경화면 고르기",
+        "wallpaper_playback": "동영상 배경화면 재생 또는 일시 정지",
+        "wallpaper_clear": "배경화면 제거",
+        "note_switch": "값이 없는 스위치는 전환됩니다.",
+        "note_screen": "화면은 모니터 이름입니다. 없으면 모든 모니터가 바뀝니다.",
+        "note_transition": "전환 효과: fade (기본값), wipe, circle, swipe, paint, wave, blinds, clock, hex, ink."
+      },
+      "trigger": {
+        "idle": "유휴 동작을 지금 실행",
+        "firstlaunch": "초기 설정을 실행하거나 다시 실행되도록 초기화",
+        "theme_reload": "색상 다시 불러오기",
+        "theme_generate": "이미지에서 색상 생성. 스킴은 scheme-tonal-spot 같은 Matugen 스킴"
+      },
+      "timer": {
+        "start": "시작 또는 재개. 시간을 주면 새 카운트다운 시작",
+        "reset": "정지하고 설정된 시간으로 되돌리기",
+        "set": "시작하지 않고 정지한 뒤 새 시간 설정",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, remaining, remainingMs, preset, presetMs"
+      },
+      "stopwatch": {
+        "lap": "랩 기록. 스톱워치가 실행 중이 아니면 실패",
+        "reset": "정지하고 시간과 랩 지우기",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, elapsed, elapsedMs, laps"
+      },
+      "pomodoro": {
+        "start": "현재 단계 시작 또는 재개",
+        "skip": "현재 단계를 끝내고 다음으로 이동",
+        "work": "집중 시간 (분)",
+        "short": "짧은 휴식 시간 (분)",
+        "long": "긴 휴식 시간 (분)",
+        "sessions": "긴 휴식 전 집중 세션 수",
+        "status": "상태를 JSON으로, 또는 키 하나만 출력: running, phase, remaining, remainingMs, session, work, short, long, sessions"
+      },
+      "lock": {
+        "static": "시작 애니메이션 없이 바로 잠그기",
+        "reauth": "잠금 화면에서 비밀번호와 지문 확인 다시 시작"
+      },
+      "redactor": {
+        "open": "편집기 열기 (모니터와 선택할 위젯 지정 가능)"
+      },
+      "lock_redactor": {
+        "toggle": "편집기가 열려 있으면 닫고, 아니면 열기 (기본값)",
+        "open": "편집기 열기 (모니터 지정 가능)",
+        "close": "편집기 닫기"
+      },
+      "volume": {
+        "raise": "출력 볼륨 5% 높이기",
+        "lower": "출력 볼륨 5% 낮추기",
+        "mute": "출력 음소거 전환",
+        "mic_raise": "마이크 볼륨 5% 높이기",
+        "mic_lower": "마이크 볼륨 5% 낮추기",
+        "mic_mute": "마이크 음소거 전환"
+      },
+      "brightness": {
+        "get": "밝기를 퍼센트로 출력 (기본값)",
+        "set": "밝기를 퍼센트로 설정",
+        "raise": "밝기 5% 높이기",
+        "lower": "밝기 5% 낮추기",
+        "backend": "백엔드 출력: backlight, ddc 또는 none"
+      },
+      "weather": {
+        "current_temp": "현재 기온 출력",
+        "current_icon": "현재 날씨 아이콘 출력",
+        "current_hex": "현재 날씨 색상 출력",
+        "temp": "오늘 최고 기온 출력",
+        "icon": "오늘 예보 아이콘 출력",
+        "hex": "오늘 예보 색상 출력",
+        "json": "예보를 JSON으로 출력하고, 오래되었으면 새로 고침",
+        "getdata": "새 예보 내려받기",
+        "nav": "예보의 다음 날 또는 이전 날 표시",
+        "view_listener": "표시 중인 예보 날짜를 지금과 바뀔 때마다 출력",
+        "unit": "온도 단위: °C, °F 또는 K",
+        "location": "저장된 위치 대신 이 좌표 사용"
+      },
+      "location": {
+        "refresh": "저장된 위치 대신 위치를 다시 찾기"
+      },
+      "location_manual": {
+        "coords": "이 좌표를 저장하고 장소와 시간대를 찾아 날씨 새로 고침"
+      },
+      "screenshot": {
+        "full": "포커스된 모니터를 바로 캡처",
+        "edit": "캡처를 Satty 편집기로 열기",
+        "record": "화면 녹화 시작 또는 중지",
+        "scan_qr": "선택 영역에서 QR 코드 스캔",
+        "ocr": "선택 영역의 텍스트 복사",
+        "color_picker": "색상 선택기 열기",
+        "geometry": "캡처할 영역",
+        "backend": "녹화 백엔드",
+        "desk_vol": "녹화 시 데스크톱 오디오 볼륨",
+        "desk_mute": "녹화 시 데스크톱 오디오 음소거",
+        "mic_vol": "녹화 시 마이크 볼륨",
+        "mic_mute": "녹화 시 마이크 음소거",
+        "mic_dev": "녹음할 마이크",
+        "copy_color": "색상을 복사하고 알림에 표시",
+        "color_formats": "알림에 표시할 그 색상의 다른 형식",
+        "quiet": "알림 없이 색상 복사",
+        "source": "다시 캡처하지 않고 이미 캡처한 이 이미지를 자르기",
+        "crop": "남길 원본 이미지 영역",
+        "logical_size": "자르기 영역의 기준이 되는 화면 크기",
+        "note": "옵션이 없으면 영역 선택이 열립니다."
+      },
+      "gamma": {
+        "set": "색온도 설정 (1000-10000 K). auto이면 주야간 일정의 야간 색온도",
+        "apply": "여러 출력을 한 번에 변경. 동작은 색온도, reset 또는 auto:<야간 색온도>",
+        "reset": "6500 K로 되돌리고 일정 끄기",
+        "status": "running 또는 stopped 출력",
+        "start": "serpantinum-gamma가 실행 중이 아니면 시작",
+        "stop": "serpantinum-gamma 중지",
+        "note_output": "출력이 없으면 모든 출력이 바뀝니다.",
+        "note_schedule": "좌표가 없거나 0 0이면 일정은 19:00에 야간으로, 06:30에 주간으로 바뀝니다."
+      }
     }
   },
   "daemon": {
@@ -2471,11 +2706,6 @@
       "status_running": "Serpantinum 데몬이 실행 중입니다 (PID: {PID}).",
       "status_stopped": "Serpantinum 데몬이 실행 중이 아닙니다.",
       "unknown_arg": "알 수 없는 인자: {ARG}"
-    },
-    "app_name": "Serpantinum",
-    "easyeffects": {
-      "title": "EasyEffects가 아직 활성화되어 있습니다",
-      "body": "이제 Serpantinum에 자체 오디오 엔진이 있으며 EasyEffects가 이를 방해할 수 있습니다. EasyEffects를 Serpantinum 용도로만 사용했다면 로그인 시 자동으로 시작되지 않도록 하세요."
     }
   },
   "installer": {
@@ -2672,7 +2902,8 @@
       "sddm_no_backend": "/usr/local/bin, /usr/bin, /bin에서 Xorg와 로그인 화면용으로 지원되는 Wayland 컴포지터(kwin_wayland/weston)를 모두 찾을 수 없습니다.",
       "sddm_skipped": "SDDM 설정을 건너뜁니다. 사용 가능한 디스플레이 서버 또는 로그인 컴포지터를 찾을 수 없습니다. 현재 디스플레이 매니저는 변경되지 않습니다.",
       "waiting_lock": "백그라운드 업데이트가 완료되기를 기다리는 중...",
-      "links_failed": "{dir}에 명령 링크를 만들 수 없습니다. serpantinum update를 실행해 복구하세요."
+      "links_failed": "{dir}에 명령 링크를 만들 수 없습니다. serpantinum update를 실행해 복구하세요.",
+      "keyboard_options_lost": "다음 키보드 옵션을 유지하지 못했습니다: {options}"
     },
     "audio": {
       "building": "이 시스템용 사전 빌드 오디오 엔진이 없어 소스에서 빌드하는 중...",
@@ -2729,6 +2960,9 @@
       "sudo_cancelled": "관리자 인증에 실패했거나 취소되었습니다.",
       "lock_failed": "업데이트 잠금을 획득할 수 없습니다.",
       "system_done": "시스템 업데이트 단계가 완료되었습니다."
+    },
+    "service": {
+      "network_conflict": "다른 네트워크 서비스가 이미 활성 상태이거나 활성화되어 있어 NetworkManager 설정을 건너뜁니다 ({services})."
     }
   },
   "datetime": {
@@ -2884,17 +3118,29 @@
     "cancel": "취소"
   },
   "osd": {
-    "keyboard_layout": "키보드 레이아웃"
+    "keyboard_layout": "키보드 레이아웃",
+    "airplane_mode": "비행기 모드",
+    "capslock": "Caps Lock",
+    "numlock": "Num Lock",
+    "on": "켜짐",
+    "off": "꺼짐"
   },
   "whatsnew": {
     "title": "새로운 기능",
     "exit": "나가기",
     "notes": {
-      "wellbeing_widget": "기본, 컴팩트, 원형, 주간 형태를 갖춘 사용 시간 데스크톱 위젯",
-      "weather_widget": "Material 날씨 화면과 새롭게 디자인된 전체 날씨 위젯",
-      "christmas": "캘린더, 가동 시간, 커버 음악 위젯의 크리스마스 장식",
-      "lockscreen_editor": "잠금 화면 편집기: 복제, 배경 전용 불투명도, 화살표 키로 위치 조정",
-      "preset_fonts": "Serpantinum에 포함되지 않은 글꼴은 이제 커뮤니티 프리셋에 함께 포함됩니다"
+      "cli_timers": "CLI에 타이머, 스톱워치, 뽀모도로 명령 추가",
+      "cli_help": "모든 serpantinum 명령의 --help 번역",
+      "bangla": "벵골어 번역",
+      "fixes": "버그 수정 및 성능 개선"
+    },
+    "christmas": {
+      "question": "크리스마스 프리셋을 적용할까요?",
+      "description": "셸 전체에 적용되는 축제 분위기의 색상, 눈 덮인 배경화면, 장식입니다. 설정에서 언제든지 되돌릴 수 있습니다.",
+      "applied": "메리 크리스마스!",
+      "yes": "네, 축제 분위기로 만들기",
+      "title": "크리스마스 업데이트",
+      "no": "괜찮아요"
     }
   }
 }

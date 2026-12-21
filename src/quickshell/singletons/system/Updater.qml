@@ -35,18 +35,16 @@ Singleton {
     property bool _started: false
     property string _lastNotifiedKey: ""
 
-    readonly property string engineScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string engineScript: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/scripts/update/engine.py")
         : ""
-    readonly property string terminalScript: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string terminalScript: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/scripts/update/open_terminal.sh")
         : ""
-    readonly property string cliPath: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+    readonly property string cliPath: Caching.serpantinumDir
         ? (Caching.serpantinumDir + "/../bin/serpantinum")
         : "serpantinum"
-    readonly property string updateStateDir: (typeof Caching !== "undefined")
-        ? (Caching.stateDir + "/update")
-        : ""
+    readonly property string updateStateDir: (Caching.stateDir + "/update")
     readonly property int checkIntervalMs: {
         let raw = Quickshell.env("SERPANTINUM_UPDATE_CHECK_INTERVAL");
         let secs = raw ? parseFloat(raw) : 3600;
@@ -99,7 +97,7 @@ Singleton {
     }
 
     function _openAboutTab() {
-        let serpDir = (typeof Caching !== "undefined" && Caching.serpantinumDir) ? Caching.serpantinumDir : "";
+        let serpDir = Caching.serpantinumDir ? Caching.serpantinumDir : "";
         if (serpDir) {
             Quickshell.execDetached(["bash", "-c", "[ -f \"$1/scripts/settings.sh\" ] && exec bash \"$1/scripts/settings.sh\" open about", "_", serpDir]);
         }
@@ -292,7 +290,7 @@ Singleton {
     }
 
     function launcherTerminalCommand() {
-        let launcher = (typeof Config !== "undefined" && Config.rawSettings) ? Config.rawSettings.launcher : null;
+        let launcher = Config.rawSettings ? Config.rawSettings.launcher : null;
         if (launcher && launcher.terminalCommand !== undefined && launcher.terminalCommand !== null) {
             return String(launcher.terminalCommand);
         }
@@ -302,6 +300,7 @@ Singleton {
     function openTerminalUpdate() {
         if (!root.terminalScript || terminalProc.running) return;
         root.terminalMissing = false;
+        terminalProc.environment = AppMatcher.launchEnvironment;
         terminalProc.command = [
             "bash",
             root.terminalScript,
@@ -331,16 +330,34 @@ Singleton {
         }
     }
 
+    function _scheduleDelayFromTimestamp(rawText) {
+        let txt = rawText ? String(rawText).trim() : "";
+        let lastTs = txt !== "" ? parseFloat(txt) : NaN;
+        if (isNaN(lastTs) || lastTs <= 0) {
+            initialDelayTimer.interval = 1500;
+        } else {
+            let remaining = Math.max(0, root.checkIntervalMs - (Date.now() - lastTs * 1000));
+            initialDelayTimer.interval = Math.max(1500, Math.round(remaining));
+        }
+        initialDelayTimer.running = true;
+    }
+
     function scheduleInitialCheck() {
-        if (!root.engineScript || checkDelayProc.running) return;
-        checkDelayProc.running = true;
+        if (!root.engineScript) return;
+        if (!root.updateStateDir) {
+            initialDelayTimer.interval = 1500;
+            initialDelayTimer.running = true;
+            return;
+        }
+        lastCheckFileView.reload();
+        lastCheckFileView.text();
     }
 
     Component.onCompleted: root.start()
 
     FileView {
         id: pkgVersionFileView
-        path: (typeof Caching !== "undefined" && Caching.serpantinumDir ? Caching.serpantinumDir : "") + "/version.txt"
+        path: (Caching.serpantinumDir ? Caching.serpantinumDir : "") + "/version.txt"
         onFileChanged: pkgVersionFileView.reload()
         onLoaded: {
             let content = this.text();
@@ -355,7 +372,7 @@ Singleton {
 
     FileView {
         id: versionFileView
-        path: (typeof Caching !== "undefined" ? Caching.stateDir : "") + "/version"
+        path: Caching.stateDir + "/version"
         onFileChanged: versionFileView.reload()
         onLoaded: {
             let content = this.text();
@@ -387,7 +404,7 @@ Singleton {
             try {
                 let parsed = JSON.parse(raw);
                 root.applyStatusObject(parsed);
-            } catch (e) {}
+            } catch (e) { console.warn("Updater: parsing status file failed", e); }
         }
     }
 
@@ -401,14 +418,36 @@ Singleton {
         }
     }
 
+    FileView {
+        id: activationFileView
+        path: root.updateStateDir ? (root.updateStateDir + "/activation.json") : ""
+        preload: false
+        printErrors: false
+        onLoaded: {
+            if (root.engineScript) {
+                confirmProc.running = true;
+            }
+        }
+    }
+
+    FileView {
+        id: lastCheckFileView
+        path: root.updateStateDir ? (root.updateStateDir + "/last_check") : ""
+        preload: false
+        printErrors: false
+        onLoaded: root._scheduleDelayFromTimestamp(this.text())
+        onLoadFailed: root._scheduleDelayFromTimestamp("")
+    }
+
     Timer {
         id: confirmTimer
         interval: 20000
         repeat: false
         running: false
         onTriggered: {
-            if (root.engineScript) {
-                confirmProc.running = true;
+            if (root.engineScript && root.updateStateDir) {
+                activationFileView.reload();
+                activationFileView.text();
             }
         }
     }
@@ -446,6 +485,7 @@ Singleton {
         running: false
         command: ["python3", "-I", root.engineScript, "confirm"]
         onExited: function(code, status) {
+            if (code !== 0) confirmTimer.restart();
             statusFileView.reload();
         }
     }
@@ -460,25 +500,7 @@ Singleton {
                 if (!out) return;
                 try {
                     root.applyStatusObject(JSON.parse(out));
-                } catch (e) {}
-            }
-        }
-    }
-
-    Process {
-        id: checkDelayProc
-        running: false
-        command: ["python3", "-I", root.engineScript, "check", "--delay"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let out = this.text ? this.text.trim() : "";
-                let delay = parseInt(out, 10);
-                if (isNaN(delay) || delay <= 0) {
-                    initialDelayTimer.interval = 1500;
-                } else {
-                    initialDelayTimer.interval = Math.max(1500, delay);
-                }
-                initialDelayTimer.running = true;
+                } catch (e) { console.warn("Updater: parsing status failed", e); }
             }
         }
     }
@@ -493,7 +515,7 @@ Singleton {
                 if (!out) return;
                 try {
                     root.applyStatusObject(JSON.parse(out));
-                } catch (e) {}
+                } catch (e) { console.warn("Updater: parsing check result failed", e); }
             }
         }
         onExited: function(code, status) {
@@ -505,7 +527,6 @@ Singleton {
     Process {
         id: terminalProc
         running: false
-        environment: AppMatcher.launchEnvironment
         onExited: function(code, status) {
             if (code === 0) return;
             root.terminalMissing = true;

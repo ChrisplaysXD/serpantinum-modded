@@ -7,7 +7,8 @@ Item {
     id: root
     required property var host
 
-    readonly property real unitH: Math.max(1, height)
+    readonly property bool layoutReady: width > 1 && height > 1
+    readonly property real unitH: Math.max(host.s(300), height)
     readonly property real cardHeight: unitH * 0.36
     readonly property real cardWidth: cardHeight * 0.74
     readonly property real centerWidth: cardHeight * 16 / 9
@@ -21,10 +22,11 @@ Item {
 
     readonly property int settled: host.pickerView.settledIndex
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.host.dismissRequested()
-        onWheel: (wheel) => root.host.handleWheel(wheel, 1)
+    onLayoutReadyChanged: {
+        if (layoutReady && root.host.pickerView.currentIndex >= 0) {
+            list.forceLayout();
+            list.positionViewAtIndex(root.host.pickerView.currentIndex, ListView.Center);
+        }
     }
 
     Binding {
@@ -36,18 +38,24 @@ Item {
     Connections {
         target: root.host
         function onSnapRequested(index) {
+            if (!root.layoutReady) return;
             list.forceLayout();
             list.positionViewAtIndex(index, ListView.Center);
         }
     }
 
     Loader {
-        anchors.fill: parent
-        active: Festive.decorations
+        readonly property real wireHookY: root.stageY - root.cardHeight * 0.5 - root.host.toolbarGap + root.host.s(4)
+        readonly property real wirePad: root.host.s(8)
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: wireHookY - wirePad
+        height: root.host.s(22) + wirePad * 2
+        active: Festive.decorations && root.layoutReady
         sourceComponent: Component {
             WallpaperLightString {
                 host: root.host
-                readonly property real hookY: root.stageY - root.cardHeight * 0.5 - root.host.toolbarGap + root.host.s(4)
+                readonly property real hookY: root.host.s(8)
                 readonly property int swags: Math.max(3, Math.round(root.width / root.host.s(380)))
                 readonly property real sag: root.host.s(22)
                 function swagPoint(i, t) {
@@ -77,22 +85,48 @@ Item {
         }
     }
 
+    readonly property real cardCornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
+
+    Rectangle {
+        id: sharedSideMask
+        width: Math.max(0, root.cardWidth)
+        height: Math.max(0, root.cardHeight)
+        radius: root.cardCornerRadius
+        visible: false
+        layer.enabled: root.visible && root.layoutReady && width > 0 && height > 0
+    }
+
     ListView {
         id: list
         anchors.fill: parent
         orientation: ListView.Horizontal
-        model: root.host.wallpaperModel
+        model: root.layoutReady ? root.host.wallpaperModel : null
         currentIndex: root.host.pickerView.currentIndex
-        interactive: false
+        interactive: !root.host.isScrollingBlocked && !root.host.isApplying
         keyNavigationEnabled: false
         clip: false
         reuseItems: true
-        cacheBuffer: Math.round(root.pitch * 2)
+        cacheBuffer: 0
 
         highlightRangeMode: ListView.StrictlyEnforceRange
         preferredHighlightBegin: width / 2 - root.slotWidth / 2
         preferredHighlightEnd: width / 2 + root.slotWidth / 2
         highlightMoveDuration: root.snapping ? 0 : 650
+
+        onCurrentIndexChanged: {
+            if ((list.dragging || list.flicking) && list.currentIndex !== root.host.pickerView.currentIndex)
+                root.host.stepToNextValidIndex(list.currentIndex - root.host.pickerView.currentIndex);
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            onWheel: (wheel) => root.host.handleWheel(wheel, 1)
+        }
+
+        TapHandler {
+            onTapped: root.host.dismissRequested()
+        }
 
         delegate: Item {
             id: slot
@@ -131,6 +165,7 @@ Item {
                     anchors.fill: parent
                     decodeWidth: root.centerWidth
                     decodeHeight: root.cardHeight
+                    sharedMask: slot.absT >= 0.999 ? sharedSideMask : null
                     itemIndex: slot.index
                     fileName: slot.model.fileName !== undefined ? String(slot.model.fileName) : ""
                     fileUrl: slot.model.fileUrl !== undefined ? String(slot.model.fileUrl) : ""
@@ -140,7 +175,7 @@ Item {
                     selected: slot.isSettled
                     decorSelected: slot.isSettled && root.host.pickerView.decorSettledIndex === slot.index
                     showSelectionRing: false
-                    cornerRadius: Math.max(ThemeBackend.borderRadius, root.host.s(14))
+                    cornerRadius: root.cardCornerRadius
                 }
 
                 Rectangle {

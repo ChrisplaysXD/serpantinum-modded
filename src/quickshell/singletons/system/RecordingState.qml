@@ -11,7 +11,7 @@ RefCountedService {
     property int recSeconds: 0
     property real recStartEpoch: 0
     readonly property string recTimeFormatted: String(Math.floor(recSeconds / 60)).padStart(2, "0") + ":" + String(recSeconds % 60).padStart(2, "0")
-    readonly property string recCacheDir: Caching.cacheDir ? Caching.getCacheDir("recording") : ""
+    readonly property string recCacheDir: Caching.xdgRuntimeDir !== "" ? Caching.getRunDir("recording") : (Caching.cacheDir ? Caching.getCacheDir("recording") : "")
     readonly property bool watching: active && recCacheDir !== ""
 
     function checkRecording() {
@@ -39,7 +39,8 @@ RefCountedService {
         id: recCheckProc
         command: root.recCacheDir ? [
             "bash", "-c",
-            "d='" + root.recCacheDir + "'; if [ -f \"$d/rec_pid\" ] && [ -f \"$d/rec_start_epoch\" ]; then p=$(cat \"$d/rec_pid\" 2>/dev/null); if [ -n \"$p\" ] && kill -0 \"$p\" 2>/dev/null; then cat \"$d/rec_start_epoch\" 2>/dev/null; else echo 'NONE'; fi; else echo 'NONE'; fi"
+            "d=\"$1\"; if [ -f \"$d/rec_pid\" ] && [ -f \"$d/rec_start_epoch\" ]; then p=$(cat \"$d/rec_pid\" 2>/dev/null); if [ -n \"$p\" ] && kill -0 \"$p\" 2>/dev/null; then cat \"$d/rec_start_epoch\" 2>/dev/null; else echo 'NONE'; fi; else echo 'NONE'; fi",
+            "_", root.recCacheDir
         ] : []
         stdout: StdioCollector {
             id: recCheckOut

@@ -5,11 +5,10 @@ Item {
     id: root
 
     readonly property var notes: [
-        I18n.t("whatsnew.notes.wellbeing_widget", "Wellbeing desktop widget with default, compact, circle and week variants"),
-        I18n.t("whatsnew.notes.weather_widget", "Material weather face and a restyled full weather widget"),
-        I18n.t("whatsnew.notes.christmas", "Christmas decorations on the calendar, uptime and cover music faces"),
-        I18n.t("whatsnew.notes.lockscreen_editor", "Lock screen editor: duplicate, background-only opacity and arrow key nudging"),
-        I18n.t("whatsnew.notes.preset_fonts", "Community presets now include their font when Serpantinum doesn't bundle it")
+        I18n.t("whatsnew.notes.cli_timers", "Timer, stopwatch and Pomodoro commands in the CLI"),
+        I18n.t("whatsnew.notes.cli_help", "Translated --help for every serpantinum command"),
+        I18n.t("whatsnew.notes.bangla", "Bangla translation"),
+        I18n.t("whatsnew.notes.fixes", "Bug fixes and performance improvements")
     ]
 
     implicitHeight: notesColumn.implicitHeight

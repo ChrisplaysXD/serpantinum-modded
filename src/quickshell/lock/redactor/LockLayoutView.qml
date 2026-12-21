@@ -84,10 +84,13 @@ Item {
 
                 Loader {
                     id: faceLoader
+                    readonly property real factor: slot.scaled && slot.refH > 0 ? rotatable.height / slot.refH : 1
                     asynchronous: view.asyncFaces
+                    x: (rotatable.width - width * factor) / 2
+                    y: (rotatable.height - height * factor) / 2
                     width: slot.scaled && slot.refW > 0 ? slot.refW : rotatable.width
                     height: slot.scaled && slot.refH > 0 ? slot.refH : rotatable.height
-                    scale: slot.scaled && slot.refW > 0 ? rotatable.width / slot.refW : 1
+                    scale: factor
                     transformOrigin: Item.TopLeft
                     opacity: (item && item.surfaceOpacity !== undefined) ? 1.0 : slot.sOpacity
                     source: LockElementRegistry.faceSource(slot.sType, slot.sVariant)
@@ -95,10 +98,8 @@ Item {
                     onLoaded: {
                         if (!item) return;
                         if (LockElementRegistry.isWidget(slot.sType)) {
-                            try {
-                                if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
-                                if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
-                            } catch (e) {}
+                            if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");
+                            if (item.surfaceOpacity !== undefined) item.surfaceOpacity = Qt.binding(() => slot.sOpacity);
                         } else {
                             if (item.variant !== undefined) item.variant = Qt.binding(() => slot.sVariant);
                             if (item.ctx !== undefined) item.ctx = Qt.binding(() => view.ctx);

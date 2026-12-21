@@ -266,6 +266,7 @@ ShellOverlayWindow {
     }
 
     function deactivate() {
+        root.flushAudioPrefs();
         refreezeTimer.stop();
         refreezeProcess.running = false;
         root.isRefreezing = false;
@@ -412,6 +413,7 @@ ShellOverlayWindow {
                 root.micVol = parts[2] !== undefined && parts[2] !== "" ? parseFloat(parts[2]) : 1.0;
                 root.micMute = parts[3] === "true";
                 root.micDevice = parts.length > 4 ? parts.slice(4).join(",") : "";
+                root._lastAudioPrefs = `${root.deskVol},${root.deskMute},${root.micVol},${root.micMute},${root.micDevice}`;
             }
             root.finishAudioInit();
         }
@@ -429,34 +431,61 @@ ShellOverlayWindow {
         }
     }
 
+    property bool _audioPrefsDirty: false
+    property string _lastAudioPrefs: ""
+
+    Timer {
+        id: audioPrefsSaveTimer
+        interval: 250
+        repeat: false
+        onTriggered: root.flushAudioPrefs()
+    }
+
     function saveAudioPrefs() {
+        root._audioPrefsDirty = true;
+        audioPrefsSaveTimer.restart();
+    }
+
+    function flushAudioPrefs() {
+        audioPrefsSaveTimer.stop();
+        if (!root._audioPrefsDirty) return;
+        root._audioPrefsDirty = false;
         let data = `${root.deskVol},${root.deskMute},${root.micVol},${root.micMute},${root.micDevice}`;
+        if (data === root._lastAudioPrefs) return;
+        root._lastAudioPrefs = data;
         audioPrefsWriter.setText(data + "\n");
     }
+
+    Component.onDestruction: root.flushAudioPrefs()
 
     FileView {
         id: audioPrefsWriter
         path: Caching.getStateDir("screenshot") + "/audio_prefs"
+        preload: false
     }
 
     FileView {
         id: videoModeFile
         path: Caching.getCacheDir("screenshot") + "/video_mode"
+        preload: false
     }
 
     FileView {
         id: videoBackendFile
         path: Caching.getCacheDir("screenshot") + "/video_backend"
+        preload: false
     }
 
     FileView {
         id: geometryFile
         path: Caching.getCacheDir("screenshot") + "/geometry"
+        preload: false
     }
 
     FileView {
         id: geometryVideoFile
         path: Caching.getCacheDir("screenshot") + "/geometry_video"
+        preload: false
     }
 
     FileView {
@@ -1118,7 +1147,7 @@ ShellOverlayWindow {
                                 spacing: 0
 
                                 Text {
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeName) ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
+                                    text: Audio.getNodeName ? Audio.getNodeName(modelData) : (modelData.description || modelData.name)
                                     color: root.micDevice === modelData.name ? ThemeBackend.mauve : ThemeBackend.text
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(12)
@@ -1128,7 +1157,7 @@ ShellOverlayWindow {
                                 }
                                 Text {
                                     visible: text !== ""
-                                    text: (typeof Audio !== "undefined" && Audio.getNodeSubDesc) ? Audio.getNodeSubDesc(modelData) : ""
+                                    text: Audio.getNodeSubDesc ? Audio.getNodeSubDesc(modelData) : ""
                                     color: ThemeBackend.subtext0
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: s(10)
@@ -1608,7 +1637,7 @@ ShellOverlayWindow {
                         accentColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onClicked: {
-                            Quickshell.execDetached(["bash", "-c", `echo -n '${model.qText.replace(/'/g, "'\\''")}' | wl-copy`]);
+                            Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", model.qText]);
                             root.showQrPopup = false;
                         }
                     }
@@ -1778,9 +1807,8 @@ ShellOverlayWindow {
     function performQrScan() {
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("screenshot") + "/qr_result"]);
         root.isScanningQr = true; root.showQrPopup = false; qrModel.clear();
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --scan-qr`;
-        cmd += root.frozenSourceArgs();
-        Quickshell.execDetached(["bash", "-c", cmd]);
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--scan-qr"].concat(root.frozenSourceArgs());
+        Quickshell.execDetached(cmd);
         qrWaitTimer.start();
     }   
 
@@ -1823,15 +1851,15 @@ ShellOverlayWindow {
     }
 
     function performOcr() {
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}" --ocr`;
-        let useFrozen = root.frozenSourceArgs() !== "";
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString, "--ocr"];
+        let useFrozen = root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();
@@ -1841,40 +1869,40 @@ ShellOverlayWindow {
 
     Timer {
         id: captureTimer
-        property string pendingCmd: ""
+        property var pendingCmd: []
         interval: 200
         repeat: false
         onTriggered: {
-            Quickshell.execDetached(["bash", "-c", pendingCmd]);
+            Quickshell.execDetached(pendingCmd);
         }
     }
 
     function frozenSourceArgs() {
-        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return "";
+        if (root.freezeImg === "" || root.isVideoMode || root.isRefreezing) return [];
         let rect = `${Math.round(root.selX)},${Math.round(root.selY)} ${Math.round(root.selW)}x${Math.round(root.selH)}`;
-        return ` --source "${root.freezeImg}" --crop "${rect}" --logical-size "${Math.round(root.width)}x${Math.round(root.height)}"`;
+        return ["--source", root.freezeImg, "--crop", rect, "--logical-size", `${Math.round(root.width)}x${Math.round(root.height)}`];
     }
 
     function executeCapture(openEditor, isRecord) {
-        let cmd = `bash ${Caching.serpantinumDir}/scripts/screenshot.sh --geometry "${root.geometryString}"`;
-        let useFrozen = !isRecord && root.frozenSourceArgs() !== "";
+        root.flushAudioPrefs();
+        let cmd = ["bash", `${Caching.serpantinumDir}/scripts/screenshot.sh`, "--geometry", root.geometryString];
+        let useFrozen = !isRecord && root.frozenSourceArgs().length > 0;
         if (useFrozen) {
-            cmd += root.frozenSourceArgs();
+            cmd = cmd.concat(root.frozenSourceArgs());
             root.freezeImg = "";
         }
         if (isRecord) {
-            if (root.targetMonitorName !== "") cmd += ` --monitor "${root.targetMonitorName}"`;
-            cmd += " --record";
-            cmd += ` --backend "${root.videoBackend}"`;
-            cmd += ` --desk-vol ${root.deskVol} --desk-mute ${root.deskMute}`;
-            cmd += ` --mic-vol ${root.micVol} --mic-mute ${root.micMute}`;
-            if (root.micDevice !== "") cmd += ` --mic-dev "${root.micDevice}"`;
+            if (root.targetMonitorName !== "") cmd.push("--monitor", root.targetMonitorName);
+            cmd.push("--record", "--backend", String(root.videoBackend));
+            cmd.push("--desk-vol", String(root.deskVol), "--desk-mute", String(root.deskMute));
+            cmd.push("--mic-vol", String(root.micVol), "--mic-mute", String(root.micMute));
+            if (root.micDevice !== "") cmd.push("--mic-dev", root.micDevice);
         }
-        if (openEditor) cmd += " --edit";
+        if (openEditor) cmd.push("--edit");
 
         root.animateChanges = false;
         if (useFrozen) {
-            Quickshell.execDetached(["bash", "-c", cmd]);
+            Quickshell.execDetached(cmd);
         } else {
             captureTimer.pendingCmd = cmd;
             captureTimer.start();

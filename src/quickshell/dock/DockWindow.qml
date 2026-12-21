@@ -35,7 +35,7 @@ DockWindowApps {
     }
 
     SubscriptionGate {
-        target: typeof WindowTracker !== "undefined" ? WindowTracker : null
+        target: WindowTracker
         wanted: true
     }
 
@@ -47,10 +47,12 @@ DockWindowApps {
     }
 
     onActiveIndexChanged: {
-        if (typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible) {
+        if (DockAppMenuController.isVisible) {
             DockAppMenuController.hide();
         }
-        dockWindowRoot._recomputeRunningInfo();
+        if (dockWindowRoot.effectiveRunningScope === "workspace") {
+            dockWindowRoot._recomputeRunningInfo();
+        }
     }
 
     readonly property bool isEffectivelyExclusive: dockWindowRoot.initialized && dockEnabled && dockExclusive && !effectiveAutohide && !isFullscreenActive && !editMode && (dockAppsModel.count > 0)
@@ -100,7 +102,7 @@ DockWindowApps {
     property int dragSourceIndex: -1
     property int dropTargetIndex: -1
 
-    readonly property bool isDockMenuOpen: typeof DockAppMenuController !== "undefined" && DockAppMenuController.isVisible && (!DockAppMenuController.screen || !dockWindowRoot.screen || DockAppMenuController.screen.name === dockWindowRoot.screen.name)
+    readonly property bool isDockMenuOpen: DockAppMenuController.isVisible && DockAppMenuController.source === "dock" && (!DockAppMenuController.screen || !dockWindowRoot.screen || DockAppMenuController.screen.name === dockWindowRoot.screen.name)
 
     EdgeAutohideController {
         id: autohideCtrl
@@ -172,7 +174,7 @@ DockWindowApps {
 
     function loadAllDesktopApps() {
         let list = [];
-        if (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) {
+        if (DesktopEntries.applications && DesktopEntries.applications.values) {
             let entries = DesktopEntries.applications.values;
             for (let i = 0; i < entries.length; i++) {
                 let e = entries[i];
@@ -228,7 +230,7 @@ DockWindowApps {
     }
 
     Connections {
-        target: (typeof DesktopEntries !== "undefined" && DesktopEntries.applications) ? DesktopEntries.applications : null
+        target: DesktopEntries.applications ? DesktopEntries.applications : null
         function onValuesChanged() {
             if (dockWindowRoot.editMode) {
                 dockWindowRoot.loadAllDesktopApps();

@@ -1,16 +1,48 @@
-import type {ReactNode} from 'react';
+import {memo, type PointerEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {formatCount, type PresetSummary} from './api';
+import {prefetchPreset, rememberActiveSummary} from './cache';
+import PresetImage from './PresetImage';
 import styles from './styles.module.css';
 
-export default function PresetListItem({preset}: {preset: PresetSummary}): ReactNode {
+interface Props {
+  base?: string;
+  preset: PresetSummary;
+  eager?: boolean;
+}
+
+export default memo(function PresetListItem({base = '', preset, eager = false}: Props): ReactNode {
   const [a, b] = preset.accent ?? [];
+  const immediatePrefetch = () => {
+    if (base) prefetchPreset(base, preset);
+  };
+
+  const pressPrefetch = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') immediatePrefetch();
+  };
+
+  const onNavigate = () => {
+    rememberActiveSummary(preset);
+    immediatePrefetch();
+  };
+
   return (
-    <Link to={`/presets/view?id=${preset.id}`} className={styles.freshItem}>
+    <Link
+      to={`/presets/view?id=${preset.id}`}
+      className={styles.freshItem}
+      onFocus={immediatePrefetch}
+      onPointerDown={pressPrefetch}
+      onClick={onNavigate}>
       <span
         className={styles.freshThumb}
         style={{backgroundImage: a && b ? `linear-gradient(135deg, ${a}, ${b})` : undefined}}>
-        <img src={preset.previewUrl} alt="" loading="lazy" />
+        <PresetImage
+          src={preset.previewUrl}
+          variant="thumb"
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'low'}
+        />
       </span>
       <span className={styles.freshText}>
         <span className={styles.freshName}>{preset.name}</span>
@@ -38,4 +70,4 @@ export default function PresetListItem({preset}: {preset: PresetSummary}): React
       </span>
     </Link>
   );
-}
+});

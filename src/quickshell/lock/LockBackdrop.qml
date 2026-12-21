@@ -58,7 +58,6 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
             cache: true
-            sourceSize: Qt.size(Math.ceil(parent.width * (Screen.devicePixelRatio || 1)), Math.ceil(parent.height * (Screen.devicePixelRatio || 1)))
             opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
 
             onStatusChanged: {
@@ -127,7 +126,6 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: false
             cache: true
-            sourceSize: Qt.size(Math.ceil(parent.width * (Screen.devicePixelRatio || 1)), Math.ceil(parent.height * (Screen.devicePixelRatio || 1)))
             opacity: (screenRoot.inputActive && backdrop.showFrozenDesktop && status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
 
             Behavior on opacity {

@@ -7,14 +7,15 @@ import "../../"
 Item {
     id: root
 
-    readonly property bool isRunning: matugenProcess.running
+    readonly property bool isRunning: matugenProcess.running || _currentReqType !== ""
     property bool suppressAutoGenerate: false
     property string lastWallpaper: ""
+    property string _suppressedWallpaper: ""
     property string matugenBaseDir: {
         let dir = "";
-        if (typeof Caching !== "undefined" && Caching.qsDir) {
+        if (Caching.qsDir) {
             dir = Caching.serpantinumDir + "/assets/matugen";
-        } else if (typeof Caching !== "undefined" && Caching.serpantinumDir) {
+        } else if (Caching.serpantinumDir) {
             dir = Caching.serpantinumDir + "/src/assets/matugen";
         } else {
             dir = Caching.dataDir + "/current/src/assets/matugen";
@@ -22,6 +23,16 @@ Item {
         return dir;
     }
     property string configPath: matugenBaseDir + "/config.toml"
+    readonly property string generateScriptPath: {
+        if (Caching.serpantinumDir) {
+            return Caching.serpantinumDir + "/scripts/theming/matugen_generate.py";
+        }
+        let resolved = Qt.resolvedUrl("../../../scripts/theming/matugen_generate.py").toString();
+        if (resolved.indexOf("file://") === 0) {
+            resolved = resolved.substring(7);
+        }
+        return resolved;
+    }
     readonly property string stateDir: Caching.stateDir
     readonly property string palettePath: stateDir + "/matugen/palette.json"
 
@@ -58,6 +69,7 @@ Item {
                 let parsed = JSON.parse(colorsJson);
                 return root.generateFromStatic(parsed, mode);
             } catch(e) {
+                console.warn("Matugen: parsing static colors failed", e);
                 return false;
             }
         }
@@ -167,6 +179,23 @@ Item {
             md3["on_" + role] = onColorFor(md3[role]);
             md3["on_" + role + "_container"] = onColorFor(md3[role + "_container"]);
         }
+        let terminalColors = {
+            term_green:          ["green", "primary"],
+            term_yellow:         ["yellow", "tertiary"],
+            term_blue:           ["blue", "secondary"],
+            term_magenta:        ["pink", "primary_container"],
+            term_cyan:           ["teal", "secondary_container"],
+            term_bright_green:   ["green", "primary_fixed"],
+            term_bright_yellow:  ["yellow", "tertiary_fixed"],
+            term_bright_blue:    ["blue", "secondary_fixed"],
+            term_bright_magenta: ["mauve", "inverse_primary"],
+            term_bright_cyan:    ["teal", "tertiary_container"]
+        };
+        let terminalKeys = Object.keys(terminalColors);
+        for (let i = 0; i < terminalKeys.length; i++) {
+            let pair = terminalColors[terminalKeys[i]];
+            md3[terminalKeys[i]] = colorsObj[pair[0]] !== undefined ? colorsObj[pair[0]] : md3[pair[1]];
+        }
         let fixedRoles = ["primary", "secondary", "tertiary"];
         for (let i = 0; i < fixedRoles.length; i++) {
             let role = fixedRoles[i];
@@ -183,8 +212,15 @@ Item {
         return out;
     }
 
-    function generate(imagePath, mode, schemeType) {
+    function takeSuppressedWallpaper() {
+        let path = root._suppressedWallpaper;
+        root._suppressedWallpaper = "";
+        return path;
+    }
+
+    function generate(imagePath, mode, schemeType, sourceKey) {
         if (root.suppressAutoGenerate) {
+            root._suppressedWallpaper = imagePath || "";
             return false;
         }
         if (!imagePath || imagePath.trim() === "") {
@@ -198,13 +234,14 @@ Item {
         if (/\.(mp4|mkv|mov|webm)$/i.test(cleanPath)) {
             cleanPath = Caching.getCacheDir("wallpaper") + "/current_wallpaper.png";
         }
+        let dedupKey = (sourceKey && String(sourceKey).trim() !== "") ? String(sourceKey).trim() : cleanPath;
         let themeConfig = Config.peekSetting("theme", {});
         let selectedMode = mode || themeConfig.mode || "dark";
         let selectedType = schemeType || themeConfig.schemeType || "scheme-tonal-spot";
 
         if (root._hasGeneratedSuccessfully
             && root._lastGeneratedReqType === "image"
-            && root._lastGeneratedImagePath === cleanPath
+            && root._lastGeneratedImagePath === dedupKey
             && root._lastGeneratedMode === selectedMode
             && root._lastGeneratedSchemeType === selectedType
             && !root.isRunning) {
@@ -213,42 +250,45 @@ Item {
 
         if (root.isRunning) {
             if (root._currentReqType === "image"
-                && root._currentImagePath === cleanPath
+                && root._currentImagePath === dedupKey
                 && root._currentMode === selectedMode
                 && root._currentSchemeType === selectedType) {
                 return true;
             }
             if (root._pendingRequest
                 && root._pendingRequest.type === "image"
-                && root._pendingRequest.imagePath === cleanPath
+                && root._pendingRequest.sourceKey === dedupKey
                 && root._pendingRequest.mode === selectedMode
                 && root._pendingRequest.schemeType === selectedType) {
                 return true;
             }
-            root._pendingRequest = { type: "image", imagePath: cleanPath, mode: selectedMode, schemeType: selectedType };
+            root._pendingRequest = { type: "image", imagePath: cleanPath, sourceKey: dedupKey, mode: selectedMode, schemeType: selectedType };
             return false;
         }
 
-        root._startImageGenerate(cleanPath, selectedMode, selectedType);
+        root._startImageGenerate(cleanPath, selectedMode, selectedType, dedupKey);
         return true;
     }
 
-    function _startImageGenerate(cleanPath, selectedMode, selectedType) {
+    function _startImageGenerate(cleanPath, selectedMode, selectedType, dedupKey) {
+        let key = dedupKey || cleanPath;
         root.lastWallpaper = cleanPath;
         root._currentReqType = "image";
-        root._currentImagePath = cleanPath;
+        root._currentImagePath = key;
         root._currentMode = selectedMode;
         root._currentSchemeType = selectedType;
         root._currentStaticJson = "";
 
         matugenProcess.reqType = "image";
         matugenProcess.command = [
-            "bash", "-c",
-            "mkdir -p \"$(dirname \"$5\")\" || exit 1; " +
-            "tmp=\"$5.tmp.$$\"; " +
-            "if nice -n 15 matugen image \"$1\" -c \"$4\" -m \"$2\" -t \"$3\" --source-color-index 0 -j hex > \"$tmp\"; " +
-            "then mv -f \"$tmp\" \"$5\"; else rm -f \"$tmp\"; exit 1; fi",
-            "_", cleanPath, selectedMode, selectedType, root.configPath, root.palettePath
+            "python3",
+            root.generateScriptPath,
+            cleanPath,
+            selectedMode,
+            selectedType,
+            root.configPath,
+            root.palettePath,
+            root.stateDir
         ];
         root.generationStarted();
         matugenProcess.running = true;
@@ -354,7 +394,7 @@ Item {
                 if (success) {
                     if (req.type === "image"
                         && root._lastGeneratedReqType === "image"
-                        && root._lastGeneratedImagePath === req.imagePath
+                        && root._lastGeneratedImagePath === (req.sourceKey || req.imagePath)
                         && root._lastGeneratedMode === req.mode
                         && root._lastGeneratedSchemeType === req.schemeType) {
                         isRedundant = true;
@@ -368,7 +408,7 @@ Item {
 
                 if (!isRedundant) {
                     if (req.type === "image") {
-                        root._startImageGenerate(req.imagePath, req.mode, req.schemeType);
+                        root._startImageGenerate(req.imagePath, req.mode, req.schemeType, req.sourceKey);
                     } else {
                         root._startStaticGenerate(req.colorsObj, req.rawJson, req.mode);
                     }

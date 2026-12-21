@@ -84,27 +84,27 @@ GuideTab {
         }
     }
 
+    property bool _dirsScanned: false
+
     Process {
         id: wallpaperDirScanner
         running: false
         command: [
             "bash", "-c",
             "python3 -c '\n" +
-            "import os\n" +
+            "import os, sys\n" +
             "home = os.path.expanduser(\"~\")\n" +
             "exts = {\".jpg\", \".jpeg\", \".png\", \".webp\", \".bmp\", \".mp4\", \".mkv\", \".mov\", \".webm\"}\n" +
             "dirs = set()\n" +
             "candidates = [\n" +
             "    os.path.join(home, \"Pictures\"),\n" +
-            "    os.path.join(home, \"Pictures\", \"Wallpapers\"),\n" +
             "    os.path.join(home, \"Wallpapers\"),\n" +
             "    os.path.join(home, \"Videos\"),\n" +
-            "    os.path.join(home, \"Videos\", \"Wallpapers\"),\n" +
             "    os.path.join(home, \".local/share/wallpapers\"),\n" +
             "    \"/usr/share/backgrounds\",\n" +
             "    \"/usr/share/wallpapers\"\n" +
-            "]\n" +
-            "for c in candidates:\n" +
+            "] + [d for d in sys.argv[1:] if d]\n" +
+            "for c in dict.fromkeys(candidates):\n" +
             "    if not os.path.isdir(c):\n" +
             "        continue\n" +
             "    dirs.add(c)\n" +
@@ -118,7 +118,8 @@ GuideTab {
             "            dirs.add(root)\n" +
             "sorted_dirs = sorted(list(dirs), key=lambda x: (x.count(os.sep), x.lower()))\n" +
             "print(\"\\n\".join(sorted_dirs))\n" +
-            "'"
+            "' \"$@\"",
+            "_", Caching.xdgPicturesDir, Caching.xdgVideosDir
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -127,6 +128,7 @@ GuideTab {
                     lines.unshift(wallpaperTabRoot.currentWallpaperDir);
                 }
                 wallpaperTabRoot.availableWallpaperDirs = lines;
+                wallpaperTabRoot._dirsScanned = true;
             }
         }
     }
@@ -136,8 +138,10 @@ GuideTab {
         interval: 220
         repeat: false
         onTriggered: {
-            wallpaperDirScanner.running = false;
-            wallpaperDirScanner.running = true;
+            if (!wallpaperTabRoot._dirsScanned) {
+                wallpaperDirScanner.running = false;
+                wallpaperDirScanner.running = true;
+            }
             currentWallpaper.refresh();
         }
     }

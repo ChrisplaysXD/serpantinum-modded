@@ -28,7 +28,7 @@ Item {
 
     SubscriptionGate {
         target: Lyrics
-        wanted: root.visible
+        wanted: root.visible && !root.previewMode
     }
 
     property int lyricsLines: 1
@@ -37,12 +37,10 @@ Item {
     property real lyricsFontSize: 100
 
     function getThemePrimaryColor() {
-        if (typeof ThemeBackend !== "undefined") {
-            if (ThemeBackend.primary) return Qt.color(ThemeBackend.primary);
-            if (ThemeBackend.blue) return Qt.color(ThemeBackend.blue);
-            if (ThemeBackend.mauve) return Qt.color(ThemeBackend.mauve);
-        }
-        if (typeof MprisController !== "undefined" && MprisController.primaryColor) {
+        if (ThemeBackend.primary) return Qt.color(ThemeBackend.primary);
+        if (ThemeBackend.blue) return Qt.color(ThemeBackend.blue);
+        if (ThemeBackend.mauve) return Qt.color(ThemeBackend.mauve);
+        if (MprisController.primaryColor) {
             return Qt.color(MprisController.primaryColor);
         }
         return Qt.color("#89b4fa");
@@ -74,9 +72,9 @@ Item {
         activeLineColor: root.activeLineColor
         inactiveLineColor: "#ffffff"
         inactiveOpacity: 0.70
-        fontFamily: (typeof ThemeBackend !== "undefined" && ThemeBackend.fontFamily) ? ThemeBackend.fontFamily : "sans-serif"
+        fontFamily: ThemeBackend.fontFamily ? ThemeBackend.fontFamily : "sans-serif"
 
-        layer.enabled: true
+        layer.enabled: root.visible && visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"
@@ -98,21 +96,19 @@ Item {
         anchors.centerIn: parent
         visible: !(Lyrics.isMediaActive && Lyrics.hasLyrics) && !root.hideText
         text: {
-            if (typeof I18n !== "undefined") {
-                if (!Lyrics.isMediaActive) return I18n.t("music.nothing_playing");
-                if (Lyrics.loading) return I18n.t("music.searching_lyrics");
-                return I18n.t("music.no_lyrics");
-            }
+            if (!Lyrics.isMediaActive) return I18n.t("music.nothing_playing");
+            if (Lyrics.loading) return I18n.t("music.searching_lyrics");
+            return I18n.t("music.no_lyrics");
             if (!Lyrics.isMediaActive) return "Nothing is playing";
             if (Lyrics.loading) return "Searching lyrics...";
             return "No lyrics available";
         }
-        font.family: (typeof ThemeBackend !== "undefined" && ThemeBackend.fontFamily) ? ThemeBackend.fontFamily : "sans-serif"
+        font.family: ThemeBackend.fontFamily ? ThemeBackend.fontFamily : "sans-serif"
         font.weight: Font.DemiBold
         font.pixelSize: Scaler.s(12)
-        color: (typeof ThemeBackend !== "undefined" && ThemeBackend.subtext0) ? ThemeBackend.subtext0 : "#a6adc8"
+        color: ThemeBackend.subtext0 ? ThemeBackend.subtext0 : "#a6adc8"
 
-        layer.enabled: true
+        layer.enabled: root.visible && visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"
