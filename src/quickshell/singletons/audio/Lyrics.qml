@@ -35,6 +35,21 @@ Item {
     }
     readonly property string currentTrackKey: isMediaActive ? (trackArtist.trim() + " - " + trackTitle.trim()) : ""
 
+    // Setting: lyrics.providerPriority (array of provider ids); default order below.
+    readonly property var providerPriority: {
+        let cfg = Config.getSetting("lyrics", {});
+        let list = cfg && Array.isArray(cfg.providerPriority) ? cfg.providerPriority : [];
+        return list.length > 0 ? list : ["lrc.red", "unison", "lyricsplus", "lrclib", "netease"];
+    }
+
+    property string _providerName: ""
+    property int _providerTier: -1
+    property bool _hasSync: true
+    property string _lastLoggedWinner: ""
+    readonly property string providerName: _providerName
+    readonly property int providerTier: _providerTier
+    readonly property bool hasSync: _hasSync
+
     property var localCache: ({})
 
     function getMemCache() {
@@ -70,11 +85,6 @@ Item {
         return idx;
     }
 
-    function stopSearch() {
-        findProcess.startedKey = "";
-        findProcess.running = false;
-    }
-
     function stopFileRead() {
         fileProcess.startedKey = "";
         fileProcess.running = false;
@@ -92,7 +102,7 @@ Item {
     }
 
     readonly property int currentIndex: {
-        if (!hasLyrics || lyrics.length === 0) return -1;
+        if (!hasLyrics || !hasSync || lyrics.length === 0) return -1;
         return findLineIndex(lyrics, currentPosition);
     }
 
@@ -110,7 +120,6 @@ Item {
             searchTimeoutTimer.stop();
             cacheReadProcess.targetKey = "";
             stopFileRead();
-            stopSearch();
             if (loading) {
                 loading = false;
                 lastFetchedKey = "";
@@ -192,7 +201,7 @@ Item {
 
     function computeNextBoundary() {
         let ly = root.lyrics;
-        if (!root.hasLyrics || !ly || ly.length === 0) return Infinity;
+        if (!root.hasLyrics || !root.hasSync || !ly || ly.length === 0) return Infinity;
         let p = root.currentPosition;
         let idx = findLineIndex(ly, p);
         let best = Infinity;
@@ -285,7 +294,7 @@ Item {
         id: positionTimer
         interval: 100
         repeat: true
-        running: root.subscribers > 0 && root.hasLyrics && root.isMediaActive && (root.player ? root.player.isPlaying : false)
+        running: root.subscribers > 0 && root.hasLyrics && root.hasSync && root.isMediaActive && (root.player ? root.player.isPlaying : false)
         onRunningChanged: {
             if (running) positionTimer.interval = 25;
         }
@@ -307,7 +316,7 @@ Item {
         interval: 10000
         repeat: false
         onTriggered: {
-            if (root.loading && findProcess.running) {
+            if (root.loading) {
                 root.loading = false;
             }
         }
@@ -367,10 +376,10 @@ Item {
         if (!isMediaActive || currentTrackKey === "") {
             lastFetchedKey = "";
             activeFetchKey = "";
-            stopSearch();
             lyrics = [];
             hasLyrics = false;
             loading = false;
+            clearProviderInfo();
             searchTimeoutTimer.stop();
             return;
         }
@@ -384,12 +393,12 @@ Item {
 
         lastFetchedKey = currentTrackKey;
         activeFetchKey = currentTrackKey;
-        stopSearch();
         searchTimeoutTimer.stop();
         cacheReadProcess.targetKey = "";
         if (isNewKey) resetPositionGuards();
         lyrics = [];
         hasLyrics = false;
+        clearProviderInfo();
         loading = true;
         lastAttemptAt = Date.now();
         checkCacheAndFetch(currentTrackKey);
@@ -397,9 +406,12 @@ Item {
 
     function checkCacheAndFetch(key) {
         let mem = getMemCache();
-        if (mem && mem[key] && Array.isArray(mem[key]) && mem[key].length > 0) {
-            applyLyrics(mem[key], key, false);
-            return;
+        if (mem && mem[key]) {
+            let rec = normalizeCacheRecord(mem[key]);
+            if (rec && rec.lines.length > 0) {
+                applyLyrics(rec.lines, key, false, rec.provider, rec.tier);
+                return;
+            }
         }
 
         root.loading = true;
@@ -413,25 +425,66 @@ Item {
         return Caching.getCacheDir("lyrics") + "/" + Qt.md5(key) + ".json";
     }
 
-    function saveLyricsToDisk(key, parsedList) {
-        if (!key || !parsedList || parsedList.length === 0) return;
+    function saveLyricsToDisk(key, record) {
+        if (!key || !record || !record.lines || record.lines.length === 0) return;
         try {
             saveLyricsProcess.path = root.cacheFilePath(key);
-            saveLyricsProcess.save(parsedList);
+            saveLyricsProcess.save(record);
         } catch (e) { console.warn("Lyrics: saving lyrics failed", e); }
     }
 
-    function applyLyrics(parsedList, key, shouldSaveToDisk) {
+    function normalizeCacheRecord(parsed) {
+        if (Array.isArray(parsed)) {
+            return parsed.length > 0 ? { provider: "", tier: -1, lines: parsed } : null;
+        }
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.lines)) {
+            let tier = Number(parsed.tier);
+            return {
+                provider: parsed.provider !== undefined && parsed.provider !== null ? String(parsed.provider) : "",
+                tier: isFinite(tier) ? tier : -1,
+                lines: parsed.lines
+            };
+        }
+        return null;
+    }
+
+    function linesHaveTiming(list) {
+        if (!list || list.length === 0) return true;
+        for (let i = 0; i < list.length; i++) {
+            let t = Number(list[i] && list[i].time);
+            if (isFinite(t) && t >= 0) return true;
+        }
+        return false;
+    }
+
+    function clearProviderInfo() {
+        root._providerName = "";
+        root._providerTier = -1;
+        root._hasSync = true;
+        root._lastLoggedWinner = "";
+    }
+
+    function applyLyrics(parsedList, key, shouldSaveToDisk, provider, tier) {
         if (key !== root.activeFetchKey) return;
         searchTimeoutTimer.stop();
-        stopSearch();
         root.lyrics = parsedList;
         root.hasLyrics = parsedList && parsedList.length > 0;
         root.loading = false;
+        let prov = provider !== undefined && provider !== null ? String(provider) : "";
+        let tr = (tier !== undefined && tier !== null && isFinite(Number(tier))) ? Number(tier) : -1;
+        root._providerName = root.hasLyrics ? prov : "";
+        root._providerTier = root.hasLyrics ? tr : -1;
+        root._hasSync = root.hasLyrics ? linesHaveTiming(parsedList) : true;
         if (root.hasLyrics) {
-            putMemCache(key, parsedList);
+            let record = { provider: root._providerName, tier: root._providerTier, lines: parsedList };
+            putMemCache(key, record);
             if (shouldSaveToDisk !== false) {
-                saveLyricsToDisk(key, parsedList);
+                saveLyricsToDisk(key, record);
+            }
+            let sig = key + "|" + record.provider + "|" + record.tier;
+            if (sig !== root._lastLoggedWinner) {
+                root._lastLoggedWinner = sig;
+                console.log("[Lyrics] provider=" + record.provider + " tier=" + record.tier + " lines=" + parsedList.length);
             }
         }
     }
@@ -445,17 +498,41 @@ Item {
         }
     }
 
-    function handleFound(key, text) {
-        if (key === "" || key !== root.currentTrackKey || key !== root.activeFetchKey) return;
-        let lines = parsedLines(text);
-        if (lines.length > 0) {
-            applyLyrics(lines, key, true);
+    function pickProviderCandidate(candidates) {
+        if (!candidates || candidates.length === 0) return null;
+        let priority = root.providerPriority;
+        let best = null;
+        let bestTier = 999;
+        let bestRank = 999;
+        for (let i = 0; i < candidates.length; i++) {
+            let c = candidates[i];
+            if (!c || !c.lines || c.lines.length === 0) continue;
+            let tier = Number(c.tier);
+            if (!isFinite(tier)) tier = 3;
+            let rank = priority.indexOf(c.provider);
+            if (rank < 0) rank = priority.length + i;
+            if (best === null || tier < bestTier || (tier === bestTier && rank < bestRank)) {
+                best = c;
+                bestTier = tier;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
+    function handleProvidersFinished() {
+        let key = root.activeFetchKey;
+        if (key === "" || key !== root.currentTrackKey) return;
+        let winner = pickProviderCandidate(lyricsProviders.candidates);
+        if (winner) {
+            applyLyrics(winner.lines, key, true, winner.provider, winner.tier);
             return;
         }
         searchTimeoutTimer.stop();
         root.loading = false;
         root.hasLyrics = false;
         root.lyrics = [];
+        clearProviderInfo();
     }
 
     function fetchLyrics(artist, title, requestKey) {
@@ -463,6 +540,7 @@ Item {
         loading = true;
         hasLyrics = false;
         lyrics = [];
+        clearProviderInfo();
 
         let album = "";
         let length = 0;
@@ -473,11 +551,15 @@ Item {
         if (root.player && root.player.length)
             length = Number(root.player.length) || 0;
 
-        stopSearch();
-        findProcess.pendingKey = requestKey;
-        findProcess.command = ["serpantinum-core", "lyrics", "find", "--title", title || "", "--artist", artist || "", "--album", album, "--length", String(length)];
+        lyricsProviders.start({
+            title: title || "",
+            artist: artist || "",
+            album: album,
+            durationSec: length,
+            rawTitle: root.trackTitle,
+            rawArtist: root.trackArtist
+        });
         searchTimeoutTimer.restart();
-        findProcess.running = true;
     }
 
     function loadLocalLyricsFile(filePath) {
@@ -500,7 +582,6 @@ Item {
         if (key === "" || key !== root.currentTrackKey) return;
         let parsed = parsedLines(text);
         if (parsed.length > 0) {
-            stopSearch();
             root.activeFetchKey = key;
             root.lastFetchedKey = key;
             applyLyrics(parsed, key, true);
@@ -518,9 +599,10 @@ Item {
             let key = cacheReadProcess.targetKey;
             if (key === "" || key !== root.currentTrackKey || key !== root.activeFetchKey) return;
 
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                root.putMemCache(key, parsed);
-                root.applyLyrics(parsed, key, false);
+            let rec = root.normalizeCacheRecord(parsed);
+            if (rec && rec.lines.length > 0) {
+                root.putMemCache(key, rec);
+                root.applyLyrics(rec.lines, key, false, rec.provider, rec.tier);
                 return;
             }
 
@@ -534,14 +616,9 @@ Item {
         preload: false
     }
 
-    Process {
-        id: findProcess
-        property string pendingKey: ""
-        property string startedKey: ""
-        onStarted: startedKey = pendingKey
-        stdout: StdioCollector {
-            onStreamFinished: root.handleFound(findProcess.startedKey, text)
-        }
+    LyricsProviders {
+        id: lyricsProviders
+        onFinished: root.handleProvidersFinished()
     }
 
     Process {

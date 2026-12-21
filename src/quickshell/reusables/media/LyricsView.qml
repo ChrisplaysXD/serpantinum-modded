@@ -50,7 +50,10 @@ Item {
 
     property real activeItemCenterY: 0
 
+    readonly property real attributionHeight: Lyrics.providerName !== "" ? root.s(14) : 0
+
     readonly property real autoY: {
+        if (!Lyrics.hasSync) return 0;
         let center = root.height * root.centerRatio;
         if (Lyrics.currentIndex >= 0 && Lyrics.hasLyrics) {
             if (root.activeItemCenterY > 0) {
@@ -189,6 +192,12 @@ Item {
     }
 
     Item {
+        id: lyricsViewport
+        width: parent.width
+        height: Math.max(0, root.height - root.attributionHeight)
+        clip: true
+
+    Item {
         id: scrollContainer
         width: parent.width
         height: lyricsColumn.height
@@ -223,7 +232,7 @@ Item {
                     readonly property alias lineTextItem: lineText
                     readonly property var lineData: modelData
 
-                    readonly property bool isCurrent: index === Lyrics.currentIndex
+                    readonly property bool isCurrent: Lyrics.hasSync && index === Lyrics.currentIndex
                     readonly property bool inViewport: {
                         let screenY = y + scrollContainer.y;
                         let margin = root.s(120);
@@ -341,6 +350,39 @@ Item {
             }
         }
     }
+    }
+
+    Item {
+        id: attribution
+        visible: Lyrics.providerName !== ""
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: root.sideMargin
+        anchors.bottomMargin: root.s(2)
+        width: attributionText.implicitWidth
+        height: attributionText.implicitHeight
+        z: 10
+
+        readonly property bool isLink: Lyrics.providerName === "lrc.red"
+
+        Text {
+            id: attributionText
+            text: "lyrics · " + Lyrics.providerName
+            font.family: root.fontFamily
+            font.pixelSize: root.s(9)
+            color: root.inactiveLineColor
+            opacity: 0.45
+            textFormat: Text.PlainText
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: attribution.isLink
+            hoverEnabled: true
+            cursorShape: attribution.isLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: if (attribution.isLink) Qt.openUrlExternally("https://lrc.red")
+        }
+    }
 
     MouseArea {
         id: viewportMouseArea
@@ -357,7 +399,7 @@ Item {
 
         function updateHoverCursor(mx, my) {
             let item = root.hitLineAt(mx, my);
-            hoverSeekable = Boolean(item && item.lineData && item.lineData.time !== undefined);
+            hoverSeekable = Boolean(Lyrics.hasSync && item && item.lineData && item.lineData.time !== undefined);
         }
 
         onEntered: updateHoverCursor(mouseX, mouseY)
@@ -399,7 +441,7 @@ Item {
                 root.animate = true;
                 userScrollTimer.restart();
                 root.targetY = root.clampY(scrollContainer.y);
-            } else if (pressedItem && pressedItem.lineData && pressedItem.lineData.time !== undefined && !isNaN(pressedItem.lineData.time)) {
+            } else if (Lyrics.hasSync && pressedItem && pressedItem.lineData && pressedItem.lineData.time !== undefined && !isNaN(pressedItem.lineData.time)) {
                 root.seekToTimestamp(pressedItem.lineData.time);
             }
             pressedItem = null;
