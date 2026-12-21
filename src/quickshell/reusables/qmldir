@@ -46,6 +46,7 @@ FestiveCandyRing 1.0 display/FestiveCandyRing.qml
 FestiveCandyFrame 1.0 display/FestiveCandyFrame.qml
 
 LyricsView 1.0 media/LyricsView.qml
+LyricsProviderPicker 1.0 media/LyricsProviderPicker.qml
 WavySeekBar 1.0 media/WavySeekBar.qml
 Visualizer 1.0 media/Visualizer.qml
 

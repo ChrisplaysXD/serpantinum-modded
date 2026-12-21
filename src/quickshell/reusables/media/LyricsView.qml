@@ -352,41 +352,22 @@ Item {
     }
     }
 
-    Item {
-        id: attribution
-        visible: Lyrics.providerName !== ""
+    LyricsProviderPicker {
+        id: providerPicker
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: root.sideMargin
         anchors.bottomMargin: root.s(2)
-        width: attributionText.implicitWidth
-        height: attributionText.implicitHeight
         z: 10
-
-        readonly property bool isLink: Lyrics.providerName === "lrc.red"
-
-        Text {
-            id: attributionText
-            text: "lyrics · " + Lyrics.providerName
-            font.family: root.fontFamily
-            font.pixelSize: root.s(9)
-            color: root.inactiveLineColor
-            opacity: 0.45
-            textFormat: Text.PlainText
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            enabled: attribution.isLink
-            hoverEnabled: true
-            cursorShape: attribution.isLink ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: if (attribution.isLink) Qt.openUrlExternally("https://lrc.red")
-        }
+        activeLineColor: root.activeLineColor
+        inactiveLineColor: root.inactiveLineColor
+        fontFamily: root.fontFamily
     }
 
     MouseArea {
         id: viewportMouseArea
         anchors.fill: parent
+        enabled: !providerPicker.expanded
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton
         preventStealing: isDragging

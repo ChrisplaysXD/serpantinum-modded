@@ -25,6 +25,7 @@ Item {
     }
 
     ColumnLayout {
+        id: emptyStateColumn
         anchors.centerIn: parent
         spacing: root.s(6)
         visible: !Lyrics.hasLyrics
@@ -51,5 +52,17 @@ Item {
             font.pixelSize: root.s(12)
             color: ThemeBackend.subtext0 || "#a6adc8"
         }
+    }
+
+    LyricsProviderPicker {
+        id: emptyStatePicker
+        visible: !Lyrics.hasLyrics
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: emptyStateColumn.bottom
+        anchors.topMargin: root.s(8)
+        z: 10
+        activeLineColor: Festive.decorations ? Festive.red : (ThemeBackend.mauve || root.dynamicTextColor)
+        inactiveLineColor: ThemeBackend.text || "#cdd6f4"
+        fontFamily: ThemeBackend.fontFamily
     }
 }

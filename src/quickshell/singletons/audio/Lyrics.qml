@@ -46,9 +46,13 @@ Item {
     property int _providerTier: -1
     property bool _hasSync: true
     property string _lastLoggedWinner: ""
+    property string _providerOverride: ""
+    property var _providerStatus: []
     readonly property string providerName: _providerName
     readonly property int providerTier: _providerTier
     readonly property bool hasSync: _hasSync
+    readonly property string providerOverride: _providerOverride
+    readonly property var providerStatus: _providerStatus
 
     property var localCache: ({})
 
@@ -380,6 +384,9 @@ Item {
             hasLyrics = false;
             loading = false;
             clearProviderInfo();
+            root._providerOverride = "";
+            root._providerStatus = [];
+            lyricsProviders.candidates = [];
             searchTimeoutTimer.stop();
             return;
         }
@@ -395,10 +402,15 @@ Item {
         activeFetchKey = currentTrackKey;
         searchTimeoutTimer.stop();
         cacheReadProcess.targetKey = "";
-        if (isNewKey) resetPositionGuards();
+        if (isNewKey) {
+            resetPositionGuards();
+            root._providerOverride = "";
+            lyricsProviders.candidates = [];
+        }
         lyrics = [];
         hasLyrics = false;
         clearProviderInfo();
+        root._providerStatus = [];
         loading = true;
         lastAttemptAt = Date.now();
         checkCacheAndFetch(currentTrackKey);
@@ -476,15 +488,18 @@ Item {
         root._providerTier = root.hasLyrics ? tr : -1;
         root._hasSync = root.hasLyrics ? linesHaveTiming(parsedList) : true;
         if (root.hasLyrics) {
+            let manual = root._providerOverride !== "";
             let record = { provider: root._providerName, tier: root._providerTier, lines: parsedList };
-            putMemCache(key, record);
-            if (shouldSaveToDisk !== false) {
+            if (!manual) putMemCache(key, record);
+            if (!manual && shouldSaveToDisk !== false) {
                 saveLyricsToDisk(key, record);
             }
-            let sig = key + "|" + record.provider + "|" + record.tier;
+            let source = manual ? "manual" : "auto";
+            let sig = key + "|" + record.provider + "|" + record.tier + "|" + source;
             if (sig !== root._lastLoggedWinner) {
                 root._lastLoggedWinner = sig;
-                console.log("[Lyrics] provider=" + record.provider + " tier=" + record.tier + " lines=" + parsedList.length);
+                let suffix = manual ? " source=manual" : "";
+                console.log("[Lyrics] provider=" + record.provider + " tier=" + record.tier + " lines=" + parsedList.length + suffix);
             }
         }
     }
@@ -520,12 +535,86 @@ Item {
         return best;
     }
 
+    function findProviderCandidate(candidates, providerId) {
+        let list = candidates || [];
+        for (let i = 0; i < list.length; i++) {
+            let c = list[i];
+            if (c && String(c.provider || "") === providerId) return c;
+        }
+        return null;
+    }
+
+    function buildProviderStatus(candidates) {
+        let list = candidates || [];
+        let priority = root.providerPriority;
+        let out = [];
+        for (let i = 0; i < list.length; i++) {
+            let c = list[i];
+            if (!c) continue;
+            out.push({
+                provider: String(c.provider || ""),
+                tier: Number(c.tier),
+                status: String(c.status || "")
+            });
+        }
+        out.sort(function(a, b) {
+            let ra = priority.indexOf(a.provider);
+            let rb = priority.indexOf(b.provider);
+            if (ra < 0) ra = priority.length + 1000;
+            if (rb < 0) rb = priority.length + 1000;
+            return ra - rb;
+        });
+        return out;
+    }
+
     function handleProvidersFinished() {
+        let key = root.activeFetchKey;
+        if (key === "" || key !== root.currentTrackKey) return;
+        root._providerStatus = buildProviderStatus(lyricsProviders.candidates);
+        let winner = null;
+        if (root._providerOverride !== "") {
+            let picked = findProviderCandidate(lyricsProviders.candidates, root._providerOverride);
+            if (picked && picked.status === "ok" && picked.lines && picked.lines.length > 0) {
+                winner = picked;
+            } else {
+                root._providerOverride = "";
+            }
+        }
+        if (!winner) winner = pickProviderCandidate(lyricsProviders.candidates);
+        if (winner) {
+            applyLyrics(winner.lines, key, true, winner.provider, winner.tier);
+            return;
+        }
+        searchTimeoutTimer.stop();
+        root.loading = false;
+        root.hasLyrics = false;
+        root.lyrics = [];
+        clearProviderInfo();
+    }
+
+    function useProvider(providerId) {
+        let id = String(providerId || "");
+        if (id === "") return;
+        if (root.activeFetchKey === "" || root.activeFetchKey !== root.currentTrackKey) return;
+        let cand = findProviderCandidate(lyricsProviders.candidates, id);
+        if (!cand || cand.status !== "ok" || !cand.lines || cand.lines.length === 0) return;
+        root._providerOverride = id;
+        applyLyrics(cand.lines, root.activeFetchKey, false, cand.provider, cand.tier);
+    }
+
+    function useAutoProvider() {
+        root._providerOverride = "";
         let key = root.activeFetchKey;
         if (key === "" || key !== root.currentTrackKey) return;
         let winner = pickProviderCandidate(lyricsProviders.candidates);
         if (winner) {
             applyLyrics(winner.lines, key, true, winner.provider, winner.tier);
+            return;
+        }
+        let mem = getMemCache();
+        let rec = mem && mem[key] ? normalizeCacheRecord(mem[key]) : null;
+        if (rec && rec.lines.length > 0) {
+            applyLyrics(rec.lines, key, false, rec.provider, rec.tier);
             return;
         }
         searchTimeoutTimer.stop();
@@ -541,6 +630,7 @@ Item {
         hasLyrics = false;
         lyrics = [];
         clearProviderInfo();
+        root._providerStatus = [];
 
         let album = "";
         let length = 0;

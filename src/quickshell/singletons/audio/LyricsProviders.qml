@@ -12,6 +12,7 @@ QtObject {
     property int _runId: 0
     property int _pending: 0
     property bool _settled: true
+    property var _reported: ({})
 
     property Timer _deadline: Timer {
         interval: 7000
@@ -25,21 +26,30 @@ QtObject {
         _pending = 5;
         running = true;
         candidates = [];
+        _reported = ({});
         root.session = session || {};
         _deadline.restart();
 
         var runId = _runId;
         var s = root.session;
-        var report = function(provider, lines) {
+        var report = function(provider, lines, status) {
             if (runId !== root._runId || root._settled) return;
+            var st = status || "empty";
             var norm = [];
-            try { norm = LyricsParse.normalizeLines(lines || []); } catch (e) { norm = lines || []; }
-            if (norm && norm.length > 0) {
-                var tier = LyricsParse.qualityTier(norm);
-                var next = root.candidates.slice();
-                next.push({ provider: provider, tier: tier, lines: norm });
-                root.candidates = next;
+            if (st === "ok") {
+                try { norm = LyricsParse.normalizeLines(lines || []); } catch (e) { norm = lines || []; }
+                if (!norm || norm.length === 0) st = "empty";
             }
+            var entry;
+            if (st === "ok") {
+                entry = { provider: provider, tier: LyricsParse.qualityTier(norm), lines: norm, status: "ok" };
+            } else {
+                entry = { provider: provider, tier: -1, lines: [], status: st === "error" ? "error" : "empty" };
+            }
+            root._reported[provider] = true;
+            var next = root.candidates.slice();
+            next.push(entry);
+            root.candidates = next;
             root._providerDone();
         };
 
@@ -58,6 +68,14 @@ QtObject {
 
     function _finish() {
         if (_settled) return;
+        var ids = ["lrclib", "netease", "lrc.red", "unison", "lyricsplus"];
+        var next = root.candidates.slice();
+        for (var i = 0; i < ids.length; i++) {
+            if (!root._reported[ids[i]]) {
+                next.push({ provider: ids[i], tier: -1, lines: [], status: "error" });
+            }
+        }
+        root.candidates = next;
         _settled = true;
         _deadline.stop();
         running = false;
@@ -225,10 +243,10 @@ QtObject {
         var dur = Number(s.durationSec || 0);
         var headers = { "Lrclib-Client": "serpantinum-shell" };
         var done = false;
-        function finish(lines) {
+        function finish(lines, status) {
             if (done) return;
             done = true;
-            report("lrclib", lines || []);
+            report("lrclib", lines || [], status || ((lines && lines.length > 0) ? "ok" : "empty"));
         }
         function applyRecord(rec) {
             if (!rec) return [];
@@ -249,19 +267,28 @@ QtObject {
         }
         function search() {
             var q = (artist + " " + title).trim() || title;
-            if (!q) { finish([]); return; }
+            if (!q) { finish([], "empty"); return; }
             _get("https://lrclib.net/api/search?q=" + encodeURIComponent(q), headers, function(status, text) {
-                if (status !== 200 || !text) { finish([]); return; }
+                if (status === 404) { finish([], "empty"); return; }
+                if (status !== 200) { finish([], "error"); return; }
+                if (!text) { finish([], "error"); return; }
                 var list = null;
                 try { list = JSON.parse(text); } catch (e) { list = null; }
+                if (!Array.isArray(list)) { finish([], "error"); return; }
                 var best = pickLrclibSearch(list, { title: title, artist: artist, durationSec: dur });
-                if (!best || !best.id) { finish([]); return; }
+                if (!best || !best.id) { finish([], "empty"); return; }
                 _get("https://lrclib.net/api/get/" + encodeURIComponent(String(best.id)), headers, function(st2, t2) {
                     var rec = null;
-                    if (st2 === 200 && t2) { try { rec = JSON.parse(t2); } catch (e) { rec = null; } }
+                    var parseFailed = false;
+                    if (st2 === 200 && t2) {
+                        try { rec = JSON.parse(t2); } catch (e) { rec = null; parseFailed = true; }
+                    }
                     var lines = applyRecord(rec);
                     if (lines.length === 0) lines = applyRecord(best);
-                    finish(lines);
+                    if (lines.length > 0) { finish(lines, "ok"); return; }
+                    if (st2 !== 200 && st2 !== 404) { finish([], "error"); return; }
+                    if (parseFailed || (st2 === 200 && !t2)) { finish([], "error"); return; }
+                    finish([], "empty");
                 });
             });
         }
@@ -274,7 +301,7 @@ QtObject {
                 var rec = null;
                 try { rec = JSON.parse(text); } catch (e) { rec = null; }
                 var lines = applyRecord(rec);
-                if (lines.length > 0) { finish(lines); return; }
+                if (lines.length > 0) { finish(lines, "ok"); return; }
             }
             search();
         });
@@ -286,37 +313,45 @@ QtObject {
         var dur = Number(s.durationSec || 0);
         var headers = { "Referer": "https://music.163.com", "User-Agent": "Mozilla/5.0" };
         var done = false;
-        function finish(lines) {
+        function finish(lines, status) {
             if (done) return;
             done = true;
-            report("netease", lines || []);
+            report("netease", lines || [], status || ((lines && lines.length > 0) ? "ok" : "empty"));
         }
         var q = (artist + " " + title).trim() || title;
-        if (!q) { finish([]); return; }
+        if (!q) { finish([], "empty"); return; }
         var url = "https://music.163.com/api/cloudsearch/pc?s=" + encodeURIComponent(q) + "&type=1&limit=8&offset=0";
         _get(url, headers, function(status, text) {
-            if (status !== 200 || !text) { finish([]); return; }
+            if (status === 404) { finish([], "empty"); return; }
+            if (status !== 200) { finish([], "error"); return; }
+            if (!text) { finish([], "error"); return; }
             var resp = null;
             try { resp = JSON.parse(text); } catch (e) { resp = null; }
+            if (!resp) { finish([], "error"); return; }
             var songs = resp && resp.result && resp.result.songs ? resp.result.songs : [];
             var best = pickBestNetEaseSong(songs, title, artist, dur);
-            if (!best || !best.id) { finish([]); return; }
+            if (!best || !best.id) { finish([], "empty"); return; }
             var lurl = "https://music.163.com/api/song/lyric?id=" + encodeURIComponent(String(best.id)) + "&lv=1&kv=1&tv=-1&yv=1";
             _get(lurl, headers, function(st2, t2) {
-                if (st2 !== 200 || !t2) { finish([]); return; }
+                if (st2 === 404) { finish([], "empty"); return; }
+                if (st2 !== 200) { finish([], "error"); return; }
+                if (!t2) { finish([], "error"); return; }
                 var lr = null;
                 try { lr = JSON.parse(t2); } catch (e) { lr = null; }
+                if (!lr) { finish([], "error"); return; }
                 var lines = [];
+                var parseFailed = false;
                 if (lr && lr.yrc && lr.yrc.lyric) {
-                    try { lines = LyricsParse.parseYrc(lr.yrc.lyric); } catch (e) { lines = []; }
+                    try { lines = LyricsParse.parseYrc(lr.yrc.lyric); } catch (e) { lines = []; parseFailed = true; }
                 }
                 if ((!lines || lines.length === 0) && lr && lr.klyric && lr.klyric.lyric) {
-                    try { lines = LyricsParse.parseYrc(lr.klyric.lyric); } catch (e) { lines = []; }
+                    try { lines = LyricsParse.parseYrc(lr.klyric.lyric); } catch (e) { lines = []; parseFailed = true; }
                 }
                 if ((!lines || lines.length === 0) && lr && lr.lrc && lr.lrc.lyric) {
-                    try { lines = LyricsParse.parseLrcText(lr.lrc.lyric); } catch (e) { lines = []; }
+                    try { lines = LyricsParse.parseLrcText(lr.lrc.lyric); } catch (e) { lines = []; parseFailed = true; }
                 }
-                finish(lines);
+                if (lines && lines.length > 0) { finish(lines, "ok"); return; }
+                finish([], parseFailed ? "error" : "empty");
             });
         });
     }
@@ -328,25 +363,32 @@ QtObject {
         var ua = "Serpantinum-Shell (https://github.com/ChrisplaysXD/serpantinum-modded)";
         var headers = { "User-Agent": ua, "X-Client-ID": ua };
         var done = false;
-        function finish(lines) {
+        function finish(lines, status) {
             if (done) return;
             done = true;
-            report("lrc.red", lines || []);
+            report("lrc.red", lines || [], status || ((lines && lines.length > 0) ? "ok" : "empty"));
         }
         var q = (artist + " " + title).trim() || title;
-        if (!q) { finish([]); return; }
+        if (!q) { finish([], "empty"); return; }
         _get("https://lrc.red/search.json?q=" + encodeURIComponent(q), headers, function(status, text) {
-            if (status !== 200 || !text) { finish([]); return; }
+            if (status === 404) { finish([], "empty"); return; }
+            if (status !== 200) { finish([], "error"); return; }
+            if (!text) { finish([], "error"); return; }
             var resp = null;
             try { resp = JSON.parse(text); } catch (e) { resp = null; }
+            if (!resp) { finish([], "error"); return; }
             var hits = resp && Array.isArray(resp.hits) ? resp.hits : [];
             var best = pickLrcRedHit(hits, { title: title, artist: artist, durationSec: dur });
-            if (!best || !best.isrc) { finish([]); return; }
+            if (!best || !best.isrc) { finish([], "empty"); return; }
             _get("https://lrc.red/s/" + encodeURIComponent(best.isrc) + ".ttml", headers, function(st2, t2) {
-                if (st2 !== 200 || !t2) { finish([]); return; }
+                if (st2 === 404) { finish([], "empty"); return; }
+                if (st2 !== 200) { finish([], "error"); return; }
+                if (!t2) { finish([], "error"); return; }
                 var lines = [];
-                try { lines = LyricsParse.parseTtml(t2); } catch (e) { lines = []; }
-                finish(lines);
+                var parseFailed = false;
+                try { lines = LyricsParse.parseTtml(t2); } catch (e) { lines = []; parseFailed = true; }
+                if (lines && lines.length > 0) { finish(lines, "ok"); return; }
+                finish([], parseFailed ? "error" : "empty");
             });
         });
     }
@@ -358,24 +400,29 @@ QtObject {
         var dur = Number(s.durationSec || 0);
         var headers = { "User-Agent": "Serpantinum-Shell (https://github.com/ChrisplaysXD/serpantinum-modded)" };
         var done = false;
-        function finish(lines) {
+        function finish(lines, status) {
             if (done) return;
             done = true;
-            report("unison", lines || []);
+            report("unison", lines || [], status || ((lines && lines.length > 0) ? "ok" : "empty"));
         }
-        if (!title || !artist) { finish([]); return; }
+        if (!title || !artist) { finish([], "empty"); return; }
         var params = "song=" + encodeURIComponent(title) + "&artist=" + encodeURIComponent(artist);
         if (album) params += "&album=" + encodeURIComponent(album);
         if (dur > 1) params += "&duration=" + encodeURIComponent(String(Math.round(dur)));
         _get("https://unison.betterlyrics.org/lyrics?" + params, headers, function(status, text) {
-            if (status !== 200 || !text) { finish([]); return; }
+            if (status === 404) { finish([], "empty"); return; }
+            if (status !== 200) { finish([], "error"); return; }
+            if (!text) { finish([], "error"); return; }
             var resp = null;
             try { resp = JSON.parse(text); } catch (e) { resp = null; }
+            if (!resp) { finish([], "error"); return; }
             var ttml = resp && resp.success && resp.data ? resp.data.lyrics : "";
-            if (!ttml) { finish([]); return; }
+            if (!ttml) { finish([], "empty"); return; }
             var lines = [];
-            try { lines = LyricsParse.parseTtml(ttml); } catch (e) { lines = []; }
-            finish(lines);
+            var parseFailed = false;
+            try { lines = LyricsParse.parseTtml(ttml); } catch (e) { lines = []; parseFailed = true; }
+            if (lines && lines.length > 0) { finish(lines, "ok"); return; }
+            finish([], parseFailed ? "error" : "empty");
         });
     }
 
@@ -393,35 +440,43 @@ QtObject {
             "https://lyricsplus-seven.vercel.app"
         ];
         var done = false;
-        function finish(lines) {
+        function finish(lines, status) {
             if (done) return;
             done = true;
-            report("lyricsplus", lines || []);
+            report("lyricsplus", lines || [], status || ((lines && lines.length > 0) ? "ok" : "empty"));
         }
-        if (!title || !artist) { finish([]); return; }
+        if (!title || !artist) { finish([], "empty"); return; }
         var params = "title=" + encodeURIComponent(title) + "&artist=" + encodeURIComponent(artist);
         if (album) params += "&album=" + encodeURIComponent(album);
         if (dur > 1) params += "&duration=" + encodeURIComponent(String(Math.round(dur)));
+        var hadError = false;
         function tryMirror(idx) {
-            if (idx >= mirrors.length) { finish([]); return; }
+            if (idx >= mirrors.length) { finish([], hadError ? "error" : "empty"); return; }
             _get(mirrors[idx] + "/v2/lyrics/get?" + params, headers, function(status, text) {
-                if (status !== 200 || !text) { tryMirror(idx + 1); return; }
+                if (status === 404) { tryMirror(idx + 1); return; }
+                if (status !== 200 || !text) { hadError = true; tryMirror(idx + 1); return; }
                 var payload = null;
                 try { payload = JSON.parse(text); } catch (e) { payload = null; }
-                if (!payload || !Array.isArray(payload.lyrics) || payload.lyrics.length === 0) {
+                if (!payload) { hadError = true; tryMirror(idx + 1); return; }
+                if (!Array.isArray(payload.lyrics) || payload.lyrics.length === 0) {
                     tryMirror(idx + 1);
                     return;
                 }
                 var lines = [];
-                try { lines = LyricsParse.parseLyricsPlusJson(payload); } catch (e) { lines = []; }
-                if (!lines || lines.length === 0) { tryMirror(idx + 1); return; }
+                var parseFailed = false;
+                try { lines = LyricsParse.parseLyricsPlusJson(payload); } catch (e) { lines = []; parseFailed = true; }
+                if (!lines || lines.length === 0) {
+                    if (parseFailed) hadError = true;
+                    tryMirror(idx + 1);
+                    return;
+                }
                 var first = String(lines[0].text || "").toLowerCase();
                 var t = title.toLowerCase();
                 var a = artist.toLowerCase();
                 if (first && ((t && first.indexOf(t) !== -1) || (a && first.indexOf(a) !== -1))) {
                     lines = lines.slice(1);
                 }
-                finish(lines);
+                finish(lines, "ok");
             });
         }
         tryMirror(0);
