@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
+import UsedPlugins from '@site/src/components/Marketplace/UsedPlugins';
 import AuthBar from '@site/src/components/Presets/AuthBar';
 import Comments from '@site/src/components/Presets/Comments';
 import Modal from '@site/src/components/Presets/Modal';
@@ -11,6 +12,7 @@ import MoreFromAuthor from '@site/src/components/Presets/MoreFromAuthor';
 import PreviewCarousel from '@site/src/components/Presets/PreviewCarousel';
 import {
   apiFetch,
+  banUser,
   errorText,
   formatCount,
   personalizeDetail,
@@ -62,7 +64,7 @@ function View(): ReactNode {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [hint, setHint] = useState(false);
-  const [dialog, setDialog] = useState<'report' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'plugins' | 'report' | 'delete' | 'ban' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -173,6 +175,7 @@ function View(): ReactNode {
 
   const install = () => {
     if (!display) return;
+    setDialog(null);
     setHint(false);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     window.location.href = `serpantinum://preset/${display.id}`;
@@ -255,7 +258,31 @@ function View(): ReactNode {
     setBusy(false);
   };
 
+  const submitBan = async () => {
+    if (!detail) return;
+    const login = detail.author.login;
+    setBusy(true);
+    try {
+      const result = await banUser(base, login);
+      invalidatePresetDetail(detail.id);
+      invalidateBrowseCaches();
+      setDetail(null);
+      setSummary(null);
+      setMessage(
+        result.deleted > 0
+          ? `Banned ${login} and deleted ${result.deleted} ${result.deleted === 1 ? 'preset' : 'presets'}.`
+          : `Banned ${login}.`,
+      );
+      setError(`This preset was removed because ${login} was banned.`);
+    } catch (err) {
+      setMessage(errorText(err));
+    }
+    setDialog(null);
+    setBusy(false);
+  };
+
   const canDelete = !!detail && (detail.mine || !!session.me?.isAdmin);
+  const canBan = !!detail && !!session.me?.isAdmin && !detail.mine;
   const isVideo = Boolean(detail ? detail.videoUrl : display?.video);
 
   const sideRef = useRef<HTMLDivElement>(null);
@@ -329,9 +356,9 @@ function View(): ReactNode {
               </PreviewCarousel>
               <Comments
                 base={base}
-                presetId={display.id}
-                presetMine={Boolean(detail?.mine)}
-                presetHidden={Boolean(detail?.hidden)}
+                id={display.id}
+                mine={Boolean(detail?.mine)}
+                hidden={Boolean(detail?.hidden)}
                 total={display.comments ?? 0}
                 session={session}
               />
@@ -376,8 +403,21 @@ function View(): ReactNode {
                   </div>
                 )}
 
+                {!!detail?.plugins?.length && (
+                  <div className={styles.panel}>
+                    <h2 className={styles.panelTitle}>Made with plugins</h2>
+                    <p className={styles.description} style={{marginBottom: '0.7rem'}}>
+                      Install these before you apply the preset. Without them, parts of it will be missing.
+                    </p>
+                    <UsedPlugins plugins={detail.plugins} />
+                  </div>
+                )}
+
                 <div className={styles.actions}>
-                  <button type="button" className={styles.buttonPrimary} onClick={install}>
+                  <button
+                    type="button"
+                    className={styles.buttonPrimary}
+                    onClick={() => (detail?.plugins?.length ? setDialog('plugins') : install())}>
                     Install
                   </button>
                   <button
@@ -485,12 +525,35 @@ function View(): ReactNode {
                       Delete
                     </button>
                   )}
+                  {canBan && (
+                    <button type="button" className={styles.buttonDanger} onClick={() => setDialog('ban')}>
+                      Ban user
+                    </button>
+                  )}
                 </div>
               )}
             </div>
           </div>
         )}
       </div>
+
+      {dialog === 'plugins' && detail?.plugins && (
+        <Modal title="This preset needs plugins" onClose={() => setDialog(null)}>
+          <p className={styles.meta} style={{margin: 0}}>
+            It was made with the plugins below. If you do not have them yet, install them first, or parts of the preset
+            will be missing.
+          </p>
+          <UsedPlugins plugins={detail.plugins} />
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonPrimary} onClick={install}>
+              Install preset
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {dialog === 'report' && (
         <Modal title="Report this preset" onClose={() => setDialog(null)}>
@@ -531,6 +594,23 @@ function View(): ReactNode {
             </button>
             <button type="button" className={styles.buttonDanger} disabled={busy} onClick={submitDelete}>
               Delete
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {dialog === 'ban' && display && (
+        <Modal title={`Ban ${display.author.login}?`} onClose={() => setDialog(null)}>
+          <p className={styles.meta}>
+            {display.author.login} will be blocked from posting new presets, liking, and commenting, and all of their
+            existing presets will be deleted permanently. They will still be able to browse and download presets.
+          </p>
+          <div className={styles.modalActions}>
+            <button type="button" className={styles.button} onClick={() => setDialog(null)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.buttonDanger} disabled={busy} onClick={submitBan}>
+              Ban user
             </button>
           </div>
         </Modal>

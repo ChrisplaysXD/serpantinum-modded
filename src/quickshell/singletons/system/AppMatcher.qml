@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "../../"
 import "AppMatcherInternal.js" as Internal
 
 Item {
@@ -133,7 +134,7 @@ Item {
         let ic = String(icon || "");
         if (ic === "") return "";
         if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://")) return ic;
-        if (ic.startsWith("/")) return "file://" + ic;
+        if (ic.startsWith("/")) return Caching.fileUrl(ic);
         return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "");
     }
 

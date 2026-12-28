@@ -232,7 +232,6 @@ Item {
                     readonly property alias lineTextItem: lineText
                     readonly property var lineData: modelData
 
-                    readonly property bool isCurrent: Lyrics.hasSync && index === Lyrics.currentIndex
                     readonly property bool inViewport: {
                         let screenY = y + scrollContainer.y;
                         let margin = root.s(120);
@@ -256,25 +255,19 @@ Item {
                     }
 
                     Component.onCompleted: {
-                        if (isCurrent && (index === 0 || y > 0)) {
-                            root.activeItemCenterY = y + height / 2;
-                        }
-                    }
-
-                    onIsCurrentChanged: {
-                        if (isCurrent && (index === 0 || y > 0)) {
+                        if (index === Lyrics.currentIndex && (index === 0 || y > 0)) {
                             root.activeItemCenterY = y + height / 2;
                         }
                     }
 
                     onYChanged: {
-                        if (isCurrent && (index === 0 || y > 0)) {
+                        if (index === Lyrics.currentIndex && (index === 0 || y > 0)) {
                             root.activeItemCenterY = y + height / 2;
                         }
                     }
 
                     onHeightChanged: {
-                        if (isCurrent && (index === 0 || y > 0)) {
+                        if (index === Lyrics.currentIndex && (index === 0 || y > 0)) {
                             root.activeItemCenterY = y + height / 2;
                         }
                     }

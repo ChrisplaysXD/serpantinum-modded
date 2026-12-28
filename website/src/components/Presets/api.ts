@@ -35,6 +35,12 @@ export function rememberLike(id: string, liked: boolean): void {
   else likedIds.delete(id);
 }
 
+export function rememberBookmark(id: string, bookmarked: boolean): void {
+  if (!cachedSession) return;
+  const others = (cachedSession.me.bookmarks ?? []).filter((entry) => entry !== id);
+  cachedSession.me = {...cachedSession.me, bookmarks: bookmarked ? [...others, id] : others};
+}
+
 export function personalizeDetail(detail: PresetDetail, me: Me | null): PresetDetail {
   if (!me || !likedIds) return detail;
   const likedByMe = likedIds.has(detail.id);
@@ -140,6 +146,7 @@ export interface PresetDetail extends PresetSummary {
   videoUrl?: string | null;
   overlayUrl?: string | null;
   lockPreviewUrls?: string[];
+  plugins?: {id: string; name: string}[];
   shellVersion: string;
   hidden?: boolean;
   likedByMe: boolean;
@@ -152,6 +159,7 @@ export interface Me {
   isAdmin: boolean;
   banned: boolean;
   liked?: string[];
+  bookmarks?: string[];
   quota: {
     live: number;
     maxLive: number;
@@ -184,7 +192,7 @@ const SESSION_KEY = 'serpantinum.presets.session';
 const ERROR_TEXT: Record<string, string> = {
   unauthorized: 'Your session has expired. Sign in again.',
   forbidden: 'You are not allowed to do that.',
-  banned: 'This account is not allowed to use the preset store.',
+  banned: 'Your account is banned from posting presets. You can still browse and download presets.',
   account_too_new: 'Your GitHub account must be at least 30 days old to upload presets.',
   quota_live: 'You have reached the limit of published presets. Delete one to upload another.',
   quota_daily: 'You have reached the daily upload limit. Try again tomorrow.',
@@ -199,7 +207,7 @@ const ERROR_TEXT: Record<string, string> = {
   rate_limited: 'Too many requests. Wait a moment and try again.',
   invalid_comment: 'Comments must be 1 to 200 characters long.',
   comment_cooldown: 'You are commenting too often. Wait a minute and try again.',
-  comment_limit: 'You have reached the comment limit for this preset or for today.',
+  comment_limit: 'You have reached the comment limit for this page or for today.',
   github_failed: 'Storing the preset failed. Try again in a few minutes.',
   network: 'Could not reach the preset server. Check your connection and try again.',
 };
@@ -381,6 +389,25 @@ export function useSession(): SessionState {
   }, [base]);
 
   return {ready, signedIn, me, signIn, signOut, refresh};
+}
+
+export interface BanResult {
+  banned: boolean;
+  deleted: number;
+  remaining: number;
+}
+
+export async function banUser(base: string, login: string): Promise<BanResult> {
+  const path = `/v1/admin/users/${encodeURIComponent(login)}/ban`;
+  let deleted = 0;
+  let remaining = 0;
+  do {
+    const result = await apiFetch<BanResult>(base, path, {method: 'POST'});
+    deleted += result.deleted;
+    remaining = result.remaining;
+    if (remaining > 0 && result.deleted === 0) break;
+  } while (remaining > 0);
+  return {banned: true, deleted, remaining};
 }
 
 export function formatCount(value: number): string {

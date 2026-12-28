@@ -47,10 +47,13 @@ BarModulesSettings {
         return "";
     }
 
-    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "focus", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "privacy", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
-        return configurableModules.filter(id => regIds.indexOf(id) !== -1);
+        return configurableModules.filter(id => regIds.indexOf(id) !== -1).concat(BarModuleRegistry.pluginIds);
+    }
+    onModuleOrderChanged: {
+        if (selectionRestored && moduleOrder.indexOf(selectedModule) === -1) selectedModule = "left";
     }
     property string selectedModule: "left"
     property bool selectionRestored: false
@@ -221,6 +224,18 @@ BarModulesSettings {
         anchors.topMargin: moduleHeader.y + moduleHeader.height + rootObj.s(10)
 
         ModuleSlot { moduleId: "left"; sourceComponent: BarMenuCard { tab: barModulesRoot } }
+        Repeater {
+            model: BarModuleRegistry.pluginIds
+            delegate: ModuleSlot {
+                id: pluginSlot
+                required property string modelData
+                moduleId: modelData
+                sourceComponent: BarPluginCard {
+                    tab: barModulesRoot
+                    moduleId: pluginSlot.moduleId
+                }
+            }
+        }
         ModuleSlot { moduleId: "workspaces"; stage: 1; sourceComponent: BarWorkspacesCard { tab: barModulesRoot } }
         ModuleSlot {
             moduleId: "focus"
@@ -486,6 +501,20 @@ BarModulesSettings {
                         onTriggered: barModulesRoot.setBarProp("micLineThickness", Math.round(micLineThicknessSelector.value * 10) / 10)
                     }
                 }
+            }
+        }
+        ModuleSlot {
+            moduleId: "privacy"
+            stage: 8
+            sourceComponent: BarToggleModuleCard {
+                tab: barModulesRoot
+                moduleId: "privacy"
+                title: I18n.t("guide.bar.modules.privacy", "Privacy indicator")
+                styleSettingId: "bar_privacy_style"
+                styleKeywords: "privacy camera webcam microphone mic in use recording indicator style look icon button pill"
+                styleIcon: "󰕧"
+                styleTitle: I18n.t("guide.bar.privacy.style.title", "Style")
+                styleDescription: I18n.t("guide.bar.privacy.style.desc", "Choose the visual appearance of the privacy indicator")
             }
         }
         ModuleSlot {
